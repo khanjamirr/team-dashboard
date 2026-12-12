@@ -15,7 +15,7 @@
 <meta name="apple-mobile-web-app-title" content="Blasters Deck">
 <meta name="application-name" content="Blasters Deck">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<title>Blasters Deck · 3.118.0</title>
+<title>Blasters Deck · 3.119.0</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
 :root {
@@ -12502,7 +12502,7 @@ async function poll() {
 }
 
 /* ============================== filtering ============================== */
-const APP = { title: "Blasters Deck", version: "3.118.0", released: "2026-12-12" };
+const APP = { title: "Blasters Deck", version: "3.119.0", released: "2026-12-12" };
 const BASE_DIMS = { status: "status_column", desig: "designation_column", client: "client_column", mode: "mode_column" };
 const STANDARD_STATUSES = ["Active", "Manager", "OJT", "Bench", "New", "Projected", "Left", "Moved"];
 const TILE_ORDER = ["Active", "Manager", "OJT", "Bench", "New", "Projected"];
@@ -13760,7 +13760,7 @@ function ovComingData() {
 const ovWhen = (d, diff) => diff === 0 ? "Today" : diff === 1 ? "Tomorrow" : d.toLocaleDateString("en-US", { timeZone: "UTC", weekday: "short", day: "numeric", month: "short" });
 function ovComingTiles() {
   const D = ovComingData(), dayOf = d => Math.round((d.getTime() - Date.UTC(new Date().getFullYear(), new Date().getMonth(), new Date().getDate())) / 86400000);
-  const card = (cls, ic, label, list, nextTxt, kind) => h("button", { type: "button", class: "ovx-t dx ovx-cu " + cls, title: "Open the list", onclick: () => ovComingPopup(kind) },
+  const card = (cls, ic, label, list, nextTxt, kind) => h("button", { type: "button", class: "ovx-t dx ovx-cu " + cls, "data-k": "c-" + kind, title: "Open the list", onclick: () => ovComingPopup(kind) },
     h("small", {}, h("span", { class: "dx-ic", "aria-hidden": "true" }, ic), label), h("b", {}, String(list.length), h("span", {}, kind === "us" || kind === "in" ? " in " + D.hdays + " days" : " in " + D.days + " days")),
     h("em", {}, list.length ? nextTxt(list[0]) : "None coming up"), h("span", { class: "dx-act" }, "See all →"));
   return [
@@ -13873,6 +13873,29 @@ function renderGlance() {
   const hero = h("div", { class: "ovx-hero" }, h("div", { class: "grow" },
       h("h1", {}, (hr < 12 ? "Good morning" : hr < 17 ? "Good afternoon" : "Good evening") + (first ? ", " + first : "")),
       h("p", {}, (st && !st.isToday ? "Showing " + DOW_LONG[st.day.getUTCDay()] + ", " + st.day.getUTCDate() + " " + MON_LONG[st.day.getUTCMonth()] + " " + st.day.getUTCFullYear() : DOW_LONG[now.getDay()] + ", " + now.getDate() + " " + MON_LONG[now.getMonth()]) + (st ? " · " + st.tracked + " people tracked" : "") + " · " + (nNeed ? nNeed + (nNeed === 1 ? " thing needs" : " things need") + " you" : "nothing needs you right now"))), h("div", { class: "ovx-ctrls" }, dateBox, seg));
+  /* v3.119.0: the today band: a ring, the greeting, the main point of the day and one action */
+  const band = (() => {
+    const bIso = window.ATT && ATT.ovDate ? ATT.ovDate() : "", bDt = bIso ? new Date(bIso + "T00:00:00Z") : null, bWk = !!bDt && bDt.getUTCDay() % 6 === 0;
+    const dsB = attOk && ATT.decisionStats ? (() => { try { return ATT.decisionStats(); } catch { return null; } })() : null;
+    const pct = !bWk && dsB && dsB.tracked ? (dsB.pct ?? 0) : null;
+    const ring = h("div", { class: "ovb-ring" + (bWk ? " wk" : ""), style: "--p:" + (bWk ? 100 : pct == null ? 0 : pct), title: bWk ? "Weekend off" : pct == null ? "Attendance not taken yet" : pct + "% present" }, h("span", {}, bWk ? "Wknd" : pct == null ? "–" : pct + "%"));
+    const nxt = bDt ? new Date(bDt.getTime() + (bDt.getUTCDay() === 6 ? 2 : bDt.getUTCDay() === 0 ? 1 : 0) * 86400000) : null;
+    let point = "";
+    if (bWk) point = "It's the weekend. Back " + DOW_LONG[nxt.getUTCDay()] + " " + nxt.getUTCDate() + " " + MON_LONG[nxt.getUTCMonth()] + ".";
+    else if (st && st.tracked) { const bits = [st.full + (st.full === 1 ? " person" : " people") + " out"]; if (st.half) bits.push(st.half + " half day"); if (st.late) bits.push(st.late + " late"); point = bits.join(" · ") + (st.isToday ? " today" : "") + "."; }
+    else point = st && st.isToday === false ? "Nothing recorded that day." : "Attendance isn't taken yet today.";
+    let nd = []; try { nd = (window.tdNeeds ? tdNeeds() : []).filter(x => !x.info); } catch { }
+    const subBits = [st && !st.isToday ? "Showing " + DOW_LONG[st.day.getUTCDay()] + ", " + st.day.getUTCDate() + " " + MON_LONG[st.day.getUTCMonth()] : DOW_LONG[now.getDay()] + ", " + now.getDate() + " " + MON_LONG[now.getMonth()]];
+    if (st) subBits.push(st.tracked + " people tracked");
+    const ndN = nd.reduce((a, x) => a + x.n, 0); subBits.push(ndN ? ndN + (ndN === 1 ? " thing needs" : " things need") + " you" : "nothing needs you right now");
+    const ACT = { la: "Review leaves", apr: "Review requests", bk: "Set backups", act: "Fix records" };
+    let btn = null;
+    if (nd.length) btn = h("button", { type: "button", class: "ovb-act", onclick: () => nd[0].go() }, ACT[nd[0].k] || "Open", " →");
+    else if (!bWk && st && st.isToday && !st.tracked && window.ATT && ATT.canRecord && ATT.canRecord()) btn = h("button", { type: "button", class: "ovb-act", onclick: () => setView("attendance") }, "Take attendance →");
+    return h("div", { class: "ovx-band" + (bWk ? " wk" : ""), role: "region", "aria-label": "Today" }, ring,
+      h("div", { class: "ovb-txt" }, h("h2", {}, (hr < 12 ? "Good morning" : hr < 17 ? "Good afternoon" : "Good evening") + (first ? ", " + first : "")), h("p", { class: "ovb-point" }, point), h("p", { class: "ovb-sub" }, subBits.join(" · "))),
+      btn);
+  })();
   const tiles = [];
   /* v3.104.0: decision tiles — compared with your usual, looking ahead, and what it costs */
   const ds = attOk && ATT.decisionStats ? ATT.decisionStats() : null;
@@ -13913,7 +13936,8 @@ function renderGlance() {
   if (window.tdFactOfDay) { const txt = h("span", {}, tdFactOfDay(renderGlance.factOff || 0));
     fact = h("div", { class: "ovx-fact", role: "note" }, h("span", { class: "fi", "aria-hidden": "true" }, "💡"), h("span", { class: "ft" }, h("small", {}, "Fun fact of the day"), txt),
       h("button", { type: "button", title: "Show another fun fact", onclick: () => { renderGlance.factOff = (renderGlance.factOff || 0) + 1; txt.textContent = tdFactOfDay(renderGlance.factOff); } }, "Another ↻")); }
-  box.replaceChildren(hero, ...(fact ? [fact] : []), h("div", { class: "ovx-tiles", style: "--n:" + tiles.length }, ...tiles));
+  { const K = ["att", "ahead", "unpl", "risk", "team", "late"]; if (ds) tiles.slice(0, 6).forEach((t, i) => { if (t && t.dataset && !t.dataset.k) t.dataset.k = K[i]; }); }
+  box.replaceChildren(band, hero, ...(fact ? [fact] : []), h("div", { class: "ovx-tiles", style: "--n:" + tiles.length }, ...tiles));
   box.hidden = false;
 }
 const WD3 = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
@@ -21111,6 +21135,7 @@ window.bdSearch = (() => {
 /* v3.96.0: "What's new" once per person after each update (remembered in the database); again from More or the bell */
 window.bdWhatsNew = (() => {
   const NOTES = [
+    { v: '3.119.0', items: [['🎨', 'A fresh look', 'Pages are now tabs across the top (on computers), and the small cards are lighter and softer. Phones keep the bottom menu.'], ['🌤', 'The today band', 'The Overview opens with one coloured band: the attendance ring (or Weekend), your greeting, the main point of the day and one button for the most important thing waiting on you.'], ['⊞', 'Admins set the Overview layout for everyone', 'Customize layout (next to the date) lets admins resize, move and hide each card. Save for everyone stores it in the database and everyone sees the same layout.'], ['🧩', 'Big cards stay side by side', 'Fixed a layout rule that could push Who is out, Late comings and My tasks apart.']] },
     { v: '3.118.0', items: [['📌', 'Everything pending in My tasks', 'My tasks now starts with what is waiting on you: leave applications and requests to approve, backups to set and employee records to fix (and, for everyone else, your own requests still waiting). Open takes you straight there. Planner tasks follow below, and the count in the browser tab includes them all.']] },
     { v: '3.117.1', items: [['🧩', 'Big cards side by side', 'Who is out, Late comings and My tasks now sit next to each other in one row, the same height, right under the small cards.']] },
     { v: '3.117.0', items: [['🗂', 'A cleaner Overview', 'Small cards five across, including new Birthdays, Anniversaries, USA holidays and India holidays cards that open their list in a pop-up. Below them: Who is out, Late comings (now its own card) and My tasks.'], ['🌴', 'Weekends are off', 'On Saturday and Sunday the Attendance card becomes a Weekend card (back on Monday, and who is on leave that day) instead of showing 100%.'], ['🎭', 'Both names on each row', 'Who is out and Late comings show the pseudo name with how it is counted (full or half day) and the real name with the leave type. Pick which goes on top and hide the second line under More. The i button shows the internal and (admins) client remarks.'], ['🔔', 'Everyone hears about updates', 'When a new version goes live, every teammate gets it in the bell and as a phone / computer notification. Needs version-notify.sql.']] },
@@ -22327,12 +22352,222 @@ html body #pageSummary#pageSummary.ov.has-tasks, html body #pageSummary#pageSumm
 #ovTasks .ovt-ni { font-size:18px; line-height:1; }
 #ovTasks .ovt-head h2 .ovx-hn { margin-left:6px; font-size:12px; background:#eef2ff; color:#3c3489; border-radius:99px; padding:1px 8px; }
 html body #pageSummary#pageSummary.ov > #ovGlance { grid-area:glance !important; }
-html body #pageSummary#pageSummary.ov > #cardAttendance { grid-area:att !important; height:470px !important; max-height:none !important; }
-html body #pageSummary#pageSummary.ov > #cardLate { grid-area:late !important; height:470px !important; }
-html body #pageSummary#pageSummary.ov > #ovTasks { grid-area:tasks !important; height:470px !important; max-height:none !important; }
-html body #pageSummary#pageSummary.ov > #ovUpcoming, html body #pageSummary#pageSummary.ov > #ovRequests, html body #pageSummary#pageSummary.ov > #cardWatch { display:none !important; }
-@media (max-width:1180px) { html body #pageSummary#pageSummary.ov.has-tasks, html body #pageSummary#pageSummary.ov.no-req.has-tasks { grid-template-columns:repeat(2, minmax(0, 1fr)) !important; grid-template-areas:"glance glance" "att late" "tasks tasks" !important; } html body #pageSummary#pageSummary.ov > #ovTasks { height:auto !important; max-height:460px !important; } }
-@media (max-width:760px) { html body #pageSummary#pageSummary.ov, html body #pageSummary#pageSummary.ov.no-req, html body #pageSummary#pageSummary.ov.has-tasks, html body #pageSummary#pageSummary.ov.no-req.has-tasks { grid-template-columns:minmax(0, 1fr) !important; grid-template-areas:"glance" "att" "late" "tasks" !important; } html body #pageSummary#pageSummary.ov > #cardAttendance, html body #pageSummary#pageSummary.ov > #cardLate { height:auto !important; max-height:520px !important; } }
+html body #pageSummary#pageSummary.ov > .ov-main, html body #pageSummary#pageSummary.ov > .ov-side { display:contents !important; grid-area:auto !important; }
+html body #pageSummary#pageSummary.ov #cardAttendance { grid-area:att !important; height:470px !important; max-height:none !important; }
+html body #pageSummary#pageSummary.ov #cardLate { grid-area:late !important; height:470px !important; }
+html body #pageSummary#pageSummary.ov #ovTasks { grid-area:tasks !important; height:470px !important; max-height:none !important; }
+html body #pageSummary#pageSummary.ov #ovUpcoming, html body #pageSummary#pageSummary.ov #ovRequests, html body #pageSummary#pageSummary.ov #cardWatch { display:none !important; }
+@media (max-width:1180px) { html body #pageSummary#pageSummary.ov.has-tasks, html body #pageSummary#pageSummary.ov.no-req.has-tasks { grid-template-columns:repeat(2, minmax(0, 1fr)) !important; grid-template-areas:"glance glance" "att late" "tasks tasks" !important; } html body #pageSummary#pageSummary.ov #ovTasks { height:auto !important; max-height:460px !important; } }
+@media (max-width:760px) { html body #pageSummary#pageSummary.ov, html body #pageSummary#pageSummary.ov.no-req, html body #pageSummary#pageSummary.ov.has-tasks, html body #pageSummary#pageSummary.ov.no-req.has-tasks { grid-template-columns:minmax(0, 1fr) !important; grid-template-areas:"glance" "att" "late" "tasks" !important; } html body #pageSummary#pageSummary.ov #cardAttendance, html body #pageSummary#pageSummary.ov #cardLate { height:auto !important; max-height:520px !important; } }
 </style>
+<style id="ov119">
+/* v3.119.0: fresh look — top tabs, the today band, soft cards, admin layout editor */
+#topTabs { display:none; }
+@media (min-width:901px) {
+  html body.td-toptabs .sidebar { display:none !important; }
+  html body.td-toptabs #app#app#app { padding-left:28px !important; }
+  html body.td-toptabs #topTabs { display:flex; order:-30; flex:1 1 100%; align-items:center; gap:4px; overflow-x:auto; scrollbar-width:none; border-bottom:1px solid var(--border,#e6e8ee); margin:0 0 4px; padding:2px 0 0; }
+  html body.td-toptabs #topTabs::-webkit-scrollbar { display:none; }
+  html body.td-toptabs #pinnedHeader #cleanPageTitle { display:none !important; }
+}
+#topTabs .tt-brand { font-weight:800; font-size:15px; letter-spacing:-.01em; margin-right:14px; white-space:nowrap; color:var(--ink,#111827); display:inline-flex; align-items:center; gap:7px; }
+#topTabs .tt-brand::before { content:""; width:10px; height:10px; border-radius:3px; background:#534ab7; }
+#topTabs .tt { appearance:none; border:0; background:transparent; font:inherit; font-size:13.5px; font-weight:500; color:var(--muted,#64748b); padding:10px 12px 9px; border-bottom:2px solid transparent; margin-bottom:-1px; cursor:pointer; white-space:nowrap; display:inline-flex; align-items:center; gap:6px; border-radius:8px 8px 0 0; }
+#topTabs .tt:hover { color:var(--ink,#111827); background:var(--surface-2,#f3f5f9); }
+#topTabs .tt.on { color:var(--ink,#111827); border-bottom-color:#534ab7; font-weight:650; }
+#topTabs .ttn { font-size:11px; font-weight:700; min-width:18px; height:18px; line-height:18px; padding:0 5px; border-radius:9px; background:#e34948; color:#fff; text-align:center; }
+html body.td-ovband #pinnedHeader > .top-greet { display:none !important; }
+
+/* the today band */
+#ovGlance .ovx-band { display:grid; grid-template-columns:auto minmax(0,1fr) auto; gap:18px; align-items:center; background:#eeedfe; border:1px solid #dcd9fb; border-radius:18px; padding:14px 20px; margin:0 0 12px; }
+#ovGlance .ovx-band.wk { background:#e1f5ee; border-color:#bfe8d8; }
+#ovGlance .ovb-ring { --c:#534ab7; --t:#cecbf6; width:62px; height:62px; border-radius:50%; background:conic-gradient(var(--c) calc(var(--p) * 1%), var(--t) 0); display:grid; place-items:center; flex:none; }
+#ovGlance .ovb-ring span { width:46px; height:46px; border-radius:50%; background:#eeedfe; display:grid; place-items:center; font-weight:700; font-size:13px; color:#3c3489; }
+#ovGlance .ovx-band.wk .ovb-ring { --c:#1d9e75; --t:#9fe1cb; } #ovGlance .ovx-band.wk .ovb-ring span { background:#e1f5ee; color:#085041; }
+#ovGlance .ovb-txt { min-width:0; }
+#ovGlance .ovb-txt h2 { margin:0; font-size:21px; font-weight:800; letter-spacing:-.02em; color:#26215c; line-height:1.2; }
+#ovGlance .ovb-point { margin:3px 0 0; font-size:14px; font-weight:600; color:#3c3489; }
+#ovGlance .ovb-sub { margin:2px 0 0; font-size:12px; color:#6b64c4; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+#ovGlance .ovx-band.wk h2 { color:#04342c; } #ovGlance .ovx-band.wk .ovb-point { color:#085041; } #ovGlance .ovx-band.wk .ovb-sub { color:#0f6e56; }
+#ovGlance .ovb-act { appearance:none; border:0; background:#534ab7; color:#fff; font:inherit; font-weight:650; font-size:13px; border-radius:999px; padding:9px 18px; cursor:pointer; white-space:nowrap; }
+#ovGlance .ovx-band.wk .ovb-act { background:#0f6e56; }
+#ovGlance .ovb-act:hover { filter:brightness(1.08); }
+:root[data-theme="dark"] #ovGlance .ovx-band { background:#26215c; border-color:#3c3489; } :root[data-theme="dark"] #ovGlance .ovb-ring span { background:#26215c; color:#cecbf6; }
+:root[data-theme="dark"] #ovGlance .ovb-txt h2 { color:#eeedfe; } :root[data-theme="dark"] #ovGlance .ovb-point { color:#cecbf6; } :root[data-theme="dark"] #ovGlance .ovb-sub { color:#afa9ec; }
+:root[data-theme="dark"] #ovGlance .ovx-band.wk { background:#04342c; border-color:#085041; } :root[data-theme="dark"] #ovGlance .ovx-band.wk .ovb-ring span { background:#04342c; color:#9fe1cb; }
+:root[data-theme="dark"] #ovGlance .ovx-band.wk h2 { color:#e1f5ee; } :root[data-theme="dark"] #ovGlance .ovx-band.wk .ovb-point, :root[data-theme="dark"] #ovGlance .ovx-band.wk .ovb-sub { color:#9fe1cb; }
+@media (max-width:700px) { #ovGlance .ovx-band { grid-template-columns:auto minmax(0,1fr); gap:12px; padding:12px 14px; } #ovGlance .ovb-act { grid-column:1 / -1; justify-self:start; } #ovGlance .ovb-txt h2 { font-size:18px; } }
+html body #pageSummary.ov .ovx-hero { margin-bottom:10px !important; }
+
+/* soft cards */
+html body #ovGlance .ovx-tiles .ovx-t.dx { background:var(--surface,#fff) !important; border:1px solid #e7e9f1 !important; border-bottom:1px solid #e7e9f1 !important; box-shadow:none !important; border-radius:14px !important; }
+html body #ovGlance .ovx-tiles button.ovx-t.dx:hover { border-color:#c9cde0 !important; }
+html body #ovGlance .ovx-tiles .ovx-t.dx.dx-weekend { background:#e1f5ee !important; border-color:#9fe1cb !important; }
+html body #ovGlance .ovx-t.dx > small .dx-ic { display:inline-grid; place-items:center; width:22px; height:22px; border-radius:7px; background:#f1f0fb; font-size:12px; margin-right:3px; }
+html body #ovGlance .ovx-t.dx.dx-peach > small .dx-ic { background:#faece7; } html body #ovGlance .ovx-t.dx.dx-rose > small .dx-ic, html body #ovGlance .ovx-t.dx.dx-pink > small .dx-ic { background:#fbeaf0; }
+html body #ovGlance .ovx-t.dx.dx-amber > small .dx-ic { background:#faeeda; } html body #ovGlance .ovx-t.dx.dx-teal > small .dx-ic, html body #ovGlance .ovx-t.dx.dx-mint > small .dx-ic, html body #ovGlance .ovx-t.dx.dx-green > small .dx-ic { background:#e1f5ee; }
+html body #ovGlance .ovx-t.dx.dx-blue > small .dx-ic, html body #ovGlance .ovx-t.dx.dx-sky > small .dx-ic { background:#e6f1fb; }
+:root[data-theme="dark"] html body #ovGlance .ovx-tiles .ovx-t.dx { border-color:#2a2f3a !important; } :root[data-theme="dark"] html body #ovGlance .ovx-t.dx > small .dx-ic { background:#2a2f3a !important; }
+:root[data-theme="dark"] html body #ovGlance .ovx-tiles .ovx-t.dx.dx-weekend { background:#04342c !important; border-color:#085041 !important; }
+
+/* admin layout editor */
+#ovGlance .ovl-open { appearance:none; border:1px solid var(--border,#e3e6ec); background:var(--surface,#fff); font:inherit; font-size:12px; font-weight:600; color:var(--ink-2,#475569); border-radius:999px; padding:5px 12px; cursor:pointer; white-space:nowrap; }
+#ovGlance .ovl-open:hover { border-color:#7f77dd; color:#3c3489; }
+#ovlBar { grid-column:1 / -1 !important; grid-area:auto !important; order:-20 !important; display:flex; flex-wrap:wrap; align-items:center; gap:8px; background:#eeedfe; border:1px solid #cecbf6; color:#3c3489; border-radius:12px; padding:9px 14px; font-size:13px; }
+#ovlBar .grow { flex:1; min-width:200px; } #ovlBar button { appearance:none; font:inherit; font-size:12.5px; font-weight:600; border-radius:999px; padding:6px 14px; cursor:pointer; border:1px solid #7f77dd; background:transparent; color:#3c3489; }
+#ovlBar button.pri { background:#534ab7; border-color:#534ab7; color:#fff; }
+body.ovl-edit #pageSummary [data-ovl] { outline:2px dashed #7f77dd; outline-offset:-2px; position:relative; cursor:grab; }
+body.ovl-edit #pageSummary [data-ovl].ovl-drag { opacity:.4; } body.ovl-edit #pageSummary [data-ovl].ovl-over { outline-color:#e4572e; outline-style:solid; }
+body.ovl-edit #pageSummary [data-ovl].ovl-hid { opacity:.4; }
+.ovl-ctl { position:absolute; top:6px; right:6px; z-index:5; display:flex; gap:3px; background:var(--surface,#fff); border:1px solid #cecbf6; border-radius:8px; padding:3px; box-shadow:0 2px 8px rgba(38,33,92,.12); }
+.ovl-ctl button { appearance:none; border:0; background:transparent; font:inherit; font-size:11px; font-weight:700; color:#534ab7; min-width:22px; height:22px; padding:0 6px; border-radius:5px; cursor:pointer; }
+.ovl-ctl button.on { background:#534ab7; color:#fff; } .ovl-ctl button:hover:not(.on) { background:#eeedfe; }
+.ovl-ctl .sep { width:1px; background:#e3e1fb; margin:2px 1px; }
+html body #pageSummary#pageSummary#pageSummary.ov > #ovlBar { grid-column:1 / -1 !important; grid-area:auto / 1 / auto / -1 !important; order:-20 !important; }
+html body #pageSummary .ovl-ctl { position:absolute !important; top:6px !important; right:6px !important; left:auto !important; bottom:auto !important; width:auto !important; margin:0 !important; }
+html body #pageSummary .ovx-t.dx > .ovl-ctl { flex-direction:row !important; }
+.ovl-tag { position:absolute; left:8px; bottom:6px; z-index:5; font-size:10.5px; font-weight:700; color:#534ab7; background:#eeedfe; border-radius:5px; padding:1px 6px; pointer-events:none; }
+</style>
+<script>
+/* v3.119.0: top tabs (desktop), and the Overview layout an admin sets for everyone (team setting "ov_layout") */
+(() => {
+  const $ = id => document.getElementById(id);
+  const mq = matchMedia('(min-width: 901px)');
+  /* ---------- top tabs: a mirror of the menu's page buttons ---------- */
+  let bar = null;
+  const label = t => [...t.childNodes].filter(n => n.nodeType === 3).map(n => n.textContent).join('').trim() || t.dataset.short || t.dataset.view;
+  function tabs() {
+    document.body.classList.toggle('td-toptabs', mq.matches);
+    const ph = $('pinnedHeader'), nav = document.querySelector('.sidebar nav.tabs'); if (!ph || !nav) return;
+    if (!bar) {
+      bar = document.createElement('div'); bar.id = 'topTabs'; bar.setAttribute('role', 'tablist'); bar.setAttribute('aria-label', 'Pages'); ph.prepend(bar);
+      bar.addEventListener('click', e => { const b = e.target.closest('[data-v]'); if (!b) return; const o = nav.querySelector('.tab[data-view="' + b.dataset.v + '"]'); if (o) o.click(); setTimeout(tabs, 30); });
+    }
+    const src = [...nav.querySelectorAll('.tab[data-view]')];
+    const cnt = t => { const n = t.querySelector('.tabn'); return n && !n.hidden && n.textContent.trim() && getComputedStyle(n).display !== 'none' ? n.textContent.trim() : ''; };
+    const sig = src.map(t => t.dataset.view + (t.hidden ? '-h' : '') + (t.classList.contains('on') ? '-o' : '') + ':' + cnt(t) + ':' + label(t)).join('|');
+    if (sig === bar.dataset.sig) return; bar.dataset.sig = sig;
+    const brand = document.createElement('span'); brand.className = 'tt-brand'; brand.textContent = (($('title') || {}).textContent || 'Blasters Deck').trim();
+    bar.replaceChildren(brand, ...src.filter(t => !t.hidden).map(t => {
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'tt' + (t.classList.contains('on') ? ' on' : ''); b.dataset.v = t.dataset.view;
+      b.setAttribute('role', 'tab'); b.setAttribute('aria-selected', t.classList.contains('on') ? 'true' : 'false'); b.textContent = label(t);
+      const n = cnt(t); if (n) { const s = document.createElement('span'); s.className = 'ttn'; s.textContent = n; b.append(s); }
+      return b; }));
+  }
+  mq.addEventListener ? mq.addEventListener('change', tabs) : mq.addListener(tabs);
+  setInterval(tabs, 600); tabs();
+
+  /* ---------- Overview layout ---------- */
+  const BIG = { att: ['cardAttendance', 'Who is out'], late: ['cardLate', 'Late comings'], tasks: ['ovTasks', 'My tasks'] };
+  const SPAN = { s: 2, m: 3, l: 4, f: 6 };
+  const isAdm = () => !!(window.PERM && PERM.isSuper && PERM.isSuper());
+  const saved = () => { const v = (window.TD_SETTINGS || {}).ov_layout; return v && typeof v === 'object' ? v : {}; };
+  let draft = null;   /* while an admin edits */
+  const cur = () => draft || saved();
+  const clone = o => JSON.parse(JSON.stringify(o || {}));
+  const tileEls = () => [...document.querySelectorAll('#ovGlance .ovx-tiles > [data-k]')];
+  const ordered = (keys, pref) => { const p = (pref || []).filter(k => keys.includes(k)); return p.concat(keys.filter(k => !p.includes(k))); };
+  const bigKeys = () => Object.keys(BIG).filter(k => $(BIG[k][0]) && !$(BIG[k][0]).hasAttribute('hidden'));
+  function css() {
+    const L = cur(), edit = !!draft, t = L.t || {}, b = L.b || {};
+    const tk = tileEls().map(e => e.dataset.k), to = ordered(tk, L.to);
+    const bk = bigKeys(), bo = ordered(bk, L.bo), defW = bk.length >= 3 ? 's' : bk.length === 2 ? 'm' : 'f';
+    let out = '';
+    to.forEach((k, i) => { const c = t[k] || {}; out += `html body #ovGlance .ovx-tiles > [data-k="${k}"] { order:${i}; ${c.s === 'l' ? 'grid-column:span 2 !important;' : ''} ${c.h && !edit ? 'display:none !important;' : ''} }\n`; });
+    let big = '';
+    bo.forEach((k, i) => { const c = b[k] || {}, w = SPAN[c.w || defW] || 2, id = BIG[k][0];
+      big += `html body #pageSummary#pageSummary#pageSummary.ov #${id} { grid-area:auto !important; grid-column:span ${w} !important; grid-row:auto !important; order:${i + 1} !important; ${c.tall ? 'height:660px !important; max-height:none !important;' : ''} ${c.h && !edit ? 'display:none !important;' : ''} }\n`; });
+    out += `@media (min-width:1181px) {
+html body #pageSummary#pageSummary#pageSummary.ov { grid-template-columns:repeat(6, minmax(0, 1fr)) !important; grid-template-areas:none !important; grid-template-rows:none !important; grid-auto-flow:row !important; }
+html body #pageSummary#pageSummary#pageSummary.ov > #ovGlance { grid-area:auto !important; grid-column:1 / -1 !important; order:-10 !important; }
+html body #pageSummary#pageSummary#pageSummary.ov > .ov-main, html body #pageSummary#pageSummary#pageSummary.ov > .ov-side { display:contents !important; grid-area:auto !important; }
+${big}}\n`;
+    let st = $('ovlCss'); if (!st) { st = document.createElement('style'); st.id = 'ovlCss'; document.head.append(st); }
+    if (st.textContent !== out) st.textContent = out;
+    document.querySelectorAll('#ovGlance .ovx-tiles > [data-k]').forEach(e => e.classList.toggle('ovl-hid', !!(edit && (t[e.dataset.k] || {}).h)));
+    bk.forEach(k => $(BIG[k][0]).classList.toggle('ovl-hid', !!(edit && (b[k] || {}).h)));
+  }
+  /* the admin's button on the Overview, and the edit controls */
+  function decorate() {
+    const ctr = document.querySelector('#ovGlance .ovx-hero .ovx-ctrls');
+    if (ctr && isAdm() && !draft && !ctr.querySelector('.ovl-open')) { const b = document.createElement('button'); b.type = 'button'; b.className = 'ovl-open'; b.textContent = '⊞ Customize layout'; b.title = 'Set the size, order and visibility of the Overview cards for everyone'; b.onclick = startEdit; ctr.prepend(b); }
+    if (ctr && draft) ctr.querySelector('.ovl-open')?.remove();
+    document.body.classList.toggle('td-ovband', !!document.querySelector('#ovGlance .ovx-band') && typeof state !== 'undefined' && state.view === 'summary');
+    if (!draft) return;
+    const L = draft;
+    tileEls().forEach(e => { const k = e.dataset.k; e.dataset.ovl = 't:' + k; e.draggable = true;
+      if (!e.querySelector(':scope > .ovl-ctl')) e.append(ctl('t', k)); else paint(e.querySelector(':scope > .ovl-ctl'), 't', k); });
+    bigKeys().forEach(k => { const e = $(BIG[k][0]); e.dataset.ovl = 'b:' + k; e.draggable = true;
+      if (!e.querySelector(':scope > .ovl-ctl')) { e.append(ctl('b', k)); const tg = document.createElement('span'); tg.className = 'ovl-tag'; e.append(tg); } paint(e.querySelector(':scope > .ovl-ctl'), 'b', k); });
+    void L;
+  }
+  function ctl(g, k) {
+    const box = document.createElement('div'); box.className = 'ovl-ctl'; box.dataset.g = g; box.dataset.k = k;
+    const add = (v, txt, tip) => { const b = document.createElement('button'); b.type = 'button'; b.dataset.v = v; b.textContent = txt; b.title = tip; box.append(b); };
+    add('prev', '◀', 'Move earlier'); add('next', '▶', 'Move later'); const sp0 = document.createElement('span'); sp0.className = 'sep'; box.append(sp0);
+    if (g === 't') { add('s', 'S', 'Small: one slot'); add('l', 'L', 'Large: two slots'); }
+    else { add('s', 'S', 'Small: a third of the row'); add('m', 'M', 'Medium: half the row'); add('l', 'L', 'Large: two thirds of the row'); add('f', 'Full', 'The whole row'); add('tall', 'Tall', 'Taller, for long lists'); }
+    const sp = document.createElement('span'); sp.className = 'sep'; box.append(sp); add('h', '👁', 'Hide or show this card for everyone');
+    box.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; e.preventDefault(); e.stopPropagation(); setOpt(g, k, b.dataset.v); });
+    box.addEventListener('mousedown', e => e.stopPropagation());
+    paint(box, g, k); return box;
+  }
+  function paint(box, g, k) {
+    if (!box || !draft) return; const c = ((g === 't' ? draft.t : draft.b) || {})[k] || {};
+    const bk = bigKeys(), defW = bk.length >= 3 ? 's' : bk.length === 2 ? 'm' : 'f';
+    box.querySelectorAll('button').forEach(b => { const v = b.dataset.v;
+      if (v === 'prev' || v === 'next') return;
+      const on = v === 'h' ? !!c.h : v === 'tall' ? !!c.tall : g === 't' ? (c.s || 's') === v : (c.w || defW) === v;
+      b.classList.toggle('on', on); if (v === 'h') { const tx = c.h ? '🙈' : '👁'; if (b.textContent !== tx) b.textContent = tx; b.title = c.h ? 'Hidden for everyone: click to show' : 'Hide this card for everyone'; } });
+    const tg = box.parentElement && box.parentElement.querySelector(':scope > .ovl-tag'); if (tg && g === 'b') { const tx = BIG[k][1] + ' · ' + ({ s: 'third', m: 'half', l: 'two thirds', f: 'full row' }[c.w || defW]) + (c.tall ? ' · tall' : '') + (c.h ? ' · hidden' : ''); if (tg.textContent !== tx) tg.textContent = tx; }
+  }
+  function setOpt(g, k, v) {
+    if (v === 'prev' || v === 'next') { const keys = g === 't' ? tileEls().map(x => x.dataset.k) : bigKeys(), arr = ordered(keys, g === 't' ? draft.to : draft.bo), i = arr.indexOf(k), j = i + (v === 'prev' ? -1 : 1);
+      if (i < 0 || j < 0 || j >= arr.length) return; [arr[i], arr[j]] = [arr[j], arr[i]]; if (g === 't') draft.to = arr; else draft.bo = arr; css(); decorate(); return; }
+    const grp = g === 't' ? (draft.t = draft.t || {}) : (draft.b = draft.b || {}), c = grp[k] = grp[k] || {};
+    if (v === 'h') c.h = !c.h || undefined; else if (v === 'tall') c.tall = !c.tall || undefined; else if (g === 't') c.s = v; else c.w = v;
+    css(); decorate();
+  }
+  /* edit mode */
+  function startEdit() {
+    if (!isAdm()) return; draft = clone(saved()); document.body.classList.add('ovl-edit');
+    const ps = $('pageSummary'); let b = $('ovlBar');
+    if (!b) { b = document.createElement('div'); b.id = 'ovlBar'; ps.prepend(b); }
+    b.innerHTML = '<span class="grow">⊞ <b>Editing the Overview for everyone.</b> Move cards with ◀ ▶ (or drag them), pick a size, or hide what you don’t need.</span><button type="button" data-a="reset">Reset to default</button><button type="button" data-a="cancel">Cancel</button><button type="button" class="pri" data-a="save">Save for everyone</button>';
+    b.onclick = async e => { const a = e.target.closest('button')?.dataset.a; if (!a) return;
+      if (a === 'reset') { draft = {}; strip(); css(); decorate(); return; }
+      if (a === 'cancel') { stopEdit(); return; }
+      if (a === 'save') { const v = clean(draft); e.target.disabled = true;
+        try { await saveTeamSetting('ov_layout', v, { name: 'Overview layout', text: 'Overview layout updated for everyone' }); window.toast && toast('Overview layout saved. Everyone sees it now.'); stopEdit(); }
+        catch (err) { e.target.disabled = false; window.toast && toast('Couldn’t save the layout: ' + (err && err.message || err)); } } };
+    b.scrollIntoView({ behavior: 'smooth', block: 'center' }); css(); decorate();
+  }
+  function clean(L) { const o = {}; if (L.to && L.to.length) o.to = L.to; if (L.bo && L.bo.length) o.bo = L.bo;
+    for (const g of ['t', 'b']) if (L[g]) { const m = {}; for (const [k, c] of Object.entries(L[g])) { const x = {}; for (const [kk, vv] of Object.entries(c || {})) if (vv != null && vv !== false) x[kk] = vv; if (Object.keys(x).length) m[k] = x; } if (Object.keys(m).length) o[g] = m; }
+    o.v = 1; return o; }
+  function strip() { document.querySelectorAll('#pageSummary .ovl-ctl, #pageSummary .ovl-tag').forEach(x => x.remove()); document.querySelectorAll('#pageSummary [data-ovl]').forEach(e => { delete e.dataset.ovl; e.draggable = false; e.classList.remove('ovl-hid', 'ovl-drag', 'ovl-over'); }); }
+  function stopEdit() { draft = null; document.body.classList.remove('ovl-edit'); $('ovlBar')?.remove(); strip(); css(); decorate(); }
+  /* while editing, the cards don't open anything */
+  document.addEventListener('click', e => { if (!draft) return; const ps = $('pageSummary'); if (!ps || !ps.contains(e.target)) return; if (e.target.closest('.ovl-ctl, #ovlBar')) return; if (e.target.closest('[data-ovl]')) { e.preventDefault(); e.stopPropagation(); } }, true);
+  /* drag to reorder (within the small cards, or within the big cards) */
+  let dragK = null;
+  document.addEventListener('dragstart', e => { if (!draft) return; const el = e.target.closest && e.target.closest('[data-ovl]'); if (!el) return; dragK = el.dataset.ovl; el.classList.add('ovl-drag'); try { e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', dragK); } catch { } });
+  document.addEventListener('dragover', e => { if (!draft || !dragK) return; const el = e.target.closest && e.target.closest('[data-ovl]'); document.querySelectorAll('.ovl-over').forEach(x => x !== el && x.classList.remove('ovl-over')); if (!el || el.dataset.ovl[0] !== dragK[0] || el.dataset.ovl === dragK) return; e.preventDefault(); el.classList.add('ovl-over'); });
+  document.addEventListener('dragend', () => { dragK = null; document.querySelectorAll('.ovl-drag, .ovl-over').forEach(x => x.classList.remove('ovl-drag', 'ovl-over')); });
+  document.addEventListener('drop', e => { if (!draft || !dragK) return; const el = e.target.closest && e.target.closest('[data-ovl]'); if (!el || el.dataset.ovl[0] !== dragK[0]) return; e.preventDefault();
+    const g = dragK[0], from = dragK.slice(2), to = el.dataset.ovl.slice(2); if (from === to) return;
+    const keys = g === 't' ? tileEls().map(x => x.dataset.k) : bigKeys(), arr = ordered(keys, g === 't' ? draft.to : draft.bo).filter(k => k !== from);
+    const i = arr.indexOf(to), after = ordered(keys, g === 't' ? draft.to : draft.bo).indexOf(from) < ordered(keys, g === 't' ? draft.to : draft.bo).indexOf(to);
+    arr.splice(after ? i + 1 : i, 0, from); if (g === 't') draft.to = arr; else draft.bo = arr; css(); decorate(); });
+  /* keep it applied: new saved layout from the database, cards re-drawn, the tasks card coming and going */
+  let sig = '';
+  const tick = () => { const s = JSON.stringify(saved()) + '|' + tileEls().map(e => e.dataset.k).join(',') + '|' + bigKeys().join(',') + '|' + !!draft; if (s !== sig) { sig = s; css(); } decorate(); };
+  const mo = new MutationObserver(() => { clearTimeout(mo.t); mo.t = setTimeout(tick, 60); });
+  const hook = () => { const ps = $('pageSummary'); if (!ps) return setTimeout(hook, 500); mo.observe(ps, { childList: true, subtree: true }); tick(); };
+  hook(); setInterval(tick, 2000);
+  window.ovlEdit = startEdit;
+})();
+</script>
+
 </body>
 </html>
