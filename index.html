@@ -15,7 +15,7 @@
 <meta name="apple-mobile-web-app-title" content="Blasters Deck">
 <meta name="application-name" content="Blasters Deck">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<title>Blasters Deck · 3.117.0</title>
+<title>Blasters Deck · 3.118.0</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
 :root {
@@ -12502,7 +12502,7 @@ async function poll() {
 }
 
 /* ============================== filtering ============================== */
-const APP = { title: "Blasters Deck", version: "3.117.0", released: "2026-12-12" };
+const APP = { title: "Blasters Deck", version: "3.118.0", released: "2026-12-12" };
 const BASE_DIMS = { status: "status_column", desig: "designation_column", client: "client_column", mode: "mode_column" };
 const STANDARD_STATUSES = ["Active", "Manager", "OJT", "Bench", "New", "Projected", "Left", "Moved"];
 const TILE_ORDER = ["Active", "Manager", "OJT", "Bench", "New", "Projected"];
@@ -13829,6 +13829,26 @@ function organizeUpcoming() {
   if (hol) { hol.classList.toggle("ov-off", !isHol); $("#holidays").dataset.show = OV.up; }
   ovTabs(bar, tabs, OV.up, id => { OV.up = id; organizeUpcoming(); });
 }
+/* v3.118.0: everything waiting on me, for My tasks (leave applications, approval requests, backups, records, my own requests) */
+let tdNeedsC = { t: 0, v: [] };
+function tdNeeds() { const nw = Date.now(); if (nw - tdNeedsC.t < 3000) return tdNeedsC.v; tdNeedsC = { t: nw, v: tdNeeds0() }; return tdNeedsC.v; }
+function tdNeeds0() {
+  const out = []; if (typeof CLOUD !== "undefined" && CLOUD.token && !CLOUD.token()) return out;
+  const can = k => !window.PERM || PERM.can(k);
+  let c = {}; try { c = (window.ATT && ATT.requestCounts) ? ATT.requestCounts() : {}; } catch { }
+  let st = null; try { st = window.ATT && ATT.overviewStats ? ATT.overviewStats() : null; } catch { }
+  const open = id => () => { OV.rc = id; if (window.lvOpen) lvOpen(); else { setView("summary"); organizeRequests(); } };
+  const pl = (n, one, many) => n + " " + (n === 1 ? one : many);
+  const decide = can("att.approve");
+  if (decide && c.la) out.push({ k: "la", n: c.la, icon: "📝", text: pl(c.la, "leave application to approve", "leave applications to approve"), hint: "Approve or reject in Leaves", go: open("la") });
+  if (decide && c.approvals) out.push({ k: "apr", n: c.approvals, icon: "✅", text: pl(c.approvals, "request to approve", "requests to approve"), hint: "Waiting for your decision", go: open("approvals") });
+  if (st && st.toSet) out.push({ k: "bk", n: st.toSet, icon: "🛡", text: pl(st.toSet, "backup to set", "backups to set"), hint: "Seats without cover today", go: () => { try { window.ATT && ATT.bkDueNow && ATT.bkDueNow(); } catch { } } });
+  let actN = 0; try { if (can("act.items")) actN = actionCounts().actions || 0; } catch { }
+  if (actN) out.push({ k: "act", n: actN, icon: "🧾", text: pl(actN, "employee record to fix", "employee records to fix"), hint: "Missing or wrong details", go: () => openActionCenter("actions") });
+  if (!decide && c.own) out.push({ k: "own", n: c.own, icon: "⏳", text: pl(c.own, "of your requests is waiting", "of your requests are waiting"), hint: "Waiting for an admin to approve", go: open("own"), info: true });
+  return out;
+}
+window.tdNeeds = tdNeeds;
 function renderGlance() {
   /* v3.56.0: greeting, period switch and four headline tiles (Present · Out · Backup cover · Needs you) */
   const box = $("#ovGlance"); if (!box) return;
@@ -20005,9 +20025,12 @@ let ovSig = '';
 function renderOvTasks(force) {
   const page = document.getElementById('pageSummary'); if (!page) return;
   let box = document.getElementById('ovTasks');
-  if (!online() || !PL.me || (window.PERM && !PERM.canView('planner'))) { box?.remove(); page.classList.remove('has-tasks'); ovSig = ''; return; }
-  const list = myPending(), gave = gaveWaiting();
-  const sig = list.map(t => t.id + ':' + t.status + ':' + myPart(t) + ':' + t.due + ':' + t.priority + ':' + t.title).join('|') + '#' + gave.length + '#' + (('Notification' in window) ? Notification.permission : '-');
+  let needs = []; try { needs = window.tdNeeds ? tdNeeds() : []; } catch { }
+  const plOk = online() && PL.me && !(window.PERM && !PERM.canView('planner'));
+  if (!plOk && !needs.length) { box?.remove(); page.classList.remove('has-tasks'); ovSig = ''; return; }
+  const list = plOk ? myPending() : [], gave = plOk ? gaveWaiting() : [];
+  const needN = needs.filter(x => !x.info).reduce((a, x) => a + x.n, 0);
+  const sig = list.map(t => t.id + ':' + t.status + ':' + myPart(t) + ':' + t.due + ':' + t.priority + ':' + t.title).join('|') + '#' + gave.length + '#' + (('Notification' in window) ? Notification.permission : '-') + '#N' + needs.map(x => x.k + x.n).join(',');
   if (!force && box && sig === ovSig) return; ovSig = sig;
   if (!box) { box = h('section', { class: 'card ov-tasks', id: 'ovTasks', 'aria-label': 'My pending tasks' }); page.append(box); }   /* a column beside Who is out, Request Center and Coming up */
   page.classList.add('has-tasks');
@@ -20022,15 +20045,23 @@ function renderOvTasks(force) {
       h('span', { class: 'pl-stp st-' + mp }, stLabel(mp)),
       mp === 'todo' ? h('button', { class: 'btn mini', type: 'button', onclick: () => setStatus(t, 'doing', isMine(t) && !isOwnerT(t) ? true : null).then(() => renderOvTasks(true)) }, '▶ Start') : null,
       h('button', { class: 'btn mini primary', type: 'button', title: 'Mark ' + ((t.assignees || []).length > 1 ? 'my part' : 'it') + ' done', onclick: () => setStatus(t, 'done', (t.assignees || []).length > 1 || !isOwnerT(t) ? true : null).then(() => renderOvTasks(true)) }, '✓ Done')); };
+  const needRow = x => h('li', { class: 'ovt-row ovt-need' + (x.info ? ' info' : ''), onclick: e => { if (e.target.closest('button')) return; x.go(); } },
+    h('span', { class: 'ovt-ni', 'aria-hidden': 'true' }, x.icon),
+    h('div', { class: 'ovt-main' }, h('b', {}, x.text), h('small', {}, x.hint)),
+    h('button', { class: 'btn mini' + (x.info ? '' : ' primary'), type: 'button', onclick: () => x.go() }, x.info ? 'View' : 'Open →'));
+  const tot = list.length + needN;
   box.replaceChildren(
-    ...[h('div', { class: 'ovt-head' }, h('h2', {}, 'My tasks'), h('span', { class: 'grow' }), h('button', { class: 'linkbtn', type: 'button', onclick: () => setView('planner') }, 'Planner →')),
-    h('div', { class: 'ovt-sub' }, h('span', { class: 'ovt-sum' }, ...[list.length ? list.length + ' pending' : 'Nothing pending', over ? ' · ' : '', over ? h('b', { class: 'bad' }, over + ' overdue') : null, today ? ' · ' + today + ' due today' : '', gave.length ? ' · ' + gave.length + ' you gave open' : ''].filter(Boolean)), bell),
-    list.length ? h('ul', { class: 'ovt-list' }, ...list.slice(0, 20).map(row)) : h('p', { class: 'ovt-empty' }, '🎉 You’re all caught up.'),
+    ...[h('div', { class: 'ovt-head' }, h('h2', {}, 'My tasks', tot ? h('b', { class: 'ovx-hn' }, String(tot)) : null), h('span', { class: 'grow' }), plOk ? h('button', { class: 'linkbtn', type: 'button', onclick: () => setView('planner') }, 'Planner →') : null),
+    needs.length ? h('div', { class: 'ovt-sec' }, 'Waiting on you') : null,
+    needs.length ? h('ul', { class: 'ovt-list ovt-needs' }, ...needs.map(needRow)) : null,
+    needs.length && plOk ? h('div', { class: 'ovt-sec' }, 'Planner tasks') : null,
+    !plOk ? null : h('div', { class: 'ovt-sub' }, h('span', { class: 'ovt-sum' }, ...[list.length ? list.length + ' pending' : 'Nothing pending', over ? ' · ' : '', over ? h('b', { class: 'bad' }, over + ' overdue') : null, today ? ' · ' + today + ' due today' : '', gave.length ? ' · ' + gave.length + ' you gave open' : ''].filter(Boolean)), bell),
+    !plOk ? null : list.length ? h('ul', { class: 'ovt-list' }, ...list.slice(0, 20).map(row)) : h('p', { class: 'ovt-empty' }, needs.length ? 'No planner tasks pending.' : '🎉 You’re all caught up.'),
     list.length > 20 ? h('button', { class: 'linkbtn ovt-more', type: 'button', onclick: () => { PL.scope = 'mine'; setView('planner'); } }, '+ ' + (list.length - 20) + ' more in the Planner') : null].filter(Boolean));
 }
 /* the tab title shows how many are pending, so it reminds you in the browser's tab bar too */
 const baseTitle = document.title.replace(/^\(\d+\)\s*/, '');
-function tabTitle() { const n = online() && PL.me ? myPending().length : 0; const t = (n ? '(' + n + ') ' : '') + document.title.replace(/^\(\d+\)\s*/, ''); if (document.title !== t) document.title = t; void baseTitle; }
+function tabTitle() { let k = 0; try { k = (window.tdNeeds ? tdNeeds() : []).filter(x => !x.info).reduce((a, x) => a + x.n, 0); } catch { } const n = (online() && PL.me ? myPending().length : 0) + k; const t = (n ? '(' + n + ') ' : '') + document.title.replace(/^\(\d+\)\s*/, ''); if (document.title !== t) document.title = t; void baseTitle; }
 /* browser notifications: a new task at once; pending tasks again every hour; overdue and due-today ones every 30 minutes */
 const notified = new Map(); let firstSeen = null, lastSummary = 0;
 function notify(title, body, tag, taskId) {
@@ -21080,6 +21111,8 @@ window.bdSearch = (() => {
 /* v3.96.0: "What's new" once per person after each update (remembered in the database); again from More or the bell */
 window.bdWhatsNew = (() => {
   const NOTES = [
+    { v: '3.118.0', items: [['📌', 'Everything pending in My tasks', 'My tasks now starts with what is waiting on you: leave applications and requests to approve, backups to set and employee records to fix (and, for everyone else, your own requests still waiting). Open takes you straight there. Planner tasks follow below, and the count in the browser tab includes them all.']] },
+    { v: '3.117.1', items: [['🧩', 'Big cards side by side', 'Who is out, Late comings and My tasks now sit next to each other in one row, the same height, right under the small cards.']] },
     { v: '3.117.0', items: [['🗂', 'A cleaner Overview', 'Small cards five across, including new Birthdays, Anniversaries, USA holidays and India holidays cards that open their list in a pop-up. Below them: Who is out, Late comings (now its own card) and My tasks.'], ['🌴', 'Weekends are off', 'On Saturday and Sunday the Attendance card becomes a Weekend card (back on Monday, and who is on leave that day) instead of showing 100%.'], ['🎭', 'Both names on each row', 'Who is out and Late comings show the pseudo name with how it is counted (full or half day) and the real name with the leave type. Pick which goes on top and hide the second line under More. The i button shows the internal and (admins) client remarks.'], ['🔔', 'Everyone hears about updates', 'When a new version goes live, every teammate gets it in the bell and as a phone / computer notification. Needs version-notify.sql.']] },
     { v: '3.116.0', items: [['📅', 'The date moves on by itself', 'At midnight ET (or when a tab left open overnight is opened again) the dashboard moves to the new day and redraws. No need to close the tab and refresh.'], ['🔐', 'One password for daily backups', 'Daily and reminder backups are now locked with one password that the super admin sets once (it is asked the first time, and can be changed in Backup reminder settings). It is saved on the account, never in the dashboard file.'], ['🧾', 'Billing grid removed', 'The Backup report now has Calendar, Summary and (admins) Revenue.'], ['🎭', 'Seat dates and Remove seat', 'Pseudo names show when each seat was added and removed. Admins can remove a seat on a date (the recruiter on it is untagged that day) and restore it later; the seat stays in the list under Inactive with its dates.']] },
     { v: '3.115.2', items: [['📐', 'Even calendar columns', 'The Backup report calendar now has fixed, equal columns: every day the same width, split evenly between name and status. Long text wraps inside its cell instead of stretching the column.']] },
@@ -22281,6 +22314,25 @@ html body #pageSummary.ov #cardLate:empty { display:none !important; }
 .ovx-cp { min-width:min(440px, 82vw); } .ovx-cph { display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:8px; } .ovx-cpl { max-height:60vh; overflow:auto; }
 .ovx-cpr { display:flex; align-items:center; gap:12px; padding:8px 2px; border-top:1px solid var(--border,#eef0f3); } .ovx-cpr.now { background:#fff8e6; border-radius:8px; }
 .ovx-cpd { flex:none; width:96px; font-size:12px; font-weight:700; color:var(--ink-2,#4b5563); } .ovx-cpn { display:flex; flex-direction:column; min-width:0; } .ovx-cpn small { font-size:12px; color:var(--muted,#6b7280); }
+
+/* v3.117.1: one firm layout for the big cards (older .no-req rules were pushing Late comings and My tasks into extra columns) */
+html body #pageSummary#pageSummary.ov, html body #pageSummary#pageSummary.ov.no-req { grid-template-columns:repeat(2, minmax(0, 1fr)) !important; grid-template-areas:"glance glance" "att late" !important; grid-template-rows:auto auto !important; grid-auto-flow:row !important; align-items:start !important; }
+html body #pageSummary#pageSummary.ov.has-tasks, html body #pageSummary#pageSummary.ov.no-req.has-tasks { grid-template-columns:repeat(3, minmax(0, 1fr)) !important; grid-template-areas:"glance glance glance" "att late tasks" !important; }
+#ovTasks .ovt-sec { font-size:11px; font-weight:600; letter-spacing:.04em; text-transform:uppercase; color:var(--muted,#64748b); margin:10px 0 4px; }
+#ovTasks .ovt-needs { margin:0 0 4px; }
+#ovTasks .ovt-need { display:flex; align-items:center; gap:10px; cursor:pointer; background:#fff8eb; border:1px solid #f6dfae; border-radius:10px; padding:8px 10px; margin:0 0 6px; list-style:none; }
+#ovTasks .ovt-need.info { background:#f1f5ff; border-color:#d6e0fb; }
+#ovTasks .ovt-need .ovt-main { flex:1; min-width:0; display:flex; flex-direction:column; }
+#ovTasks .ovt-need .ovt-main small { color:var(--muted,#64748b); }
+#ovTasks .ovt-ni { font-size:18px; line-height:1; }
+#ovTasks .ovt-head h2 .ovx-hn { margin-left:6px; font-size:12px; background:#eef2ff; color:#3c3489; border-radius:99px; padding:1px 8px; }
+html body #pageSummary#pageSummary.ov > #ovGlance { grid-area:glance !important; }
+html body #pageSummary#pageSummary.ov > #cardAttendance { grid-area:att !important; height:470px !important; max-height:none !important; }
+html body #pageSummary#pageSummary.ov > #cardLate { grid-area:late !important; height:470px !important; }
+html body #pageSummary#pageSummary.ov > #ovTasks { grid-area:tasks !important; height:470px !important; max-height:none !important; }
+html body #pageSummary#pageSummary.ov > #ovUpcoming, html body #pageSummary#pageSummary.ov > #ovRequests, html body #pageSummary#pageSummary.ov > #cardWatch { display:none !important; }
+@media (max-width:1180px) { html body #pageSummary#pageSummary.ov.has-tasks, html body #pageSummary#pageSummary.ov.no-req.has-tasks { grid-template-columns:repeat(2, minmax(0, 1fr)) !important; grid-template-areas:"glance glance" "att late" "tasks tasks" !important; } html body #pageSummary#pageSummary.ov > #ovTasks { height:auto !important; max-height:460px !important; } }
+@media (max-width:760px) { html body #pageSummary#pageSummary.ov, html body #pageSummary#pageSummary.ov.no-req, html body #pageSummary#pageSummary.ov.has-tasks, html body #pageSummary#pageSummary.ov.no-req.has-tasks { grid-template-columns:minmax(0, 1fr) !important; grid-template-areas:"glance" "att" "late" "tasks" !important; } html body #pageSummary#pageSummary.ov > #cardAttendance, html body #pageSummary#pageSummary.ov > #cardLate { height:auto !important; max-height:520px !important; } }
 </style>
 </body>
 </html>
