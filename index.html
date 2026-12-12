@@ -15,7 +15,7 @@
 <meta name="apple-mobile-web-app-title" content="Blasters Deck">
 <meta name="application-name" content="Blasters Deck">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<title>Blasters Deck · 3.116.0</title>
+<title>Blasters Deck · 3.117.0</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
 :root {
@@ -3943,6 +3943,7 @@ input.wa-linked { background:color-mix(in srgb, #25a244 7%, var(--surface, #fff)
       <div class="ov-glance" id="ovGlance" aria-label="Today at a glance"></div>
       <div class="ov-main">
         <div class="card c-att" id="cardAttendance" aria-label="Attendance"></div>
+        <div class="card c-att" id="cardLate" data-ovfix="late" aria-label="Late comings"></div>
       </div>
       <aside class="ov-side">
         <section class="request-cards card" id="ovRequests" aria-labelledby="requestCenterTitle"><div class="ov-up-head"><div class="rc-headrow"><h2 id="requestCenterTitle">Request Center</h2><button class="btn primary rc-record" id="rcRecord" type="button" hidden title="Record leave, remote, late or half day. Without the manager right it goes to a manager for approval.">+ Record attendance</button></div><div class="ov-tabs" id="rcTabs" role="tablist" aria-label="Request Center"></div></div><section id="cardMyRequests" style="grid-column:1 / -1;min-width:0" aria-label="Your requests" hidden></section><section id="cardRejectedRequests" style="grid-column:1 / -1;min-width:0" aria-label="Rejected request log" hidden></section><section id="cardLeaveApps" style="grid-column:1 / -1;min-width:0" aria-label="Leave applications" hidden></section><section id="cardApprovalRequests" style="grid-column:1 / -1;min-width:0" aria-label="Approval requests" hidden></section></section>
@@ -11443,8 +11444,15 @@ function ovDelLeave(e, done) {
     if (mutate(`${who} · ${longDate(e.dt)}: ${cur} removed`, () => setDay(row, i, ''), { cells: true }) !== false) { toast(`${who}: ${cur} removed on ${longDate(e.dt)}.`); done && done(); } };
   setTimeout(() => yes.focus(), 0);
 }
+/* v3.117.0: Late comings get their own card (#cardLate, data-ovfix="late"); the main card keeps Leaves (and Early) */
 function renderOutCard(el) {
-  if (S.status !== 'ready' || !S.ctx) { el.innerHTML = `<div class="ovx-head"><h2>Who is out</h2></div><div class="ovx-empty">${S.status === 'loading' || S.status === 'idle' ? 'Loading attendance…' : 'The attendance workbook isn’t connected yet. <button class="linkbtn" data-att-go="grid">Set it up</button>'}</div>`; el.querySelector('[data-att-go]')?.addEventListener('click', () => go('grid')); return; }
+  if (!el) return; const fx = el.dataset ? el.dataset.ovfix || '' : '';
+  if (!fx) { const lc = document.getElementById('cardLate'); if (lc && lc !== el) { lc.dataset.ovfix = 'late'; try { renderOutCard(lc); } catch (e) { console.warn(e); } } }
+  const keep = OVP.f; if (fx) OVP.f = fx; else if (OVP.f === 'late') OVP.f = 'abs';
+  try { return renderOutCard0(el, fx); } finally { if (fx) OVP.f = keep; }
+}
+function renderOutCard0(el, fx) {
+  if (S.status !== 'ready' || !S.ctx) { el.innerHTML = `<div class="ovx-head"><h2>${fx === 'late' ? 'Late comings' : 'Who is out'}</h2></div><div class="ovx-empty">${S.status === 'loading' || S.status === 'idle' ? 'Loading attendance…' : 'The attendance workbook isn’t connected yet. <button class="linkbtn" data-att-go="grid">Set it up</button>'}</div>`; el.querySelector('[data-att-go]')?.addEventListener('click', () => go('grid')); return; }
   const R = ovRange(OVP.p), all = ovEntries(R.from, R.to).sort((a, b) => a.iso.localeCompare(b.iso) || a.r.name.localeCompare(b.r.name));
   /* v3.56.2: All · Absent · Late, each with its rate for the chosen period: entries ÷ (people tracked × working days) */
   const isAbs = e => ['backup', 'none', 'unset', 'live', 'off'].includes(e.st);
@@ -11471,12 +11479,22 @@ function renderOutCard(el) {
   const dg = r => { const w = rowRoster(r); return w ? gs(w, 'designation_column') : ''; };
   const ini = s => (s || '?').trim().split(/\s+/).slice(0, 2).map(x => x[0]).join('').toUpperCase();
   const tipOf = k => `${n[k]} of ${tracked} people × ${wdays} working day${wdays === 1 ? '' : 's'}`;
-  const seg = `<div class="att-seg ovx-fseg" role="group" aria-label="Show">${[['abs', 'Leaves'], ['late', 'Late'], ...(n.early || OVP.f === 'early' ? [['early', 'Early']] : [])].map(([k, l]) => `<button type="button" data-ovf="${k}" aria-pressed="${OVP.f === k}" title="${esc(tipOf(k))}">${l} <b>${n[k]}</b>${k === 'all' ? '' : `<i>${pct(k)}</i>`}</button>`).join('')}</div>`;
+  const seg = `<div class="att-seg ovx-fseg" role="group" aria-label="Show">${(fx ? [] : [['abs', 'Leaves'], ...(n.early || OVP.f === 'early' ? [['early', 'Early']] : [])]).map(([k, l]) => `<button type="button" data-ovf="${k}" aria-pressed="${OVP.f === k}" title="${esc(tipOf(k))}">${l} <b>${n[k]}</b>${k === 'all' ? '' : `<i>${pct(k)}</i>`}</button>`).join('')}</div>`;
   if (OVP.names == null) { try { OVP.names = localStorage.getItem('td_ov_names') || 'real'; } catch { OVP.names = 'real'; } }
-  const pz = OVP.names === 'pseudo', nmOf = r => pz ? (bkPseudo(r) || r.name.trim()) : r.name.trim();
-  const more = window.tdMore([`<button type="button" class="btn" data-ov-mail>Email the update</button>`, can('ov.openatt') && can('page.attendance') ? `<button type="button" class="btn" data-att-go="grid">Open attendance</button>` : '', `<button type="button" class="btn" data-att-hist>History &amp; upcoming</button>`, `<hr>`, `<label class="ovx-nsw" title="Show pseudo names instead of real names in this list"><span>Pseudo names</span><input type="checkbox" role="switch" data-ov-names${pz ? ' checked' : ''}><i aria-hidden="true"></i></label>`], "More", "left");
+  /* v3.117.0: both names on each row: which one is on top, and whether the second line shows, are kept on the account (td_my_prefs.ov_names) */
+  if (OVP.top == null) { OVP.top = 'pseudo'; OVP.second = true; if (!OVP.prefsAsked && typeof CLOUD !== 'undefined' && CLOUD.token && CLOUD.token()) { OVP.prefsAsked = true; CLOUD._rpc('td_my_prefs', { p_token: CLOUD.token(), p_prefs: null }).then(p => { const o = p && p.ov_names; if (o && (o.top === 'real' || o.top === 'pseudo')) { OVP.top = o.top; OVP.second = o.second !== false; OVP.names = OVP.top; renderOutCard(document.getElementById('cardAttendance') || el); } }).catch(() => { }); } }
+  OVP.names = OVP.top;
+  const pz = OVP.top === 'pseudo', nmOf = r => pz ? (bkPseudo(r) || r.name.trim()) : r.name.trim();
+  const twoLines = (e, ix) => { let ps = ''; try { ps = bkPseudo(e.r) || ''; } catch { } rn = e.r.name.trim(), leave = e.st !== 'late' && e.st !== 'early';
+    const half = leave && (e.half || /^HD/i.test(String(e.v))), cnt = leave ? (half ? 'Half day' : 'Full day') : '';
+    const pL = ps ? `<span class="ovx-ln">${esc(ps)}${cnt ? ` <em class="ovx-cnt ${half ? 'h' : 'f'}" title="How the seat is counted">${cnt}</em>` : ''}</span>` : `<span class="ovx-ln ovx-nops">No pseudo name${cnt ? ` <em class="ovx-cnt ${half ? 'h' : 'f'}">${cnt}</em>` : ''}</span>`;
+    const rL = `<span class="ovx-ln">${esc(rn)} <span class="ovx-lt">· ${esc(e.v)} · ${esc(labelOf(e.v))}</span></span>`;
+    const top = OVP.top === 'real' ? rL : pL, sec = OVP.top === 'real' ? pL : rL;
+    const rm = window.tdRemarkOf ? tdRemarkOf(rn, e.iso) : null, cr = window.tdClientRemarkOf ? tdClientRemarkOf(rn, e.iso) : '', has = !!(rm || cr || (e.x && e.x.note));
+    return `<b class="ovx-top">${top}<button type="button" class="ovx-i${has ? ' has' : ''}" data-ovi="${ix}" title="${has ? 'Comments: internal' + (cr ? ' and client' : '') : 'No comments yet'}" aria-label="Comments for ${esc(rn)}">i</button></b>${OVP.second ? `<span class="ovx-sec">${sec}</span>` : ''}`; };
+  const more = window.tdMore([`<button type="button" class="btn" data-ov-mail>Email the update</button>`, can('ov.openatt') && can('page.attendance') ? `<button type="button" class="btn" data-att-go="grid">Open attendance</button>` : '', `<button type="button" class="btn" data-att-hist>History &amp; upcoming</button>`, `<hr>`, `<div class="ovx-topsel"><span>Top line</span><div class="att-seg" role="group" aria-label="Name on the top line"><button type="button" data-ov-top="pseudo" aria-pressed="${OVP.top === 'pseudo'}">Pseudo name</button><button type="button" data-ov-top="real" aria-pressed="${OVP.top === 'real'}">Real name</button></div></div>`, `<label class="ovx-nsw" title="Show the other name under it"><span>Show the second line</span><input type="checkbox" role="switch" data-ov-second${OVP.second ? ' checked' : ''}><i aria-hidden="true"></i></label>`], "More", "left");
   const rowArr = shown.map((e, ix) => { const [t, c] = OV_ST[e.st], act = ed && ['backup', 'none', 'unset', 'live'].includes(e.st);
-    return `<li><span class="ovx-av">${esc(ini(nmOf(e.r)))}</span><span class="ovx-nm"><b>${esc(nmOf(e.r))}${(() => { const rm = window.tdRemarkOf ? tdRemarkOf(nmOf(e.r), e.iso) : null; return rm ? ` <span class="ovx-rem" title="${esc(rm.text + ' — ' + (rm.by || ''))}">💬</span>` : ''; })()}</b><small>${esc([OVP.p === 'today' ? '' : bkFmtD(e.iso), cl(e.r), dg(e.r)].filter(Boolean).join(' · '))}</small>${e.st === 'late' && lateMin(e) ? `<small class="ovx-dur ${lateMin(e) >= 60 ? 'hr' : 'mn'}">⏱ ${esc(tdDur(lateMin(e)))} late</small>` : ''}${e.st === 'early' ? `<small class="ovx-dur el">🏃 ${e.x.at_time ? 'leaves at ' + esc(tdT12(e.x.at_time)) + ' ET' : 'leaves early'}${e.x.minutes ? ' · ' + esc(tdDur(e.x.minutes)) + ' early' : ''}</small>${e.x.note && !(window.tdRemarkOf && tdRemarkOf(nmOf(e.r), e.iso)) ? `<small class="ovx-remt">“${esc(e.x.note.length > 70 ? e.x.note.slice(0, 70) + '…' : e.x.note)}”</small>` : ''}` : ''}${(() => { const rm = window.tdRemarkOf ? tdRemarkOf(nmOf(e.r), e.iso) : null; return rm ? `<small class="ovx-remt">“${esc(rm.text.length > 70 ? rm.text.slice(0, 70) + '…' : rm.text)}”</small>` : ''; })()}</span>${e.half ? (pz ? `<span class="ovx-code${ovCanCode(e) ? ' can' : ''}"${ovCanCode(e) ? ` data-ovc="${ix}" role="button" tabindex="0" aria-label="Change the leave type for ${esc(nmOf(e.r))}"` : ''} title="${esc(labelOf(e.v))} in attendance · billed as a half day">HD</span>` : `<span class="ovx-code${ovCanCode(e) ? ' can' : ''}"${ovCanCode(e) ? ` data-ovc="${ix}" role="button" tabindex="0" aria-label="Change the leave type for ${esc(nmOf(e.r))}"` : ''} title="${esc(labelOf(e.v))} · cover set for half a day, billed as a half day">${esc(e.v)}<em class="ovx-half">½ day</em></span>`) : `<span class="ovx-code${ovCanCode(e) ? ' can' : ''}"${ovCanCode(e) ? ` data-ovc="${ix}" role="button" tabindex="0" aria-label="Change the leave type for ${esc(nmOf(e.r))}"` : ''} title="${esc(labelOf(e.v))}">${esc(e.v)}</span>`}${e.st === 'applied' && can('att.approve') ? `<span class="ovx-la"><span class="ovx-chip ca" title="Leave application waiting for a decision">Awaiting approval</span><select data-ovla-code="${ix}" aria-label="Approve as"><option value="AL">AL</option><option value="CL">CL</option><option value="SL">SL</option><option value="UL">UL</option></select><button type="button" class="ovx-la-ok" data-ovla-ok="${ix}" title="Approve">✓</button><button type="button" class="ovx-la-rj" data-ovla-rj="${ix}" title="Reject (RJ)">✕</button></span>` : act ? `<button type="button" class="ovx-chip ${c}" data-ovbk="${esc(e.key)}" data-iso="${e.iso}" title="Set or change the backup">${t}</button>` : `<span class="ovx-chip ${c}">${t}</span>`}${ovCanDel(e) ? `<button type="button" class="ovx-del" data-ovdel="${ix}" title="Remove this ${e.st === 'late' ? 'late mark' : e.st === 'early' ? 'early leave (attendance stays)' : 'leave'} (admins only)" aria-label="Remove ${esc(e.v)} for ${esc(nmOf(e.r))}">×</button>` : ''}</li>`; });
+    return `<li><span class="ovx-av">${esc(ini(nmOf(e.r)))}</span><span class="ovx-nm">${twoLines(e, ix)}<small>${esc([OVP.p === 'today' ? '' : bkFmtD(e.iso), cl(e.r), dg(e.r)].filter(Boolean).join(' · '))}</small>${e.st === 'late' && lateMin(e) ? `<small class="ovx-dur ${lateMin(e) >= 60 ? 'hr' : 'mn'}">⏱ ${esc(tdDur(lateMin(e)))} late</small>` : ''}${e.st === 'early' ? `<small class="ovx-dur el">🏃 ${e.x.at_time ? 'leaves at ' + esc(tdT12(e.x.at_time)) + ' ET' : 'leaves early'}${e.x.minutes ? ' · ' + esc(tdDur(e.x.minutes)) + ' early' : ''}</small>` : ''}</span>${e.half ? (pz ? `<span class="ovx-code${ovCanCode(e) ? ' can' : ''}"${ovCanCode(e) ? ` data-ovc="${ix}" role="button" tabindex="0" aria-label="Change the leave type for ${esc(nmOf(e.r))}"` : ''} title="${esc(labelOf(e.v))} in attendance · billed as a half day">HD</span>` : `<span class="ovx-code${ovCanCode(e) ? ' can' : ''}"${ovCanCode(e) ? ` data-ovc="${ix}" role="button" tabindex="0" aria-label="Change the leave type for ${esc(nmOf(e.r))}"` : ''} title="${esc(labelOf(e.v))} · cover set for half a day, billed as a half day">${esc(e.v)}<em class="ovx-half">½ day</em></span>`) : `<span class="ovx-code${ovCanCode(e) ? ' can' : ''}"${ovCanCode(e) ? ` data-ovc="${ix}" role="button" tabindex="0" aria-label="Change the leave type for ${esc(nmOf(e.r))}"` : ''} title="${esc(labelOf(e.v))}">${esc(e.v)}</span>`}${e.st === 'applied' && can('att.approve') ? `<span class="ovx-la"><span class="ovx-chip ca" title="Leave application waiting for a decision">Awaiting approval</span><select data-ovla-code="${ix}" aria-label="Approve as"><option value="AL">AL</option><option value="CL">CL</option><option value="SL">SL</option><option value="UL">UL</option></select><button type="button" class="ovx-la-ok" data-ovla-ok="${ix}" title="Approve">✓</button><button type="button" class="ovx-la-rj" data-ovla-rj="${ix}" title="Reject (RJ)">✕</button></span>` : act ? `<button type="button" class="ovx-chip ${c}" data-ovbk="${esc(e.key)}" data-iso="${e.iso}" title="Set or change the backup">${t}</button>` : `<span class="ovx-chip ${c}">${t}</span>`}${ovCanDel(e) ? `<button type="button" class="ovx-del" data-ovdel="${ix}" title="Remove this ${e.st === 'late' ? 'late mark' : e.st === 'early' ? 'early leave (attendance stays)' : 'leave'} (admins only)" aria-label="Remove ${esc(e.v)} for ${esc(nmOf(e.r))}">×</button>` : ''}</li>`; });
   /* v3.100.1: group the list by client, or by client and sub client (kept for this visit only) */
   const gb = OVP.grp || 'none', subOf = r => { try { return bkSubOf(r) || ''; } catch { return ''; } };
   let rows = '';
@@ -11494,7 +11512,7 @@ function renderOutCard(el) {
   const T0 = ovDay(), ws = addDays(T0, -T0.getUTCDay()), days = [1, 2, 3, 4, 5].map(k => addDays(ws, k)), wk = days.map(dt => { const es = ovEntries(dt, dt).filter(e => ['backup', 'none', 'unset'].includes(e.st)); return { dt, cov: es.filter(e => e.st === 'backup').length, not: es.length - es.filter(e => e.st === 'backup').length, fut: dt > TODAY }; });
   const mx = Math.max(1, ...wk.map(x => x.cov + x.not));
   const week = `<div class="ovx-week"><div class="ovx-wh">${T0.getTime() === TODAY.getTime() ? 'This week' : 'That week'} <span><i class="g"></i>covered <i class="r"></i>no backup</span></div><div class="ovx-days">${wk.map(x => { const isT = x.dt.getTime() === T0.getTime(); return `<div class="ovx-day${isT ? ' on' : ''}${x.fut ? ' fut' : ''}" title="${esc(longDate(x.dt))}: ${x.cov} covered · ${x.not} without a backup"><div class="ovx-bars"><i class="g" style="height:${x.cov / mx * 100}%"></i><i class="r" style="height:${x.not / mx * 100}%"></i></div><small>${WEEKDAYS[x.dt.getUTCDay()]} ${x.dt.getUTCDate()}${x.fut && x.cov + x.not ? ' · ' + (x.cov + x.not) + ' planned' : ''}</small></div>`; }).join('')}</div></div>`;
-  el.innerHTML = `<div class="ovx-head"><h2>Who is out <span class="ovx-sub">${esc(R.label)}${OVP.p === 'today' ? '' : ' · ' + esc(bkShortD(isoDate(R.from)) + ' – ' + bkShortD(isoDate(R.to)))}</span></h2>${seg}${more}</div>
+  el.innerHTML = `<div class="ovx-head"><h2>${fx === 'late' ? 'Late comings <b class="ovx-hn">' + n.late + '</b>' : 'Who is out'} <span class="ovx-sub">${esc(R.label)}${OVP.p === 'today' ? '' : ' · ' + esc(bkShortD(isoDate(R.from)) + ' – ' + bkShortD(isoDate(R.to)))}</span></h2>${fx ? '' : seg}${fx ? '' : more}</div>
     ${OVP.f === 'late' && lates.length ? `<div class="ovx-grp ovx-ltf" role="group" aria-label="How late">${[['all', 'All'], ['min', 'Under 1 hour'], ['hr', '1 hour or more'], ['none', 'Time not given']].map(([k, l]) => `<button type="button" data-ovlt="${k}" aria-pressed="${LT === k}">${l} <b>${ltN[k]}</b></button>`).join('')}</div>` : ''}${shown.length ? grpSel : ''}${rows ? `<ul class="ovx-list${gb !== 'none' ? ' grouped' : ''}">${rows}</ul>` : `<div class="ovx-empty">${OVP.f === 'abs' ? 'Nobody on leave.' : OVP.f === 'late' ? (lates.length ? 'Nobody in this group.' : 'No late comings.') : OVP.f === 'early' ? 'Nobody leaves early.' : OVP.p === 'today' ? (ovDay().getTime() === TODAY.getTime() ? 'Nobody is out today.' : 'Nobody was out on this day.') : 'Nobody is out in this period.'}</div>`}
 `;
   el.querySelectorAll('[data-ovf]').forEach(b => b.addEventListener('click', () => { OVP.f = b.dataset.ovf; OVP.all = false; renderOutCard(el); }));
@@ -11515,6 +11533,21 @@ function renderOutCard(el) {
   { const dd = el.querySelector('details.tdmore'), menu = dd && dd.querySelector('.tdmore-menu');
     if (dd && menu) { const place = () => { if (!dd.open) return; const b = dd.querySelector('summary').getBoundingClientRect(); menu.style.position = 'fixed'; menu.style.right = 'auto'; menu.style.zIndex = '1000'; const w = menu.offsetWidth, hgt = menu.offsetHeight, vw = innerWidth, vh = innerHeight; const lim = Math.min(vw - 8, el.getBoundingClientRect().right - 8); let left = b.left; if (left + w > lim) left = Math.max(8, b.right - w); let top = b.bottom + 4; if (top + hgt > vh - 8 && b.top - 4 - hgt > 8) top = b.top - 4 - hgt; menu.style.left = left + 'px'; menu.style.top = top + 'px'; };
       dd.addEventListener('toggle', () => { if (dd.open) { place(); addEventListener('scroll', place, true); addEventListener('resize', place); } else { removeEventListener('scroll', place, true); removeEventListener('resize', place); } }); if (dd.open) place(); } }
+  const saveNames = () => { try { if (typeof CLOUD !== 'undefined' && CLOUD.token()) CLOUD._rpc('td_my_prefs', { p_token: CLOUD.token(), p_prefs: { ov_names: { top: OVP.top, second: OVP.second } } }).catch(() => { }); } catch { }
+    renderOutCard(document.getElementById('cardAttendance') || el); const d = (document.getElementById('cardAttendance') || el).querySelector('details.tdmore'); if (d) d.open = true; };
+  el.querySelectorAll('[data-ov-top]').forEach(b => b.addEventListener('click', () => { OVP.top = b.dataset.ovTop; OVP.names = OVP.top; saveNames(); }));
+  el.querySelector('[data-ov-second]')?.addEventListener('change', e => { OVP.second = e.target.checked; saveNames(); });
+  /* v3.117.0: the comments of a row: internal remark for everyone who sees it, the client remark for admins */
+  el.querySelectorAll('[data-ovi]').forEach(b => b.addEventListener('click', ev => { ev.preventDefault(); ev.stopPropagation(); const e = shown[+b.dataset.ovi]; if (!e) return;
+    const rn = e.r.name.trim(); let ps = ''; try { ps = bkPseudo(e.r) || ''; } catch { }
+    const rm = window.tdRemarkOf ? tdRemarkOf(rn, e.iso) : null, cr = window.tdClientRemarkOf ? tdClientRemarkOf(rn, e.iso) : '', adm = !!(window.PERM && PERM.isSuper());
+    const box = document.createElement('div'); box.className = 'ovx-cm';
+    box.innerHTML = `<p class="ovx-cm-h"><b>${esc(rn)}</b>${ps ? ' · ' + esc(ps) : ''}<br><span>${esc(bkFmtD(e.iso))} · ${esc(e.v)} · ${esc(labelOf(e.v))}${e.st !== 'late' && e.st !== 'early' ? ' · counted as ' + (e.half || /^HD/i.test(String(e.v)) ? 'a half day' : 'a full day') : ''}</span></p>
+      <div class="ovx-cm-s"><small>Internal remark</small><div>${rm ? esc(rm.text) + (rm.by ? `<em> — ${esc(rm.by)}</em>` : '') : '<span class="muted">None</span>'}</div></div>
+      ${adm ? `<div class="ovx-cm-s cl"><small>✉ Client remark <span>(admins only · used in the client email)</span></small><div>${cr ? esc(cr) : '<span class="muted">None</span>'}</div></div>` : ''}
+      ${e.x && e.x.note ? `<div class="ovx-cm-s"><small>Early leave reason</small><div>${esc(e.x.note)}</div></div>` : ''}`;
+    const c = document.createElement('button'); c.type = 'button'; c.className = 'btn'; c.textContent = 'Close';
+    const d = window.pdlg('Comments', box, [c]); c.onclick = () => d.close(); }));
   el.querySelector('[data-ov-names]')?.addEventListener('change', e => { OVP.names = e.target.checked ? 'pseudo' : 'real'; try { localStorage.setItem('td_ov_names', OVP.names); } catch { } renderOutCard(el); const d = el.querySelector('details.tdmore'); if (d) d.open = true; });
   el.querySelector('[data-bk-report]')?.addEventListener('click', openBackupReport);
   const data = () => ({ headers: [...(OVP.p === 'today' ? [] : ['Date']), 'Name', 'Backup', 'Remarks'], records: ovClientRecords(all), caption: (OVP.p === 'today' && ovDay().getTime() === TODAY.getTime() ? "Today's attendance record" : 'Attendance record') + ' · ' + R.label, top: [OVP.p === 'today' ? longDate(ovDay()) : bkShortD(isoDate(R.from)) + ' – ' + bkShortD(isoDate(R.to)), OVP.p === 'today' && ovDay().getTime() === TODAY.getTime() ? "Today's attendance record" : 'Attendance record'] });
@@ -12469,7 +12502,7 @@ async function poll() {
 }
 
 /* ============================== filtering ============================== */
-const APP = { title: "Blasters Deck", version: "3.116.0", released: "2026-12-12" };
+const APP = { title: "Blasters Deck", version: "3.117.0", released: "2026-12-12" };
 const BASE_DIMS = { status: "status_column", desig: "designation_column", client: "client_column", mode: "mode_column" };
 const STANDARD_STATUSES = ["Active", "Manager", "OJT", "Bench", "New", "Projected", "Left", "Moved"];
 const TILE_ORDER = ["Active", "Manager", "OJT", "Bench", "New", "Projected"];
@@ -13716,6 +13749,42 @@ function upcoming(colKey, kind, days, shift) {
   return out.sort((a, b) => a.diff - b.diff || a.name.localeCompare(b.name));
 }
 
+/* v3.117.0: the Coming up cards on the Overview and their pop-up lists */
+function ovComingData() {
+  const days = +(document.getElementById("comingDays")?.value || 14) || 14, hdays = 90;
+  let bd = [], an = []; try { bd = upcoming("dob_column", "bday", days); an = upcoming("doj_column", "anniv", days); } catch { }
+  const t = new Date(), today = Date.UTC(t.getFullYear(), t.getMonth(), t.getDate()), end = today + hdays * 86400000, ys = [t.getFullYear(), t.getFullYear() + 1];
+  const pick = list => { const seen = new Set(); return list.filter(x => x.obs.getTime() >= today && x.obs.getTime() <= end).sort((a, b) => a.obs - b.obs).filter(x => !seen.has(x.name + x.obs.getTime()) && seen.add(x.name + x.obs.getTime())); };
+  return { days, hdays, bd, an, us: pick(ys.flatMap(usHolidays)), ind: pick(ys.flatMap(inHolidays)) };
+}
+const ovWhen = (d, diff) => diff === 0 ? "Today" : diff === 1 ? "Tomorrow" : d.toLocaleDateString("en-US", { timeZone: "UTC", weekday: "short", day: "numeric", month: "short" });
+function ovComingTiles() {
+  const D = ovComingData(), dayOf = d => Math.round((d.getTime() - Date.UTC(new Date().getFullYear(), new Date().getMonth(), new Date().getDate())) / 86400000);
+  const card = (cls, ic, label, list, nextTxt, kind) => h("button", { type: "button", class: "ovx-t dx ovx-cu " + cls, title: "Open the list", onclick: () => ovComingPopup(kind) },
+    h("small", {}, h("span", { class: "dx-ic", "aria-hidden": "true" }, ic), label), h("b", {}, String(list.length), h("span", {}, kind === "us" || kind === "in" ? " in " + D.hdays + " days" : " in " + D.days + " days")),
+    h("em", {}, list.length ? nextTxt(list[0]) : "None coming up"), h("span", { class: "dx-act" }, "See all →"));
+  return [
+    card("dx-pink", "🎂", "Birthdays", D.bd, x => "Next: " + x.name.split(/\s+/)[0] + " · " + ovWhen(x.date, x.diff), "bd"),
+    card("dx-lav", "🎉", "Anniversaries", D.an, x => "Next: " + x.name.split(/\s+/)[0] + " · " + x.years + (x.years === 1 ? " yr" : " yrs") + " · " + ovWhen(x.date, x.diff), "an"),
+    card("dx-sky", "🇺🇸", "USA holidays", D.us, x => "Next: " + x.name + " · " + ovWhen(x.obs, dayOf(x.obs)), "us"),
+    card("dx-mint", "🇮🇳", "India holidays", D.ind, x => "Next: " + x.name + " · " + ovWhen(x.obs, dayOf(x.obs)), "in")];
+}
+function ovComingPopup(kind) {
+  const D = ovComingData(), dayOf = d => Math.round((d.getTime() - Date.UTC(new Date().getFullYear(), new Date().getMonth(), new Date().getDate())) / 86400000);
+  const T = { bd: ["🎂 Birthdays", "next " + D.days + " days", D.bd], an: ["🎉 Work anniversaries", "next " + D.days + " days", D.an], us: ["🇺🇸 USA holidays", "next " + D.hdays + " days", D.us], in: ["🇮🇳 India holidays", "next " + D.hdays + " days", D.ind] }[kind];
+  const rows = T[2].map(x => { const person = kind === "bd" || kind === "an", d = person ? x.date : x.obs, diff = person ? x.diff : dayOf(x.obs);
+    return h("div", { class: "ovx-cpr" + (diff === 0 ? " now" : "") }, h("span", { class: "ovx-cpd" }, ovWhen(d, diff)),
+      h("span", { class: "ovx-cpn" }, h("b", {}, x.name), person ? h("small", {}, kind === "an" ? x.years + (x.years === 1 ? " year" : " years") : (gs(x.r, "designation_column") || "")) : (x.date && x.obs && x.date.getTime() !== x.obs.getTime() ? h("small", {}, "observed (falls on a weekend)") : null))); });
+  const sel = kind === "bd" || kind === "an" ? h("select", { class: "input mini", "aria-label": "Days ahead", onchange: e => { const cs = document.getElementById("comingDays"); if (cs) { cs.value = e.target.value; cs.dispatchEvent(new Event("change", { bubbles: true })); } d.close(); setTimeout(() => ovComingPopup(kind), 150); } },
+    ...[7, 14, 30, 60, 90].map(n => h("option", { value: String(n), selected: n === D.days }, n + " days"))) : null;
+  const copy = h("button", { type: "button", class: "btn" }, "Copy list");
+  copy.onclick = () => { const txt = [T[0].replace(/^\S+\s/, "") + " · " + T[1], ...T[2].map(x => { const person = kind === "bd" || kind === "an"; const d = person ? x.date : x.obs; return d.toLocaleDateString("en-US", { timeZone: "UTC", day: "numeric", month: "short", year: "numeric" }) + "\t" + x.name + (kind === "an" ? "\t" + x.years + " years" : ""); })].join("\n");
+    navigator.clipboard.writeText(txt).then(() => toast("Copied " + T[2].length + " rows."), () => toast("The browser blocked copying.", true)); };
+  const close = h("button", { type: "button", class: "btn primary" }, "Close");
+  const d = window.pdlg(T[0], h("div", { class: "ovx-cp" }, h("div", { class: "ovx-cph" }, h("span", { class: "sm muted" }, T[2].length + " · " + T[1]), sel), rows.length ? h("div", { class: "ovx-cpl" }, ...rows) : h("p", { class: "sm muted" }, "Nothing coming up in this window.")), [copy, close]);
+  close.onclick = () => d.close();
+}
+
 /* ---------- v3.18: Overview layout — glance tiles, tabbed Request Center and tabbed Coming up ---------- */
 const OV = { rc: null, up: null };
 function ovCount(host, sel) { const r = host && host.shadowRoot; return r ? r.querySelectorAll(sel).length : 0; }
@@ -13793,7 +13862,14 @@ function renderGlance() {
     const delta = (v, good, unit) => { if (v == null || !isFinite(v) || Math.abs(v) < 0.05) return h("span", { class: "dx-flat" }, "no change"); const up = v > 0, ok = good === "up" ? up : !up; return h("span", { class: ok ? "dx-good" : "dx-bad" }, (up ? "▲ " : "▼ ") + (Math.round(Math.abs(v) * 10) / 10) + (unit || "")); };
     const spark = vals => { if (vals.length < 2) return null; const W = 220, H = 34, mn = Math.min(...vals), mx = Math.max(...vals); const el = h("span", { class: "dx-spark", "aria-hidden": "true" }); el.innerHTML = `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none"><polyline fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" points="${vals.map((v, i) => (i * W / (vals.length - 1)).toFixed(1) + "," + (mx === mn ? H / 2 : H - 3 - (v - mn) / (mx - mn) * (H - 6)).toFixed(1)).join(" ")}"/></svg>`; return el; };
     const dLab = t => WD3[t.getUTCDay()] + " " + t.getUTCDate();
-    /* 1 */ tiles.push(!ds.tracked ? T("dx-violet", "📈", "Attendance", h("b", {}, ds.isToday ? "Not taken yet" : "Nothing recorded"), (state.rows || []).length + " people expected", null, ds.isToday ? "Take attendance" : "Open attendance", () => setView("attendance"))
+    /* 1 · v3.117.0: Saturday and Sunday are the weekend off: no attendance %, a weekend card instead */
+    const wkIso = window.ATT && ATT.ovDate ? ATT.ovDate() : "", wkDt = wkIso ? new Date(wkIso + "T00:00:00Z") : null, wkEnd = !!wkDt && wkDt.getUTCDay() % 6 === 0;
+    if (wkEnd) { const nx = new Date(wkDt.getTime() + (wkDt.getUTCDay() === 6 ? 2 : 1) * 86400000); let nOut = 0;
+      try { const L = (ATT.entries && ATT.entries(nx.getTime(), nx.getTime())) || []; nOut = new Set(L.filter(x => /^(AL|CL|SL|UL|AB|HD1|HD2|LA)$/i.test(String(x.code || "").trim())).map(x => String(x.name || "").trim().toLowerCase())).size; } catch { }
+      const lines = ["Recharge, see you Monday", "Office closed, phones down", "Weekend mode on", "No attendance to take today", "Rest up, Monday is coming"], line = lines[(wkDt.getUTCDate() + wkDt.getUTCMonth()) % lines.length];
+      tiles.push(T("dx-green dx-weekend", "🌴", "Weekend", h("b", {}, "Off today", h("span", {}, wkDt.getUTCDay() === 6 ? " · Saturday" : " · Sunday")), [line, h("br"), "Back " + dLab(nx) + " · " + nOut + (nOut === 1 ? " person" : " people") + " on leave"], null, null, null, "Saturday and Sunday are the weekend off; they are not counted in attendance"));
+    } else
+    tiles.push(!ds.tracked ? T("dx-violet", "📈", "Attendance", h("b", {}, ds.isToday ? "Not taken yet" : "Nothing recorded"), (state.rows || []).length + " people expected", null, ds.isToday ? "Take attendance" : "Open attendance", () => setView("attendance"))
       : T("dx-violet", "📈", "Attendance", h("b", {}, (ds.pct ?? 0) + "%", h("span", {}, ds.isToday ? " today" : " that day")), [delta(ds.usual == null ? null : ds.pct - ds.usual, "up", " pts"), " vs a usual " + ds.wd + (ds.usual != null ? " (" + ds.usual + "%)" : "")], spark(ds.line), "Who's out", () => $("#cardAttendance")?.scrollIntoView({ behavior: "smooth", block: "center" }), "Compared with the same weekday over the last 4 weeks"));
     /* 2 */ { const mx = Math.max(1, ...ds.ahead.map(x => x.out)), b = ds.busiest, miss = ds.ahead.reduce((a, x) => a + x.missing, 0);
       const bars = h("span", { class: "dx-bars", "aria-hidden": "true" }, ...ds.ahead.map(x => h("i", { class: x === b && x.out ? "hot" : "", style: "height:" + Math.max(6, x.out / mx * 100) + "%", title: dLab(x.t) + ": " + x.out + " out" + (x.missing ? ", " + x.missing + " without backup" : "") })));
@@ -13808,6 +13884,8 @@ function renderGlance() {
     let b = 0, a = 0; const toSat = 6 - new Date().getDay(); try { b = upcoming("dob_column", "bday", toSat).length; a = upcoming("doj_column", "anniv", toSat).length; } catch { }
     tiles.push(h("div", { class: "ovx-t ovx-peach" }, h("small", {}, "Celebrations this week"), h("b", {}, String(b + a)), h("em", {}, b + " birthday" + (b === 1 ? "" : "s") + " · " + a + " anniversar" + (a === 1 ? "y" : "ies"))));
   }
+  /* v3.117.0: Coming up as four small cards (birthdays, anniversaries, USA and India holidays); each opens its list */
+  if (can("ov.coming") && state.schema && ds) { try { tiles.push(...ovComingTiles()); } catch (e) { console.warn(e); } }
   if (!ds) tiles.push(h("div", { class: "ovx-t ovx-lav" + (nNeed ? "" : " ok") }, h("small", {}, "Needs you"),
     nNeed ? h("ul", { class: "ovx-needs" }, ...needs.map(([n, t, fn]) => h("li", {}, h("button", { type: "button", onclick: fn }, h("b", {}, String(n)), " " + t)))) : h("p", { class: "ovx-ok" }, "All caught up ✓")));
   /* v3.106.0: fun fact of the day */
@@ -16655,7 +16733,7 @@ function nfOpen(it) {
   if (it.type === 'task') { closeDrawer(); setView('planner'); if (it.taskId != null) setTimeout(() => window.TDTASKS?.open(it.taskId), 300); }
   else if (it.type === 'playbook') { closeDrawer(); setView('playbook'); }
   else if (it.type === 'request') { closeDrawer(); setView('summary'); }
-  else if (it.type === 'mention') { closeDrawer(); const l = String(it.link || ''); if (/^playbook/.test(l)) setView('playbook'); else if (/^remark/.test(l)) setView('summary'); else if (/^task:/.test(l)) { setView('planner'); setTimeout(() => window.TDTASKS?.open(l.slice(5)), 300); } }
+  else if (it.type === 'mention') { closeDrawer(); const l = String(it.link || ''); if (/^playbook/.test(l)) setView('playbook'); else if (/^remark/.test(l)) setView('summary'); else if (l === 'whatsnew') { window.bdWhatsNewHistory && bdWhatsNewHistory(); } else if (/^task:/.test(l)) { setView('planner'); setTimeout(() => window.TDTASKS?.open(l.slice(5)), 300); } }
 }
 let nfTab = 'nf';
 function drawNotifications() {
@@ -21002,6 +21080,7 @@ window.bdSearch = (() => {
 /* v3.96.0: "What's new" once per person after each update (remembered in the database); again from More or the bell */
 window.bdWhatsNew = (() => {
   const NOTES = [
+    { v: '3.117.0', items: [['🗂', 'A cleaner Overview', 'Small cards five across, including new Birthdays, Anniversaries, USA holidays and India holidays cards that open their list in a pop-up. Below them: Who is out, Late comings (now its own card) and My tasks.'], ['🌴', 'Weekends are off', 'On Saturday and Sunday the Attendance card becomes a Weekend card (back on Monday, and who is on leave that day) instead of showing 100%.'], ['🎭', 'Both names on each row', 'Who is out and Late comings show the pseudo name with how it is counted (full or half day) and the real name with the leave type. Pick which goes on top and hide the second line under More. The i button shows the internal and (admins) client remarks.'], ['🔔', 'Everyone hears about updates', 'When a new version goes live, every teammate gets it in the bell and as a phone / computer notification. Needs version-notify.sql.']] },
     { v: '3.116.0', items: [['📅', 'The date moves on by itself', 'At midnight ET (or when a tab left open overnight is opened again) the dashboard moves to the new day and redraws. No need to close the tab and refresh.'], ['🔐', 'One password for daily backups', 'Daily and reminder backups are now locked with one password that the super admin sets once (it is asked the first time, and can be changed in Backup reminder settings). It is saved on the account, never in the dashboard file.'], ['🧾', 'Billing grid removed', 'The Backup report now has Calendar, Summary and (admins) Revenue.'], ['🎭', 'Seat dates and Remove seat', 'Pseudo names show when each seat was added and removed. Admins can remove a seat on a date (the recruiter on it is untagged that day) and restore it later; the seat stays in the list under Inactive with its dates.']] },
     { v: '3.115.2', items: [['📐', 'Even calendar columns', 'The Backup report calendar now has fixed, equal columns: every day the same width, split evenly between name and status. Long text wraps inside its cell instead of stretching the column.']] },
     { v: '3.115.1', items: [['🏢', 'Client and sub client on the Backup report', 'Backup report (Calendar, Billing grid, Summary) now has Client and Sub client drop-downs right above it; tick one or several. The title shows what is picked, and Copy uses it. Sub clients also come from the Pseudo names list.']] },
@@ -21076,8 +21155,19 @@ window.bdWhatsNew = (() => {
     const list = NOTES.filter(n => cmp(n.v, APP.version) <= 0 && (!seen || cmp(n.v, seen) > 0)).slice(0, seen ? 3 : 1);
     if (!list.length) { rpc({ seen_version: APP.version }).catch(() => { }); return; }
     show(list, true);
+    /* v3.117.0: a system (desktop) notification too, the first time this version opens for you */
+    try { if (seen && window.TDN && TDN.show) TDN.show('✨ Blasters Deck updated to v' + APP.version, list[0].items.map(it => it[1]).slice(0, 4).join(' · '), 'whatsnew-' + APP.version, () => { try { window.focus(); } catch { } }); } catch { }
   }
   setInterval(check, 3000);
+  /* v3.117.0: tell everyone about a new version: the first admin who opens it sends it to every teammate's bell and phone (once per version, td_version_announce in version-notify.sql) */
+  let annDone = false;
+  async function announce() {
+    if (annDone || !signedIn() || !(window.PERM && PERM.isSuper && PERM.isSuper())) return; annDone = true;
+    const n = NOTES.find(x => x.v === APP.version); if (!n) return;
+    const body = n.items.map(it => it[1]).slice(0, 4).join(' · ') + (n.items.length > 4 ? ' and more' : '') + '. Open What’s new to see it all.';
+    try { await CLOUD._rpc('td_version_announce', { p_token: CLOUD.token(), p_version: APP.version, p_title: '✨ Blasters Deck updated to v' + APP.version, p_body: body }); } catch (e) { if (!/schema cache|Could not find/i.test(e.message || '')) annDone = false; }
+  }
+  setTimeout(announce, 8000); setInterval(announce, 60000);
   return force => show(NOTES.filter(n => cmp(n.v, APP.version) <= 0).slice(0, 2), false);
 })();
 </script>
@@ -22161,5 +22251,36 @@ window.tdFactOfDay = (off = 0) => { const F = window.TD_FACTS; const p = window.
 })();
 </script>
 <style>.bkx-crm { margin-top:8px; padding:8px 10px; border-radius:10px; background:color-mix(in srgb, #2563eb 7%, transparent); border:1px dashed color-mix(in srgb, #2563eb 35%, transparent); }</style>
+<style id="ov117">
+/* v3.117.0: Overview — 5 small cards across (decision cards + Coming up cards), then Who is out · Late comings · My tasks */
+html body .ovx-tiles:has(.dx) { grid-template-columns:repeat(5, minmax(0, 1fr)) !important; gap:10px !important; }
+@media (max-width:1180px) { html body .ovx-tiles:has(.dx) { grid-template-columns:repeat(3, minmax(0, 1fr)) !important; } }
+@media (max-width:760px) { html body .ovx-tiles:has(.dx) { grid-template-columns:repeat(2, minmax(0, 1fr)) !important; gap:8px !important; } }
+html body .ovx-t.dx.dx-green { border-bottom:2px solid #1f9d61 !important; } html body .ovx-t.dx.dx-pink { border-bottom:2px solid #e0569a !important; } html body .ovx-t.dx.dx-lav { border-bottom:2px solid #8b5cf6 !important; } html body .ovx-t.dx.dx-sky { border-bottom:2px solid #2f80ed !important; } html body .ovx-t.dx.dx-mint { border-bottom:2px solid #12a38a !important; }
+html body .ovx-t.dx.dx-weekend { background:color-mix(in srgb, #1f9d61 8%, var(--surface)) !important; } html body .ovx-t.dx.dx-weekend > b { color:#157a4a; }
+html body button.ovx-t.ovx-cu { text-align:left; cursor:pointer; font:inherit; color:inherit; } html body button.ovx-t.ovx-cu em { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; display:block; }
+html body #pageSummary.ov, html body #pageSummary.ov.has-tasks { grid-template-columns:repeat(3, minmax(0, 1fr)) !important; grid-template-areas:"glance glance glance" "att late tasks" !important; }
+html body #pageSummary.ov #ovUpcoming { display:none !important; }
+html body #pageSummary.ov #cardLate { grid-area:late !important; grid-column:late !important; grid-row:late !important; align-self:stretch !important; padding:18px 20px !important; border-top:3px solid #2f80ed !important; height:470px; overflow:auto; }
+html body #pageSummary.ov #cardLate:empty { display:none !important; }
+@media (max-width:1280px) { html body #pageSummary.ov, html body #pageSummary.ov.has-tasks { grid-template-columns:minmax(0,1fr) minmax(0,1fr) !important; grid-template-areas:"glance glance" "att late" "tasks tasks" !important; } }
+@media (max-width:760px) { html body #pageSummary.ov, html body #pageSummary.ov.has-tasks { grid-template-columns:minmax(0,1fr) !important; grid-template-areas:"glance" "att" "late" "tasks" !important; } html body #pageSummary.ov #cardLate { height:auto; } }
+.ovx-hn { font-size:12px; font-weight:700; color:var(--muted,#6b7280); margin-left:2px; }
+/* two names per row */
+.ovx-nm .ovx-top { display:flex; align-items:center; gap:6px; min-width:0; } .ovx-ln { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.ovx-sec { display:block; font-size:12px; color:var(--ink-2,#4b5563); margin-top:1px; } .ovx-sec .ovx-ln { display:block; }
+.ovx-lt { font-weight:500; color:var(--muted,#6b7280); } .ovx-top .ovx-lt { font-weight:500; }
+.ovx-nops { color:var(--muted,#6b7280); font-style:italic; font-weight:500; }
+.ovx-cnt { font-style:normal; font-size:10.5px; font-weight:700; padding:1px 7px; border-radius:999px; margin-left:2px; vertical-align:1px; } .ovx-cnt.f { background:#fde2e1; color:#b3261e; } .ovx-cnt.h { background:#fff2d6; color:#8a5300; }
+.ovx-i { flex:none; width:17px; height:17px; border-radius:50%; border:1px solid var(--border,#d6dae2); background:var(--surface,#fff); color:var(--muted,#6b7280); font:italic 700 10.5px/1 Georgia, serif; cursor:pointer; padding:0; display:inline-flex; align-items:center; justify-content:center; }
+.ovx-i.has { border-color:#2f80ed; color:#2f80ed; background:#eaf2ff; } .ovx-i:hover { border-color:#2f80ed; color:#2f80ed; }
+.ovx-topsel { display:flex; flex-direction:column; gap:6px; padding:4px 2px; font-size:12.5px; font-weight:600; }
+.ovx-cm-h { margin:0 0 10px; } .ovx-cm-h span { font-size:12.5px; color:var(--muted,#6b7280); }
+.ovx-cm-s { border:1px solid var(--border,#e3e6ec); border-radius:10px; padding:8px 10px; margin-top:8px; font-size:13.5px; } .ovx-cm-s small { display:block; font-size:11px; font-weight:700; letter-spacing:.03em; color:var(--muted,#6b7280); margin-bottom:3px; } .ovx-cm-s small span { font-weight:500; letter-spacing:0; } .ovx-cm-s em { color:var(--muted,#6b7280); font-style:normal; font-size:12px; } .ovx-cm-s.cl { background:#f6f9ff; border-color:#cfe0ff; }
+/* Coming up pop-up */
+.ovx-cp { min-width:min(440px, 82vw); } .ovx-cph { display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:8px; } .ovx-cpl { max-height:60vh; overflow:auto; }
+.ovx-cpr { display:flex; align-items:center; gap:12px; padding:8px 2px; border-top:1px solid var(--border,#eef0f3); } .ovx-cpr.now { background:#fff8e6; border-radius:8px; }
+.ovx-cpd { flex:none; width:96px; font-size:12px; font-weight:700; color:var(--ink-2,#4b5563); } .ovx-cpn { display:flex; flex-direction:column; min-width:0; } .ovx-cpn small { font-size:12px; color:var(--muted,#6b7280); }
+</style>
 </body>
 </html>
