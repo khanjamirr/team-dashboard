@@ -15,7 +15,7 @@
 <meta name="apple-mobile-web-app-title" content="Blasters Deck">
 <meta name="application-name" content="Blasters Deck">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<title>Blasters Deck · 3.115.2</title>
+<title>Blasters Deck · 3.116.0</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
 :root {
@@ -3006,6 +3006,8 @@ html body .psn-split .psn-left .psc-grid { grid-template-columns:1fr !important;
 .psn-tbl td.pn { white-space:nowrap; } .psn-tbl td.pn .psn-val { display:inline-block; padding:2px 9px; border-radius:999px; background:#dceafd; font-weight:600; font-size:12px; } .psn-tbl td.pn .psn-i, .psn-tbl td.pn button { transform:scale(.85); }
 .psn-tbl td.who { font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:190px; } .psn-tbl { table-layout:auto; } .psn-tbl td, .psn-tbl th { padding-left:8px; padding-right:8px; } .psn-tbl td.id { font-size:11.5px; } .psn-tbl td.who.vac { color:#b4372a; font-weight:600; } .psn-tbl tr.off td { opacity:.55; } .psn-tbl tr.flag td { background:#fff6e5; } .psn-tflag { margin-left:6px; color:#b86e00; }
 .psn-tbl td.id { color:var(--muted,#6b7280); font-variant-numeric:tabular-nums; white-space:nowrap; } .psn-tbl td.act { text-align:right; white-space:nowrap; }
+.psn-tbl td.dt { white-space:nowrap; font-size:11.5px; color:var(--ink-2,#374151); font-variant-numeric:tabular-nums; } .psn-tbl td.dt.rm { color:#b3261e; font-weight:600; } .psn-tb.rm { color:#b3261e; } .psn-tb.rm:hover { background:#fde2e1; } .psn-addd { display:inline-flex; align-items:center; gap:6px; } .psn-addd small { color:var(--muted,#6b7280); font-size:11.5px; white-space:nowrap; }
+html body .psn-right .psn-tgrid { grid-template-columns:repeat(auto-fill, minmax(min(100%, 600px), 1fr)) !important; }
 .psn-tb { border:0; background:transparent; color:#1a6fe0; font-size:12px; font-weight:600; padding:3px 6px; border-radius:6px; cursor:pointer; } .psn-tb:hover { background:#e8f0fd; } .psn-tb.pri { background:#1a6fe0; color:#fff; } .psn-tedit td { background:#f7f9fd; padding:8px; }
 .psn-counts { margin:4px 0 12px; border:1px solid var(--border); border-radius:14px; background:var(--surface); overflow:hidden; }
 .psn-counts > summary { cursor:pointer; padding:10px 14px; font-weight:650; font-size:13px; }
@@ -6758,9 +6760,9 @@ const dateOf = (ms, i) => { const d = Engine.serialToDate(ms); return new Date(D
 const dow = (ms, i) => dateOf(ms, i).getUTCDay();
 const isoDate = d => d.toISOString().slice(0, 10);
 const longDate = d => `${WEEKDAYS[d.getUTCDay()]} ${d.getUTCDate()} ${MONTHS[d.getUTCMonth()]} ${d.getUTCFullYear()}`;
-const now0 = window.tzNow ? tzNow() : new Date();   /* v3.102.2: today is the Eastern date */
-const TODAY = new Date(Date.UTC(now0.getFullYear(), now0.getMonth(), now0.getDate()));
-const TODAY_MS = Engine.monthSerial(TODAY.getUTCFullYear(), TODAY.getUTCMonth());
+let now0 = window.tzNow ? tzNow() : new Date();   /* v3.102.2: today is the Eastern date · v3.116.0: moves on by itself at midnight ET (see the day watcher) */
+let TODAY = new Date(Date.UTC(now0.getFullYear(), now0.getMonth(), now0.getDate()));
+let TODAY_MS = Engine.monthSerial(TODAY.getUTCFullYear(), TODAY.getUTCMonth());
 const TODAY_IDX = TODAY.getUTCDate() - 1;
 
 function clientGroup(c) {
@@ -10883,6 +10885,7 @@ function mountBackupReport(body) {
   if (!BKR.month || !cycles.includes(BKR.month)) BKR.month = cycOf(TODAY);
   const allClients = [...new Set(D(true).rows.map(bkClientOf).filter(Boolean))].sort();
   const draw = () => {
+    if (BKR.view === 'grid') BKR.view = 'cal';   /* v3.116.0: the billing grid was removed */
     const RG = bkRange(BKR.month), WK = bkWeeks(BKR.month), R = backupReportData(BKR.month, BKR.client, BKR.yn, RG), T = R.total, clientView = BKR.client !== 'all', pc = bkPseudoCol(), nmOf = x => BKR.names === 'pseudo' ? x.pseudo : x.name, edit = canBackup();
     const subs = (() => { const L = new Set(D(true).rows.filter(r => !(BKR.fc && BKR.fc.length) || BKR.fc.includes(bkClientOf(r))).map(bkSubOf).filter(Boolean));
       try { if (typeof psnMaster === 'function') for (const x of psnMaster() || []) if (x.active && x.sub && (!(BKR.fc && BKR.fc.length) || BKR.fc.includes(x.client))) L.add(x.sub); } catch { }
@@ -10902,7 +10905,7 @@ function mountBackupReport(body) {
     const tile = (cls, n, l, sub) => `<div class="bkr-t ${cls}"><b>${n}</b><span>${l}</span><em>${sub}</em></div>`;
     const pl = n => n + ' ' + (n === 1 ? 'person' : 'people'), dl = n => fmt(n) + ' day' + (n === 1 ? '' : 's');
     /* v3.51.1: the views as tabs on their own row, so switching between Calendar and the Billing grid is one obvious click */
-    body.innerHTML = `<div class="bkr-views" role="tablist" aria-label="Report view">${[['cal', 'Calendar', 'Absenteeism and backups, week by week'], ['grid', 'Billing grid', 'One row per person, one cell per day'], ['report', 'Summary', 'Totals, charts and the day-by-day list'], ...(isRevAdmin() ? [['rev', 'Revenue', 'Seat rates and the estimated revenue for the month (admins only)']] : [])].map(([v, l, t]) => `<button type="button" role="tab" data-bkr-t="view" data-v="${v}" aria-selected="${BKR.view === v}" title="${t}">${l}</button>`).join('')}</div>
+    body.innerHTML = `<div class="bkr-views" role="tablist" aria-label="Report view">${[['cal', 'Calendar', 'Absenteeism and backups, week by week'], ['report', 'Summary', 'Totals, charts and the day-by-day list'], ...(isRevAdmin() ? [['rev', 'Revenue', 'Seat rates and the estimated revenue for the month (admins only)']] : [])].map(([v, l, t]) => `<button type="button" role="tab" data-bkr-t="view" data-v="${v}" aria-selected="${BKR.view === v}" title="${t}">${l}</button>`).join('')}</div>
       <div class="bkr-fbar" role="group" aria-label="Filter the report">${msel('client', 'Client', 'All clients', allClients)}${subs.length ? msel('sub', 'Sub client', 'All sub clients', subs) : ''}${(BKR.fc && BKR.fc.length) || (BKR.fs && BKR.fs.length) ? `<button type="button" class="linkbtn sm" data-bkr-fclear>Clear</button>` : ''}<span class="sm muted bkr-fhint">${esc(cycLabel(BKR.month))}</span></div>
       <div class="bkr-bar"><label>Cycle <select data-bkr="month">${cycles.map(m => `<option value="${m}"${m === BKR.month ? ' selected' : ''}>${esc(cycLabel(m))}</option>`).join('')}</select></label>
         ${BKR.view === 'rev' ? '' : `<label>Show ${tg('span', [['cycle', 'Whole cycle'], ['week', 'Week'], ['day', 'Day']])}</label>`}
@@ -11288,6 +11291,20 @@ const BKR_CSS = BKG_CSS + BKCAL_CSS + `.bkr-fbar{display:flex;flex-wrap:wrap;ali
    The headline tiles on top read ATT.overviewStats(). ---------- */
 const OVP = { p: (() => { try { return localStorage.getItem('td_ovp') || 'today'; } catch { return 'today'; } })(), f: 'abs', all: false, d: null };
 /* v3.56.1: the Overview can look at any date (OVP.d); empty = today */
+/* v3.116.0: the day watcher: when the Eastern date changes (midnight, or a tab woken up the next morning), today moves on and
+   everything redraws, without closing the tab. A date picked by hand on the Overview stays as it is. */
+function tdDayCheck() {
+  const n = window.tzNow ? tzNow() : new Date(), t = new Date(Date.UTC(n.getFullYear(), n.getMonth(), n.getDate()));
+  if (t.getTime() === TODAY.getTime()) return false;
+  const was = isoDate(TODAY); now0 = n; TODAY = t; TODAY_MS = Engine.monthSerial(t.getUTCFullYear(), t.getUTCMonth());
+  if (OVP.d === isoDate(TODAY)) OVP.d = null;
+  S.sig = null; try { if (S.status === 'ready') render(); } catch (e) { console.warn(e); }
+  try { window.dispatchEvent(new CustomEvent('td:newday', { detail: { from: was, to: isoDate(TODAY) } })); } catch { }
+  return true;
+}
+setInterval(tdDayCheck, 30000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) tdDayCheck(); });
+window.addEventListener('focus', () => tdDayCheck());
 const ovDay = () => { if (OVP.d && /^\d{4}-\d\d-\d\d$/.test(OVP.d)) { const t = new Date(OVP.d + 'T00:00:00Z'); if (!isNaN(t)) return t; } return TODAY; };
 const ovRange = p => {
   const T = ovDay(), isT = T.getTime() === TODAY.getTime();
@@ -12452,7 +12469,7 @@ async function poll() {
 }
 
 /* ============================== filtering ============================== */
-const APP = { title: "Blasters Deck", version: "3.115.2", released: "2026-11-24" };
+const APP = { title: "Blasters Deck", version: "3.116.0", released: "2026-12-12" };
 const BASE_DIMS = { status: "status_column", desig: "designation_column", client: "client_column", mode: "mode_column" };
 const STANDARD_STATUSES = ["Active", "Manager", "OJT", "Bench", "New", "Projected", "Left", "Moved"];
 const TILE_ORDER = ["Active", "Manager", "OJT", "Bench", "New", "Projected"];
@@ -13784,7 +13801,7 @@ function renderGlance() {
       tiles.push(T("dx-peach", "🗓", "Next 7 days", h("b", {}, b && b.out ? dLab(b.t) : "Quiet", h("span", {}, b && b.out ? " busiest · " + b.out + " out" : " nobody out")), null, h("span", { class: "dx-ahead" }, bars, lab), miss ? miss + (miss === 1 ? " backup" : " backups") + " not set yet" : "Backups all set", miss ? () => { window.ATT?.bkDueNow && ATT.bkDueNow(); } : null)); }
     /* 3 */ tiles.push(T("dx-rose", "⚠️", "Unplanned", h("b", {}, ds.unNow == null ? "–" : ds.unNow + "%", h("span", {}, " of leave this month")), ds.unNow == null ? "No leave this month yet" : [delta(ds.unPrev == null ? null : ds.unNow - ds.unPrev, "down", " pts"), " vs last month" + (ds.worst ? " · " + ds.worst[0] + " highest (" + ds.worst[1] + "%)" : "")],
       ds.unNow == null ? null : h("span", { class: "dx-mix", "aria-hidden": "true" }, h("i", { class: "un", style: "width:" + ds.unNow + "%" }), h("i", { class: "pl", style: "width:" + (100 - ds.unNow) + "%" })), window.trOpen ? "See Trends" : null, window.trOpen ? () => trOpen() : null, "Unplanned leave and absences (UL, AB) as a share of all leave days"));
-    /* 4 */ tiles.push(T("dx-amber", "💸", "Seats at risk", h("b", {}, String(ds.risk), h("span", {}, ds.risk === 1 ? " seat-day" : " seat-days")), ds.risk ? [ds.riskNo + " no backup · " + ds.riskUnset + " not updated", ds.riskTop ? h("br") : null, ds.riskTop ? "Mostly " + ds.riskTop[0] : null] : "Every leave day so far is covered", null, "Open the billing grid", () => { if (typeof openBackupReport === "function") openBackupReport(); else { window.__bkTab = "report"; setView("backups"); } }, "Pay cycle 26th – 25th · ends " + ds.cycleEnd.getUTCDate() + " " + MON_LONG[ds.cycleEnd.getUTCMonth()]));
+    /* 4 */ tiles.push(T("dx-amber", "💸", "Seats at risk", h("b", {}, String(ds.risk), h("span", {}, ds.risk === 1 ? " seat-day" : " seat-days")), ds.risk ? [ds.riskNo + " no backup · " + ds.riskUnset + " not updated", ds.riskTop ? h("br") : null, ds.riskTop ? "Mostly " + ds.riskTop[0] : null] : "Every leave day so far is covered", null, "Open the backup report", () => { if (typeof openBackupReport === "function") openBackupReport(); else { window.__bkTab = "report"; setView("backups"); } }, "Pay cycle 26th – 25th · ends " + ds.cycleEnd.getUTCDate() + " " + MON_LONG[ds.cycleEnd.getUTCMonth()]));
     /* 5 */ { const dh = ds.hcNow - ds.hcThen; tiles.push(T("dx-teal", "👥", "Team movement", h("b", {}, String(ds.notice), h("span", {}, " on notice")), [ds.joiners + (ds.joiners === 1 ? " new joiner" : " new joiners") + " (New / OJT)", h("br"), "Headcount ", dh === 0 ? h("span", { class: "dx-flat" }, "same") : h("span", { class: dh > 0 ? "dx-good" : "dx-bad" }, (dh > 0 ? "▲ " : "▼ ") + Math.abs(dh)), " vs 30 days ago (" + ds.hcNow + ")"], null, "Plan cover", () => setView("employees"))); }
     /* 6 */ tiles.push(T("dx-blue", "⏰", "Late arrivals", h("b", {}, String(ds.lateWeek), h("span", {}, " this week")), [delta(ds.lateWeek - ds.lateLast, "down"), " vs last week" + (ds.late3 ? " · " + ds.late3 + (ds.late3 === 1 ? " person" : " people") + " late 3+ times in 30 days" : "") + (ds.lateDays.length ? " · mostly " + ds.lateDays.join(" and ") : "")], null, window.trOpen ? "See who" : null, window.trOpen ? () => trOpen() : null));
   } else if (can("ov.coming") && state.schema) {
@@ -13805,6 +13822,8 @@ const WD3 = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 const DOW_LONG = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"], MON_LONG = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 function organizeOverview() { if (typeof state === "undefined" || state.view !== "summary" || document.getElementById("pageSummary")?.hidden) return; for (const f of [organizeRequests, organizeUpcoming, renderGlance]) { try { f(); } catch (e) { console.warn(e); } } }
 window.organizeOverview = organizeOverview;
+/* v3.116.0: a new day (midnight ET, or a tab left open overnight): redraw the page and allow today's celebration box again */
+window.addEventListener("td:newday", () => { try { celebrateShown = false; } catch { } try { renderAll(); } catch (e) { console.warn(e); } try { renderGlance.factOff = 0; organizeOverview(); } catch { } });
 
 /* ---------- v3.17: USA federal and India gazetted holidays ---------- */
 const HOL_IN = {
@@ -15121,7 +15140,7 @@ const psnStatus = r => { const s = gs(r, "status_column").toLowerCase().replace(
 const psnEligible = r => ["active", "resign", "ojt"].includes(psnStatus(r));
 const psnPick = r => !!String(gs(r, 'name_column') || '').trim();   /* v3.108.3: any employee can be picked for a pseudo name (live seats are listed first) */
 const psnMaster = () => { const L = (window.TD_SETTINGS || {}).pseudo_names; if (!Array.isArray(L)) return null;
-  const seen = new Set(); return L.map(x => typeof x === "string" ? { name: x.trim(), client: "", active: true } : { name: String((x && x.name) || "").trim(), client: String((x && x.client) || "").trim(), sub: String((x && x.sub) || "").trim(), active: !(x && x.active === false) })
+  const seen = new Set(); return L.map(x => typeof x === "string" ? { name: x.trim(), client: "", active: true } : { name: String((x && x.name) || "").trim(), client: String((x && x.client) || "").trim(), sub: String((x && x.sub) || "").trim(), active: !(x && x.active === false), added: psnDay(x && x.added), removed: psnDay(x && x.removed) })
     .filter(x => x.name && !seen.has(x.name.toLowerCase()) && seen.add(x.name.toLowerCase())); };
 const psnSaveMaster = (list, text) => (window.PERM && PERM.online() && !PERM.isAdmin?.() && !PERM.isSuper() ? window.saveSharedSetting : window.saveTeamSetting)("pseudo_names", list.slice().sort((a, b) => (a.client || "").localeCompare(b.client || "") || a.name.localeCompare(b.name)), { name: "Pseudo names", text });
 const psnToday = () => { const d = new Date(); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); };
@@ -15282,7 +15301,7 @@ async function openPseudoNames(focusId, host) {   /* v3.81.0: host = draw inside
     }
     if (admin) parts.push(addForm(master, clients));
     if (admin && notListed.length) parts.push(h("p", { class: "psn-warn" }, "⚠ " + notListed.length + " pseudo " + (notListed.length === 1 ? "name is" : "names are") + " in use but not in your list: " + notListed.slice(0, 6).map(pv).join(", ") + (notListed.length > 6 ? "…" : "") + " ",
-      h("button", { class: "linkbtn", type: "button", onclick: async () => { try { await psnSaveMaster([...master, ...notListed.map(r => ({ name: pv(r), client: cl(r), active: true }))], "Added " + notListed.length + " names in use"); drawList(); } catch (e) { toast(e.message, true); } } }, "Add them")));
+      h("button", { class: "linkbtn", type: "button", onclick: async () => { try { await psnSaveMaster([...master, ...notListed.map(r => ({ name: pv(r), client: cl(r), active: true, added: psnToday() }))], "Added " + notListed.length + " names in use"); drawList(); } catch (e) { toast(e.message, true); } } }, "Add them")));
     const box = h("div", { class: "psn-people" });
     if (filter === "nobody") {
       const vac = seats.filter(s => s.active && !s.r);
@@ -15316,7 +15335,7 @@ async function openPseudoNames(focusId, host) {   /* v3.81.0: host = draw inside
       if (psnView === "table") {   /* v3.112.0: a compact table per sub client, side by side */
         const grid = h("div", { class: "psn-tgrid" }); let tb = null, panel = null;
         const newPanel = (title, sub) => { tb = h("tbody"); panel = h("section", { class: "psn-tpanel" }, h("header", {}, h("b", {}, title), sub ? h("small", {}, sub) : null),
-          h("table", { class: "psn-tbl" }, h("thead", {}, h("tr", {}, h("th", {}, "Pseudo name"), h("th", {}, "Recruiter"), h("th", {}, "Emp ID"), h("th", {}, ""))), tb)); grid.append(panel); };
+          h("table", { class: "psn-tbl" }, h("thead", {}, h("tr", {}, h("th", {}, "Pseudo name"), h("th", {}, "Recruiter"), h("th", {}, "Emp ID"), h("th", {}, "Seat added"), h("th", {}, "Seat removed"), h("th", {}, ""))), tb)); grid.append(panel); };
         if (!showSubs) newPanel(c || "No client", "");
         for (const o of ordered) {
           if (o.head) { newPanel(o.head.querySelector("b").textContent, o.head.querySelector("small").textContent); continue; }
@@ -15327,11 +15346,16 @@ async function openPseudoNames(focusId, host) {   /* v3.81.0: host = draw inside
             s.r ? h("td", { class: "who", title: [gs(s.r, "status_column"), since(s.name, s.r.id) ? "since " + psnNice(since(s.name, s.r.id)) : ""].filter(Boolean).join(" · ") }, nm(s.r), s.flag ? h("span", { class: "psn-tflag", title: "Resigning: tag a replacement" }, "⚠") : null)
               : h("td", { class: "who vac", title: was ? "last: " + was.name : "not tagged yet" }, s.active ? "Vacant" : "Inactive"),
             h("td", { class: "id" }, s.r ? String(s.r.id) : ""),
+            (() => { const first = !s.added ? (hist || []).filter(x => x.pseudo && x.pseudo.toLowerCase() === s.name.toLowerCase() && psnDay(x.from)).map(x => psnDay(x.from)).sort()[0] : "";
+              return h("td", { class: "dt", title: s.added ? "Seat added on " + psnNice(s.added) : first ? "No added date set · first tagged on " + psnNice(first) : "No added date set (Edit to add it)" }, s.added ? psnNice(s.added) : first ? h("span", { class: "muted" }, "≈ " + psnNice(first)) : h("span", { class: "muted" }, "—")); })(),
+            h("td", { class: "dt" + (s.removed ? " rm" : "") }, s.removed ? psnNice(s.removed) : !s.active ? h("span", { class: "muted" }, "inactive") : ""),
             h("td", { class: "act" },
-              admin ? h("button", { class: "psn-tb", type: "button", title: "Client, active / inactive", onclick: () => { editMeta = editMeta === key ? null : key; editing = null; drawList(); } }, "Edit") : null,
-              canEdit && s.active ? h("button", { class: "psn-tb" + (s.flag || !s.r ? " pri" : ""), type: "button", onclick: () => { editMeta = null; openChange(s); } }, s.flag ? "Replace" : s.r ? "Change" : "Tag") : null)));
-          if (editMeta === key) tb.append(h("tr", { class: "psn-tedit" }, h("td", { colspan: "4" }, metaEditor(s, master, clients))));
-          if (editing === key) tb.append(h("tr", { class: "psn-tedit" }, h("td", { colspan: "4" }, picker(s))));
+              admin ? h("button", { class: "psn-tb", type: "button", title: "Client, sub client, seat dates, active / inactive", onclick: () => { editMeta = editMeta === key ? null : key; editing = null; drawList(); } }, "Edit") : null,
+              canEdit && s.active ? h("button", { class: "psn-tb" + (s.flag || !s.r ? " pri" : ""), type: "button", onclick: () => { editMeta = null; openChange(s); } }, s.flag ? "Replace" : s.r ? "Change" : "Tag") : null,
+              admin && s.active ? h("button", { class: "psn-tb rm", type: "button", title: "Remove this seat on a date (untags the recruiter if any)", onclick: () => removeSeat(s) }, "Remove") : null,
+              admin && !s.active ? h("button", { class: "psn-tb", type: "button", title: "Make the seat active again", onclick: () => restoreSeat(s) }, "Restore") : null)));
+          if (editMeta === key) tb.append(h("tr", { class: "psn-tedit" }, h("td", { colspan: "6" }, metaEditor(s, master, clients))));
+          if (editing === key) tb.append(h("tr", { class: "psn-tedit" }, h("td", { colspan: "6" }, picker(s))));
         }
         box.append(grid);
         continue;
@@ -15362,17 +15386,18 @@ async function openPseudoNames(focusId, host) {   /* v3.81.0: host = draw inside
   function addForm(master, clients) {
     const inp = h("input", { class: "input", placeholder: "New pseudo name", maxlength: "60", "aria-label": "New pseudo name" });
     const csel = h("select", { class: "input", "aria-label": "Client for the new name" }, h("option", { value: "" }, "Client…"), ...clients.map(c => h("option", { value: c, selected: client === c }, c)));
+    const dIn = h("input", { class: "input", type: "date", value: psnToday(), "aria-label": "Seat added on", title: "Seat added on" });   /* v3.116.0 */
     const b = h("button", { class: "btn mini primary", type: "button" }, "+ Add");
     const go = async () => {
       const t = inp.value.trim(); if (!t) { inp.focus(); return; }
       if (!csel.value) { toast("Pick the client for “" + t + "”.", true); csel.focus(); return; }
       if (master.some(x => x.name.toLowerCase() === t.toLowerCase())) { toast("“" + t + "” is already in the list.", true); return; }
       b.disabled = true;
-      try { await psnSaveMaster([...master, { name: t, client: csel.value, active: true }], "Added “" + t + "” for " + csel.value); toast("Added “" + t + "” for " + csel.value + "."); drawList(); setTimeout(() => listBox.querySelector(".psn-add input")?.focus(), 0); }
+      try { await psnSaveMaster([...master, { name: t, client: csel.value, active: true, added: dIn.value || psnToday() }], "Added “" + t + "” for " + csel.value + " (seat from " + (dIn.value || psnToday()) + ")"); toast("Added “" + t + "” for " + csel.value + "."); drawList(); setTimeout(() => listBox.querySelector(".psn-add input")?.focus(), 0); }
       catch (e) { toast(e.message, true); b.disabled = false; }
     };
     b.addEventListener("click", go); inp.addEventListener("keydown", e => { if (e.key === "Enter") go(); });
-    return h("div", { class: "psn-add" }, inp, csel, b);
+    return h("div", { class: "psn-add" }, inp, csel, h("label", { class: "psn-addd" }, h("small", {}, "Seat from"), dIn), b);
   }
   /* admins: client, active / inactive, remove */
   function metaEditor(s, master, clients) {
@@ -15382,16 +15407,19 @@ async function openPseudoNames(focusId, host) {   /* v3.81.0: host = draw inside
     const fillSubs = () => { const auto = s.r ? scOf(s.r) : ""; subIn.replaceChildren(h("option", { value: "" }, auto ? "Same as the recruiter (" + auto + ")" : "No sub client"), ...knownSubs().map(x => h("option", { value: x, selected: s.sub === x }, x))); };
     fillSubs(); csel.addEventListener("change", fillSubs);
     const act = h("input", { type: "checkbox", checked: s.active, disabled: !!s.r && s.active });
+    const addIn = h("input", { class: "input", type: "date", value: s.added || "", "aria-label": "Seat added on" }), remIn = h("input", { class: "input", type: "date", value: s.removed || "", "aria-label": "Seat removed on" });   /* v3.116.0 */
+    const syncRem = () => { remIn.disabled = act.checked; if (act.checked) remIn.value = ""; else if (!remIn.value) remIn.value = psnToday(); }; act.addEventListener("change", syncRem); syncRem();
     const save = h("button", { class: "btn mini primary", type: "button" }, "Save");
     save.addEventListener("click", async () => {
       save.disabled = true;
-      try { await psnSaveMaster(master.map(x => x.name === s.name ? { ...x, client: csel.value, sub: subIn.value, active: act.checked } : x), "“" + s.name + "”: " + (csel.value || "no client") + (subIn.value ? " / " + subIn.value : "") + ", " + (act.checked ? "active" : "inactive")); editMeta = null; toast("Saved “" + s.name + "”."); drawList(); }
+      try { await psnSaveMaster(master.map(x => x.name === s.name ? { ...x, client: csel.value, sub: subIn.value, active: act.checked, added: addIn.value || "", removed: act.checked ? "" : (remIn.value || psnToday()) } : x), "“" + s.name + "”: " + (csel.value || "no client") + (subIn.value ? " / " + subIn.value : "") + ", " + (act.checked ? "active" : "inactive")); editMeta = null; toast("Saved “" + s.name + "”."); drawList(); }
       catch (e) { toast(e.message, true); save.disabled = false; }
     });
     return h("div", { class: "psn-edit psn-meta" }, h("label", { class: "psn-dl" }, h("small", {}, "Client"), csel), h("label", { class: "psn-dl" }, h("small", {}, "Sub client"), subIn),
-      h("label", { class: "chk-line", title: s.r && s.active ? "Make it vacant first" : "" }, act, h("span", {}, "Active" + (s.r && s.active ? " (make it vacant before turning it off)" : ""))),
+      h("label", { class: "psn-dl" }, h("small", {}, "Seat added"), addIn), h("label", { class: "psn-dl" }, h("small", {}, "Seat removed"), remIn),
+      h("label", { class: "chk-line", title: s.r && s.active ? "Use Remove seat to untag and remove it" : "" }, act, h("span", {}, "Active" + (s.r && s.active ? " (use Remove seat to untag the recruiter)" : ""))),
       h("span", { class: "grow" }),
-      !s.r ? h("button", { class: "btn mini danger", type: "button", onclick: async () => { if (!confirm("Remove “" + s.name + "” from the list? Its history is kept.")) return; try { await psnSaveMaster(master.filter(x => x.name !== s.name), "Removed “" + s.name + "”"); editMeta = null; drawList(); } catch (e) { toast(e.message, true); } } }, "Remove") : null,
+      !s.r ? h("button", { class: "btn mini danger", type: "button", title: "Delete the name from the list for good (its tagging history is kept)", onclick: async () => { if (!confirm("Delete “" + s.name + "” from the list for good? Its tagging history is kept. To keep it with a removal date, use Remove seat instead.")) return; try { await psnSaveMaster(master.filter(x => x.name !== s.name), "Deleted “" + s.name + "”"); editMeta = null; drawList(); } catch (e) { toast(e.message, true); } } }, "Delete") : null,
       h("button", { class: "btn mini", type: "button", onclick: () => { editMeta = null; drawList(); } }, "Cancel"), save);
   }
   /* the picker under a pseudo name: Active, Active + Resign and OJT recruiters, the same client first */
@@ -15453,7 +15481,7 @@ async function openPseudoNames(focusId, host) {   /* v3.81.0: host = draw inside
       if (sel.value === NEW && !exists && !admin) { err.textContent = "Only an admin can add new pseudo names."; return; }
       busy = true; save.disabled = true;
       try {
-        if (sel.value === NEW && !exists) await psnSaveMaster([...master, { name: newName, client: cSel.value, sub: "", active: true }], "Added “" + newName + "” for " + cSel.value);
+        if (sel.value === NEW && !exists) await psnSaveMaster([...master, { name: newName, client: cSel.value, sub: "", active: true, added: psnToday() }], "Added “" + newName + "” for " + cSel.value);
         const day = from.i.value, ups = [{ id: r.id, values: { [pc]: newName } }];
         if (om === "give" && giveTo) ups.push({ id: giveTo.id, values: { [pc]: s.name } });
         BE.setPseudoDates({ from: day, to: day, prevOf: day });
@@ -15585,7 +15613,7 @@ async function openPseudoNames(focusId, host) {   /* v3.81.0: host = draw inside
           if (busy) throw new Error("Another change is still saving. Try again in a moment.");
           busy = true;
           try {
-            if (rnSel.value === NEW && !exists) await psnSaveMaster([...master, { name: nn, client: rnCl.value, sub: "", active: true }], "Added “" + nn + "” for " + rnCl.value);
+            if (rnSel.value === NEW && !exists) await psnSaveMaster([...master, { name: nn, client: rnCl.value, sub: "", active: true, added: psnToday() }], "Added “" + nn + "” for " + rnCl.value);
             const day = fromI.value, ups = [{ id: r0.id, values: { [pc]: nn } }];
             if (oldTo === "give" && give2) { ups.push({ id: give2.id, values: { [pc]: s.name } }); }
             BE.setPseudoDates({ from: day, to: day, prevOf: day });
@@ -15628,6 +15656,22 @@ async function openPseudoNames(focusId, host) {   /* v3.81.0: host = draw inside
       toast("“" + s.name + "” is now " + nm(r) + "’s, from " + psnNice(fromDay) + ".");
       await reloadHist(); return true;
     } catch (e) { toast(e.message, true); return false; } finally { BE.setPseudoDates(null); busy = false; }
+  }
+  /* v3.116.0: remove a seat on a date: the recruiter on it (if any) is untagged that day, and the seat stays in the list as removed, with both dates */
+  function removeSeat(s) {
+    const master = psnMaster() || [], dIn = h("input", { class: "input", type: "date", value: psnToday(), "aria-label": "Removed on" });
+    const yes = h("button", { class: "btn danger solid", type: "button" }, "Remove seat"), no = h("button", { class: "btn", type: "button" }, "Cancel");
+    const d = window.pdlg("Remove seat “" + s.name + "”", h("div", {},
+      h("p", { class: "set-hint", style: "margin:0 0 10px" }, s.r ? nm(s.r) + " has this pseudo name now. Removing the seat untags them on the date below; their history is kept." : "The seat is vacant. It stays in the list as removed (filter: Inactive) so its dates are kept."),
+      h("label", { class: "psn-dl" }, h("small", {}, "Removed on"), dIn), s.added ? h("p", { class: "sm muted", style: "margin:8px 0 0" }, "Seat added on " + psnNice(s.added) + ".") : null), [no, yes]);
+    no.onclick = () => d.close();
+    yes.onclick = async () => { const day = dIn.value || psnToday(); if (s.added && day < s.added) { toast("The removal date is before the seat was added (" + psnNice(s.added) + ").", true); return; }
+      yes.disabled = true; if (s.r && !(await untag(s, day))) { yes.disabled = false; return; }
+      try { await psnSaveMaster((psnMaster() || master).map(x => x.name === s.name ? { ...x, active: false, removed: day } : x), "Seat “" + s.name + "” removed on " + day); d.close(); editMeta = editing = null; toast("Seat “" + s.name + "” removed from " + psnNice(day) + "."); drawList(); }
+      catch (e) { toast(e.message, true); yes.disabled = false; } };
+  }
+  async function restoreSeat(s) {
+    try { await psnSaveMaster((psnMaster() || []).map(x => x.name === s.name ? { ...x, active: true, removed: "" } : x), "Seat “" + s.name + "” restored"); toast("Seat “" + s.name + "” is back."); drawList(); } catch (e) { toast(e.message, true); }
   }
   async function untag(s, day) {
     if (busy || !s.r) return false; busy = true; let ok = false;
@@ -16872,7 +16916,8 @@ function downloadWorkbook(name, getBytes, what, xopts) {
   const phones = canPh ? checkLine('Include private details (phone, WhatsApp, date of birth…)', true) : null;
   const ownerPh = !!(phones && PERM.online() && PERM.isOwner());   /* v3.95.0: always in the super admin's backup */
   if (ownerPh) { phones.box.disabled = true; phones.box.dataset.touched = '1'; }
-  if (xopts && xopts.quick) { pw.value = genPassword(); pw.type = 'text'; }   /* v3.95.0: from the weekly reminder: a password ready, one click to download */
+  if (xopts && xopts.quick) { pw.value = xopts.password || genPassword(); pw.type = 'text'; }   /* v3.116.0: the daily backup password when it is set */
+  else if (window.bdBackupPw && bdBackupPw()) pw.value = bdBackupPw();   /* manual downloads start with the same password (it can be changed here) */   /* v3.95.0: from the weekly reminder: a password ready, one click to download */
   const phHint = h('small', { class: 'dlw-hint' });
   const inside = h('div', { class: 'dlw-in' }, h('b', {}, 'In the file'), h('div', { class: 'pc-chips' }, ...['Employees', 'Attendance & backups', 'Activity log', 'Admin log', 'Pseudo name history', 'Leave requests', ...(window.PERM && PERM.isSuper() ? ['Settings & roles', 'Playbook', 'Planner', 'Activities', 'Pictures & files', 'Users'] : [])].map(t => h('span', { class: 'pc-chip' }, t))),
     phones ? h('div', { class: 'dlw-ph' }, phones.el, phHint) : h('small', { class: 'dlw-hint' }, 'Phone and WhatsApp numbers are left out: your access doesn’t include them.'));
@@ -20583,17 +20628,38 @@ window.TDCARD = (() => {
     const adSync = () => { adFrom.disabled = adTo.disabled = !adOn.checked; }; adOn.addEventListener('change', adSync); adSync();
     const adBox = h('div', { class: 'bkr-auto' }, h('label', { class: 'chk-line', style: 'font-weight:600' }, adOn, ' Download it automatically when I first sign in each morning'),
       h('div', { class: 'bkr-grid' }, h('label', {}, 'Between (your computer’s time)', adFrom), h('label', {}, 'and', adTo)),
-      h('small', { class: 'set-hint' }, 'One password-protected Excel with everything, private details included. The password is shown right after, once a day.'));
+      h('small', { class: 'set-hint' }, 'One password-protected Excel with everything, private details included, once a day.'));
+    /* v3.116.0: the one password for daily and reminder backups */
+    const pwIn = h('input', { class: 'input', type: 'password', autocomplete: 'new-password', value: fixedPw(p), placeholder: 'Not set: a new password each time', 'aria-label': 'Daily backup password' });
+    const pwShow = h('button', { type: 'button', class: 'btn mini', onclick: () => { pwIn.type = pwIn.type === 'password' ? 'text' : 'password'; } }, 'Show');
+    const pwBox = h('div', { class: 'bkr-auto' }, h('b', { style: 'font-size:13px' }, '🔐 Daily backup password'), h('div', { style: 'display:flex;gap:6px' }, pwIn, pwShow),
+      h('small', { class: 'set-hint' }, 'Every daily and reminder backup is locked with this one password. Saved on your account only, not in the dashboard file.'));
     const err = h('span', { class: 'err' });
     const save = h('button', { class: 'btn primary', type: 'button', onclick: async () => { save.disabled = true;
-      try { await rpc({ backup_every: +every.value, backup_dow: +dow.value, backup_at: at.value || '10:00', backup_snooze: null, auto_dl: { on: adOn.checked, from: adFrom.value || '05:00', to: adTo.value || '12:00' } }); d.close(); toast('Backup reminder saved. It pops up here and on your phone.'); shown = false; }
+      if (pwIn.value && pwIn.value.length < 8) { err.textContent = 'The backup password needs at least 8 characters.'; save.disabled = false; pwIn.focus(); return; }
+      try { prefs = await rpc({ backup_every: +every.value, backup_dow: +dow.value, backup_at: at.value || '10:00', backup_snooze: null, auto_dl: { on: adOn.checked, from: adFrom.value || '05:00', to: adTo.value || '12:00' }, ...(pwIn.value.length >= 8 || !pwIn.value ? { backup_pw: pwIn.value || null } : {}) }); d.close(); toast('Backup reminder saved. It pops up here and on your phone.'); shown = false; }
       catch (e) { err.textContent = e.message; save.disabled = false; } } }, 'Save');
     const d = pdlg('Backup reminder', h('div', {}, h('p', { class: 'set-hint', style: 'margin:0 0 12px' }, 'When should the dashboard remind you to download a backup? The clock starts again each time you download one. Times are US Eastern (ET).'),
-      h('div', { class: 'bkr-grid' }, h('label', {}, 'How often', every), dowL, h('label', {}, 'At (ET)', at)), nx, adBox), [err, h('button', { class: 'btn', type: 'button', onclick: () => d.close() }, 'Cancel'), save]);
+      h('div', { class: 'bkr-grid' }, h('label', {}, 'How often', every), dowL, h('label', {}, 'At (ET)', at)), nx, adBox, pwBox), [err, h('button', { class: 'btn', type: 'button', onclick: () => d.close() }, 'Cancel'), save]);
   };
   const rpc = prefs => CLOUD._rpc('td_my_prefs', { p_token: CLOUD.token(), p_prefs: prefs });
   function autoCfg(p) { const a = (p && p.auto_dl) || {}, okT = v => /^\d\d:\d\d$/.test(v || ''); return { on: a.on !== false, from: okT(a.from) ? a.from : '05:00', to: okT(a.to) ? a.to : '12:00' }; }   /* v3.111.0: on unless turned off */
   const daysAgo = t => Math.floor((Date.now() - Date.parse(t)) / 864e5);
+  /* v3.116.0: one fixed password for every daily / reminder backup, kept on the super admin's account (never in this file) */
+  const fixedPw = p => p && typeof p.backup_pw === 'string' && p.backup_pw.length >= 8 ? p.backup_pw : '';
+  window.bdBackupPw = () => fixedPw(prefs);
+  function askPw(then) {
+    const inp = h('input', { class: 'input', type: 'password', autocomplete: 'new-password', placeholder: 'At least 8 characters', 'aria-label': 'Backup password' });
+    const show = h('button', { type: 'button', class: 'btn mini', onclick: () => { inp.type = inp.type === 'password' ? 'text' : 'password'; } }, 'Show');
+    const ok = h('button', { type: 'button', class: 'btn primary' }, 'Save and download'), no = h('button', { type: 'button', class: 'btn' }, 'Not now');
+    const d = window.pdlg('Daily backup password', h('div', {}, h('p', { class: 'set-hint', style: 'margin:0 0 10px' }, 'Every daily and reminder backup will be locked with this one password. It is saved on your account (only you can read it), not in the dashboard file. You can change it in Backup reminder settings.'),
+      h('div', { style: 'display:flex;gap:6px' }, inp, show)), [no, ok]);
+    no.onclick = () => d.close();
+    ok.onclick = async () => { const v = inp.value; if (v.length < 8) { toast('Use at least 8 characters.', true); inp.focus(); return; } ok.disabled = true;
+      try { prefs = await rpc({ backup_pw: v }); } catch (e) { toast('Could not save: ' + e.message, true); ok.disabled = false; return; } d.close(); then(v); };
+    setTimeout(() => inp.focus(), 50);
+  }
+  const quickDl = (label, p) => { const pw = fixedPw(p || prefs); const run = v => downloadWorkbook(state.file || 'Blasters Deck.xlsx', () => CLOUD.admin.download(), label, { quick: true, password: v }); if (pw) run(pw); else askPw(run); };
   async function check() {
     if (shown || busy || typeof CLOUD === 'undefined' || !CLOUD.token || !CLOUD.token() || !window.PERM || !PERM.online() || !PERM.isOwner() || typeof state === 'undefined' || !state.schema) return;
     if (document.querySelector('.pdlg-veil, #pcDialog, .drawer, .tdc-veil, .a2hs')) return;
@@ -20603,14 +20669,14 @@ window.TDCARD = (() => {
       if (a.on && hm >= a.from && hm < a.to && p.auto_dl_last !== day) {
         shown = true; try { await rpc({ auto_dl_last: day }); } catch { shown = false; return; }   /* once a day, even with several tabs or devices */
         toast('Good morning! Downloading today’s backup…');
-        downloadWorkbook(state.file || 'Blasters Deck.xlsx', () => CLOUD.admin.download(), 'the morning backup', { quick: true }); return; } }
+        quickDl('the morning backup', p); return; } }
     const last = p && p.last_backup_dl, snooze = p && p.backup_snooze;
     if (snooze && Date.parse(snooze) > Date.now()) return;
     if (last && Date.now() < nextDue(p)) return;
     shown = true;
     const n = last ? daysAgo(last) : null;
     const close = () => { card.classList.remove('in'); setTimeout(() => card.remove(), 300); };
-    const go = h('button', { type: 'button', class: 'btn primary', onclick: () => { close(); downloadWorkbook(state.file || 'Blasters Deck.xlsx', () => CLOUD.admin.download(), 'this week’s backup', { quick: true }); } }, '⬇ Back up now');
+    const go = h('button', { type: 'button', class: 'btn primary', onclick: () => { close(); quickDl('this week’s backup', p); } }, '⬇ Back up now');
     const later = h('button', { type: 'button', class: 'btn', onclick: async () => { close(); try { await rpc({ backup_snooze: new Date(Date.now() + 864e5).toISOString() }); } catch { } } }, 'Tomorrow');
     const hour = h('button', { type: 'button', class: 'btn', onclick: async () => { close(); try { await rpc({ backup_snooze: new Date(Date.now() + 3600e3).toISOString() }); } catch { } } }, 'In 1 hour');
     const setB = h('button', { type: 'button', class: 'btn ghost', title: 'Change when this reminder comes', onclick: () => { close(); window.bdBackupReminderSettings(); } }, '⏰ Change timing');
@@ -20811,7 +20877,7 @@ window.bdSearch = (() => {
     A(() => vis(document.getElementById('trBtn')) || (P && (P.isSuper() || P.can('trends.view'))), '📈', 'Trends', 'Action · leave, late and sickroom patterns', 'patterns insights analytics frequent', () => window.trOpen && trOpen());
     A(() => can('emp.add'), '👤', 'Add an employee', 'Action', 'new employee hire joiner', () => { setView('employees'); setTimeout(() => openDrawer(null), 200); });
     A(() => !!window.TDSRC, '☑', 'New task', 'Action · Planner', 'create task assign', () => { setView('planner'); setTimeout(() => TDSRC.openTask(null), 300); });
-    A(() => { const t = tab('backups'); return !!(t && !t.hidden) && (!P || !P.canBkReport || P.canBkReport()); }, '💸', 'Billing grid', 'Backups · seat cover by pay cycle', 'billing seats removed backup report cycle', () => { window.__bkTab = 'report'; setView('backups'); });
+    A(() => { const t = tab('backups'); return !!(t && !t.hidden) && (!P || !P.canBkReport || P.canBkReport()); }, '💸', 'Backup report', 'Backups · calendar and summary by pay cycle', 'backup report calendar summary cycle seats cover', () => { window.__bkTab = 'report'; setView('backups'); });
     A(() => { const t = tab('backups'); return !!(t && !t.hidden) && (!P || !P.canPsn || P.canPsn()); }, '🎭', 'Pseudo names', 'Backups · who holds which seat name', 'pseudo name seat client', () => { window.__bkTab = 'psn'; setView('backups'); });
     A(() => !!document.getElementById('btnBell') && !document.getElementById('btnBell').hidden, '🔔', 'Notifications', 'Action', 'bell alerts activity log', () => window.openBell && openBell());
     A(() => true, '✨', 'What’s new', 'Action · latest changes to the dashboard', 'release notes updates version', () => document.getElementById('wnBtn')?.click());
@@ -20936,6 +21002,7 @@ window.bdSearch = (() => {
 /* v3.96.0: "What's new" once per person after each update (remembered in the database); again from More or the bell */
 window.bdWhatsNew = (() => {
   const NOTES = [
+    { v: '3.116.0', items: [['📅', 'The date moves on by itself', 'At midnight ET (or when a tab left open overnight is opened again) the dashboard moves to the new day and redraws. No need to close the tab and refresh.'], ['🔐', 'One password for daily backups', 'Daily and reminder backups are now locked with one password that the super admin sets once (it is asked the first time, and can be changed in Backup reminder settings). It is saved on the account, never in the dashboard file.'], ['🧾', 'Billing grid removed', 'The Backup report now has Calendar, Summary and (admins) Revenue.'], ['🎭', 'Seat dates and Remove seat', 'Pseudo names show when each seat was added and removed. Admins can remove a seat on a date (the recruiter on it is untagged that day) and restore it later; the seat stays in the list under Inactive with its dates.']] },
     { v: '3.115.2', items: [['📐', 'Even calendar columns', 'The Backup report calendar now has fixed, equal columns: every day the same width, split evenly between name and status. Long text wraps inside its cell instead of stretching the column.']] },
     { v: '3.115.1', items: [['🏢', 'Client and sub client on the Backup report', 'Backup report (Calendar, Billing grid, Summary) now has Client and Sub client drop-downs right above it; tick one or several. The title shows what is picked, and Copy uses it. Sub clients also come from the Pseudo names list.']] },
     { v: '3.115.0', items: [['💬', 'Both remark boxes when recording', 'Record attendance now shows the internal remark and, for admins, the client remark together, for the employee statuses picked in “Showing”. The client remark carries into the backup box.'], ['⏱', 'How late', 'Recording L or C asks how late (hours and minutes). Who is out › Late shows it and splits the list: under 1 hour, 1 hour or more, time not given.'], ['🏃', 'Leaving early', 'New type “EL · Leaving early”: the time they leave, how early, and the reason. Attendance stays as it is; it shows under Who is out › Early and as a small blue corner on the attendance cell. Needs att-times.sql.']] },
