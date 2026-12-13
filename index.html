@@ -15,7 +15,7 @@
 <meta name="apple-mobile-web-app-title" content="Blasters Deck">
 <meta name="application-name" content="Blasters Deck">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<title>Blasters Deck · 3.124.1</title>
+<title>Blasters Deck · 3.125.0</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
 :root {
@@ -12555,7 +12555,7 @@ async function poll() {
 }
 
 /* ============================== filtering ============================== */
-const APP = { title: "Blasters Deck", version: "3.124.1", released: "2026-12-12" };
+const APP = { title: "Blasters Deck", version: "3.125.0", released: "2026-12-12" };
 const BASE_DIMS = { status: "status_column", desig: "designation_column", client: "client_column", mode: "mode_column" };
 const STANDARD_STATUSES = ["Active", "Manager", "OJT", "Bench", "New", "Projected", "Left", "Moved"];
 const TILE_ORDER = ["Active", "Manager", "OJT", "Bench", "New", "Projected"];
@@ -21198,6 +21198,8 @@ window.bdSearch = (() => {
 /* v3.96.0: "What's new" once per person after each update (remembered in the database); again from More or the bell */
 window.bdWhatsNew = (() => {
   const NOTES = [
+    { v: '3.125.0', items: [['🪪', 'A cleaner profile header', 'No more fact cards: role and client on one line, ID, joining date (with tenure) and birthday on the next, the seat as a small badge by the name, and Call / WhatsApp as icon buttons.'], ['📄', 'Details that read like a page', 'Each section shows its details as text. Edit turns just that section into a form (Done goes back). Empty fields show Add, and the section chips across the top say how many are missing.']] },
+    { v: '3.124.2', items: [['⚙️', 'Settings in the top menu too', 'Settings now opens its sections from the top menu like the other pages: People & access (People, Roles, Passcodes, Sign-in log), Fields (Employee fields, Attendance fields, Mandatory fields, Leave backups), Workbook & storage and Preferences. The left list and the tab rows inside Settings are gone on computers.']] },
     { v: '3.124.1', items: [['🔹', 'Smaller attendance cards', 'The leave-type cards in the profile’s Attendance tab are compact now, about five to a row.']] },
     { v: '3.124.0', items: [['📉', 'Unplanned leaves this quarter', 'Each profile’s Attendance tab has an Unplanned · Q card: UL and AB days this calendar quarter so far, with the last one (hover for every date). It turns amber at 1 and red at 2 or more, and Needs attention on the Overview flags 2 or more in a quarter.']] },
     { v: '3.123.1', items: [['🧩', 'Leaves & backups in one tab', 'In the profile, Leaves and Seat and backups are one tab: the seat and backup counts on top, then every leave with its backup. A new No backup filter shows leave days still missing one.']] },
@@ -22727,6 +22729,31 @@ html body #pageSummary .ovl-rz { position:absolute !important; right:3px !import
 #cardAttendance .ovt-sw { display:inline-flex !important; align-items:center; gap:6px; font-size:12px; font-weight:600; color:var(--ink-2,#475569); margin:0 !important; padding:0 !important; }
 </style>
 <style id="prof121">
+/* v3.125.0: slim profile header and a page-like Details tab */
+.drawer.emp2.ep-new .emp2-facts { display:none !important; }
+.drawer.emp2.ep-new .emp2-head { padding-bottom:14px !important; }
+.drawer.emp2.ep-new .emp2-id > small { font-size:13px !important; }
+.drawer.emp2.ep-new .ep-meta { display:block; margin-top:3px; font-size:12.5px; color:var(--muted,#64748b); }
+.ep-seatb { font-size:11.5px; font-weight:650; border-radius:999px; padding:2px 9px; margin-left:6px; white-space:nowrap; } .ep-seatb.on { background:#eeedfe; color:#3c3489; } .ep-seatb.off { background:#f3f4f6; color:#6b7280; }
+.drawer.emp2.ep-new .emp2-act.ep-icb { width:36px; height:36px; min-width:0; padding:0 !important; display:inline-flex; align-items:center; justify-content:center; font-size:16px; border-radius:10px !important; }
+.drawer.emp2.ep-new > .body:not(.ep-pane) { display:block !important; padding-top:0 !important; }
+.drawer.emp2.ep-new > .body:not(.ep-pane) > .emp-nav, .drawer.emp2.ep-new > .body:not(.ep-pane) > .emp3-hero, .drawer.emp2.ep-new .emp3-hero { display:none !important; }
+.ep-chipsbar { position:sticky; top:0; z-index:5; display:flex; flex-wrap:wrap; gap:6px; padding:12px 0 10px; margin:0 0 6px; background:var(--bg,#f6f7fb); border-bottom:1px solid #eceef3; }
+.ep-chip { appearance:none; font:inherit; font-size:12.5px; font-weight:600; border:1px solid #e3e5ec; background:var(--surface,#fff); color:var(--ink-2,#475569); border-radius:999px; padding:5px 12px; cursor:pointer; display:inline-flex; align-items:center; gap:6px; }
+.ep-chip:hover { border-color:#c9cde0; color:var(--ink,#111827); }
+.ep-chip.miss { border-color:#f1dcae; background:#fffaf0; } .ep-chip em { font-style:normal; font-size:11px; font-weight:700; color:#a35f0a; }
+.drawer.emp2.ep-new details.emp-sec { background:var(--surface,#fff); border:1px solid #e7e9f1 !important; border-radius:14px !important; padding:4px 16px 14px !important; margin:0 0 12px !important; box-shadow:none !important; }
+.drawer.emp2.ep-new details.emp-sec > summary { list-style:none; display:flex; align-items:center; gap:8px; padding:10px 0 8px !important; cursor:default; }
+.drawer.emp2.ep-new details.emp-sec > summary::-webkit-details-marker { display:none; } .drawer.emp2.ep-new details.emp-sec > summary::after { display:none !important; }
+.drawer.emp2.ep-new details.emp-sec > summary .emp-cnt { display:none !important; }
+.drawer.emp2.ep-new details.emp-sec > summary .ep-edit { margin-left:auto; height:30px; padding:0 14px; font-size:12.5px; border-radius:8px; }
+.drawer.emp2.ep-new details.emp-sec.ep-ro > .fgrid { display:none !important; }
+.drawer.emp2.ep-new details.emp-sec:not(.ep-ro) > .ep-rov { display:none; }
+.drawer.emp2.ep-new details.emp-sec.ep-s:not(.ep-ro) { border-color:#cecbf6 !important; box-shadow:0 0 0 3px rgba(83,74,183,.08) !important; }
+.ep-rov { display:grid; grid-template-columns:repeat(auto-fill, minmax(220px, 1fr)); gap:12px 22px; padding:2px 0 2px; }
+.ep-f small { display:block; font-size:11.5px; color:var(--muted,#64748b); margin-bottom:2px; } .ep-f b { font-size:14px; font-weight:600; color:var(--ink,#111827); word-break:break-word; } .ep-f b.none { color:#9ca3af; font-weight:500; }
+.ep-add { appearance:none; border:0; background:none; padding:0; font:inherit; font-size:13.5px; font-weight:650; color:#a35f0a; cursor:pointer; } .ep-add:hover { text-decoration:underline; }
+:root[data-theme="dark"] .ep-chipsbar { background:#0f1117; border-color:#2a2f3a; } :root[data-theme="dark"] .ep-chip { border-color:#2a2f3a; } :root[data-theme="dark"] .drawer.emp2.ep-new details.emp-sec { border-color:#2a2f3a !important; }
 /* v3.121.0: one employee profile: Overview, Details, Attendance, Leaves, Seat and backups, Activity */
 .drawer.emp2 .ep-tabs { display:flex; gap:2px; padding:0 22px; border-bottom:1px solid var(--border,#e6e8ee); background:var(--surface,#fff); overflow-x:auto; scrollbar-width:none; flex:none; }
 .drawer.emp2 .ep-tabs button { appearance:none; border:0; background:transparent; font:inherit; font-size:13px; font-weight:600; color:var(--muted,#64748b); padding:10px 12px 9px; border-bottom:2px solid transparent; margin-bottom:-1px; cursor:pointer; white-space:nowrap; }
@@ -22857,6 +22884,7 @@ html body #pageSummary .ovl-rz { position:absolute !important; right:3px !import
     const pane = el('div', { class: 'body ep-pane', role: 'tabpanel' });
     const bar = el('nav', { class: 'ep-tabs', role: 'tablist', 'aria-label': 'Employee profile' }, ...TABS.map(([k, l, n]) => el('button', { type: 'button', role: 'tab', 'data-t': k, onclick: () => show(k) }, l, n ? el('span', { class: 'ep-n' }, String(n)) : null)));
     head.after(bar); d.append(pane);
+    try { restyle(d, row); } catch (e) { console.warn('profile restyle', e); }
     function show(k) {
       bar.querySelectorAll('button').forEach(b => { const on = b.dataset.t === k; b.classList.toggle('on', on); b.setAttribute('aria-selected', String(on)); });
       d.classList.toggle('ep-x', k !== 'details');
@@ -22866,6 +22894,61 @@ html body #pageSummary .ovl-rz { position:absolute !important; right:3px !import
       pane.replaceChildren(node); pane.scrollTop = 0;
     }
     show(TABS.some(t => t[0] === tab) ? tab : tab === 'seat' ? 'leaves' : 'overview');
+  }
+  /* v3.125.0: a slim header (no fact cards) and a Details tab that reads like a page: section chips on top, values as text, Edit per section */
+  function restyle(d, row) {
+    d.classList.add('ep-new');
+    const head = d.querySelector('.emp2-head'), id = head.querySelector('.emp2-id'), facts = head.querySelector('.emp2-facts');
+    const F = {}; if (facts) facts.querySelectorAll('.emp2-fact').forEach(f => { const k = (f.querySelector('small') || {}).textContent || '', v = (f.querySelector('b') || {}).textContent || ''; F[k.trim().toLowerCase()] = v.replace(/\s*i$/, '').trim(); });
+    const sub = id.querySelector(':scope > small'); if (sub) { const parts = [gs(row, 'designation_column'), [gs(row, 'client_column'), gs(row, 'subclient_column')].filter(Boolean).join(' › ')].filter(Boolean); if (parts.length) sub.textContent = parts.join(' · '); }
+    const meta = [F['emp id'] ? 'ID ' + F['emp id'] : 'ID ' + row.id, F['joined'] ? 'Joined ' + F['joined'] + (F['tenure'] ? ' (' + F['tenure'] + ')' : '') : '', F['birthday'] ? 'Birthday ' + F['birthday'] : ''].filter(Boolean).join(' · ');
+    id.append(el('small', { class: 'ep-meta' }, meta));
+    const st = window.tdSeatOf ? tdSeatOf(row) : null, t = id.querySelector('.emp2-t');
+    if (t && st && st.pseudo) t.append(el('span', { class: 'ep-seatb ' + (st.billed === false ? 'off' : 'on'), title: st.billed === false ? 'Seat not live in Seat roster: not billed' : 'Holds this seat in Backups › Seat roster' }, '🪑 ' + st.pseudo + (st.billed === true ? ' · Billed' : st.billed === false ? ' · Not billed' : '')));
+    else if (t && st && st.billed === false) t.append(el('span', { class: 'ep-seatb off', title: 'Not picked for a seat in Backups › Seat roster' }, '🪑 No seat · Not billed'));
+    head.querySelectorAll('.emp2-act').forEach(b => { const tx = b.textContent.trim(), ic = tx.match(/^\S+/) ? tx.match(/^\S+/)[0] : ''; b.setAttribute('aria-label', tx.replace(/^\S+\s*/, '') || tx); if (!b.title) b.title = tx; b.textContent = ic; b.classList.add('ep-icb'); });
+    /* Details: chips on top, read view per section */
+    const body = d.querySelector(':scope > .body:not(.ep-pane)'); if (!body) return;
+    const secs = [...body.querySelectorAll('details.emp-sec')].filter(sc => sc.querySelector('.fgrid'));
+    const canEdit = !window.PERM || PERM.can('emp.edit');
+    const chips = el('nav', { class: 'ep-chipsbar', 'aria-label': 'Sections' });
+    const valTxt = w => { const inp = w.querySelector('input:not([type=hidden]), select, textarea'); if (!inp) return { t: '', empty: true };
+      if (inp.dataset.locked === '1') return { t: '🔒 Private', empty: false, locked: true };
+      if (inp.type === 'checkbox') return { t: inp.checked ? 'Yes' : 'No', empty: false };
+      let v = inp.tagName === 'SELECT' ? (inp.value ? inp.options[inp.selectedIndex].text : '') : inp.value;
+      if (inp.type === 'date' && v) { const dt = new Date(v + 'T00:00:00Z'); if (!isNaN(dt)) v = dt.getUTCDate() + ' ' + MON[dt.getUTCMonth()] + ' ' + dt.getUTCFullYear(); }
+      v = String(v || '').trim(); return { t: v === '—' ? '' : v, empty: !v || v === '—' }; };
+    const labOf = w => { const l = w.querySelector('label, .flabel'); return l ? [...l.childNodes].filter(n => n.nodeType === 3 || (n.tagName && !/BUTTON/.test(n.tagName))).map(n => n.textContent).join('').replace(/\s+/g, ' ').trim() : ''; };
+    const wraps = sc => [...sc.querySelector('.fgrid').children].filter(w => !w.hidden && w.style.display !== 'none' && w.querySelector('input, select, textarea'));
+    const missing = sc => wraps(sc).filter(w => valTxt(w).empty).length;
+    function paintRO(sc) {
+      let ro = sc.querySelector(':scope > .ep-rov'); if (!ro) { ro = el('div', { class: 'ep-rov' }); sc.querySelector('.fgrid').before(ro); }
+      ro.replaceChildren(...wraps(sc).map(w => { const v = valTxt(w), req = /\*\s*$/.test(labOf(w));
+        return el('div', { class: 'ep-f' + (v.empty ? ' miss' : '') }, el('small', {}, labOf(w).replace(/\s*\*\s*$/, '') + (req ? ' *' : '')),
+          v.empty ? (canEdit ? el('button', { type: 'button', class: 'ep-add', onclick: e => { e.preventDefault(); edit(sc, true); setTimeout(() => { const i = w.querySelector('input:not([disabled]), select:not([disabled]), textarea:not([disabled])'); if (i) i.focus(); }, 30); } }, req ? 'Add (required)' : 'Add') : el('b', { class: 'none' }, '—'))
+            : el('b', {}, v.t)); }));
+    }
+    function edit(sc, on) {
+      sc.classList.toggle('ep-ro', !on); sc.open = true;
+      const b = sc.querySelector(':scope > summary .ep-edit'); if (b) b.textContent = on ? 'Done' : 'Edit';
+      if (!on) paintRO(sc); paintChips();
+    }
+    function paintChips() {
+      chips.replaceChildren(...secs.map(sc => { const nm = (sc.querySelector('summary b') || {}).textContent || '', n = missing(sc);
+        return el('button', { type: 'button', class: 'ep-chip' + (n ? ' miss' : ''), onclick: () => { sc.open = true; sc.scrollIntoView({ behavior: 'smooth', block: 'start' }); } }, nm, n ? el('em', {}, n + ' missing') : null); }));
+    }
+    secs.forEach(sc => {
+      sc.open = true; sc.classList.add('ep-s');
+      const sm = sc.querySelector(':scope > summary');
+      sm.addEventListener('click', e => { if (!e.target.closest('.ep-edit')) e.preventDefault(); });   /* sections stay open */
+      const hasInput = !!sc.querySelector('.fgrid input:not([disabled]):not([type=hidden]), .fgrid select:not([disabled]), .fgrid textarea:not([disabled])');
+      if (canEdit && hasInput) sm.append(el('button', { type: 'button', class: 'btn ep-edit', onclick: e => { e.preventDefault(); e.stopPropagation(); edit(sc, sc.classList.contains('ep-ro')); } }, 'Edit'));
+      sc.querySelector('.fgrid').addEventListener('change', paintChips); sc.querySelector('.fgrid').addEventListener('input', () => { clearTimeout(sc._t); sc._t = setTimeout(paintChips, 300); });
+      edit(sc, false);
+    });
+    body.prepend(chips);
+    /* a section with a save error or a required gap opens for editing */
+    d.querySelector('.emp2-foot .btn.primary')?.addEventListener('click', () => setTimeout(() => secs.forEach(sc => { if (!sc.classList.contains('ep-ro')) paintRO(sc); }), 50), true);
   }
   const noAtt = (inf) => el('p', { class: 'ep-empty' }, !inf ? 'Attendance is still loading, or the attendance workbook isn’t connected.' : 'No attendance rows for this person yet. Check that the name matches the attendance sheet.');
   const card = (cls, ic, label, n, sub) => el('div', { class: 'ep-k ' + (cls || '') }, el('small', {}, ic, ' ', label), el('b', {}, n), sub ? el('em', {}, sub) : null);
@@ -23029,6 +23112,12 @@ html body #pageSummary .ovl-rz { position:absolute !important; right:3px !import
 @media (min-width:901px) { html body.td-toptabs #pinnedHeader .top-tabs { display:none !important; } html body.td-toptabs.has-top-tabs #pinnedHeader { } }
 #topTabs .tt .tt-cv { font-size:10px; opacity:.55; margin-left:2px; transition:transform .15s; }
 #topTabs .tt.open .tt-cv { transform:rotate(180deg); opacity:.9; }
+@media (min-width:901px) {
+  html body.td-toptabs #pageSettings.tt-set-moved .set-page { grid-template-columns:minmax(0,1fr) !important; }
+  html body.td-toptabs #pageSettings.tt-set-moved .set-page > .set-nav { display:none !important; }
+  html body.td-toptabs #pageSettings.tt-set-moved .set-main > .set-pane > .pl-seg.set-subtabs { display:none !important; }
+  html body.td-toptabs #pageSettings.tt-set-moved .set-main > .set-pane .ppl-tabs[aria-label="People & access"] { display:none !important; }
+}
 #topTabs .tt small.tt-cur { font-size:11px; font-weight:600; color:#534ab7; background:#eeedfe; border-radius:6px; padding:1px 6px; margin-left:2px; }
 #ttMenu { position:fixed; z-index:2000; min-width:220px; max-width:320px; background:var(--surface,#fff); border:1px solid #e3e5ec; border-radius:14px; box-shadow:0 12px 32px rgba(17,24,39,.14), 0 2px 6px rgba(17,24,39,.06); padding:6px; display:none; }
 #ttMenu.on { display:block; animation:ttm .12s ease-out; } @keyframes ttm { from { opacity:0; transform:translateY(-4px); } to { opacity:1; transform:none; } }
@@ -23045,17 +23134,41 @@ html body #pageSummary .ovl-rz { position:absolute !important; right:3px !import
 <script>
 /* v3.122.0: top-menu drop-downs to every page's sections (Attendance, Action center, Backups, Activities, Reports) */
 (() => {
-  const VIEWS = ['attendance', 'actions', 'backups', 'activities', 'reports'];
+  const VIEWS = ['attendance', 'actions', 'backups', 'activities', 'reports', 'settings'];
+  /* v3.124.2: Settings: its sections (the left list) and each section's own tabs */
+  const SETK = {   /* module id -> its tab names (filled in from the page on each visit) */
+    fields: () => [{ label: 'Employee fields' }, { label: 'Attendance fields' }, ...(window.PERM && PERM.isSuper() && PERM.online() ? [{ label: '🔒 Private details' }] : []), { label: 'Mandatory fields' }, { label: 'Leave backups' }],
+    people: () => [{ label: 'People' }, { label: 'Roles' }, { label: 'Passcodes' }, { label: 'Sign-in log' }, ...(window.PERM && PERM.isOwner() ? [{ label: 'Private details log' }] : [])] };
+  const kidsOf = id => { const k = SETK[id]; return typeof k === 'function' ? k() : k; };
+  const setHost = () => document.getElementById('pageSettings');
+  const setTabsEl = () => { const p = setHost() && setHost().querySelector('.set-main > .set-pane'); if (!p) return null; return p.querySelector(':scope > .pl-seg.set-subtabs') || p.querySelector('.ppl-tabs[aria-label="People & access"]'); };
+  function settingsSections() {
+    const M = (window.TDSETMODS || []).filter(m => { try { return !m.show || m.show(); } catch { return false; } }); if (!M.length) return null;
+    const curName = setHost() && setHost().querySelector('#setModTitle') ? setHost().querySelector('#setModTitle').textContent.trim() : '';
+    const here = typeof state !== 'undefined' && state.view === 'settings';
+    const tabsEl = here ? setTabsEl() : null;
+    const cur = M.find(m => m.name === curName);
+    if (cur && tabsEl) SETK[cur.id] = [...tabsEl.querySelectorAll('button')].filter(b => !b.hidden).map(b => ({ label: b.textContent.trim().replace(/\s*\d+$/, ''), on: b.getAttribute('aria-pressed') === 'true' || b.getAttribute('aria-selected') === 'true' || b.classList.contains('on') }));
+    if (here) { const sh = setHost(); sh && sh.classList.add('tt-set-moved'); }
+    return [M.map(m => ({ label: m.name, id: m.id, on: here && m.name === curName, kids: (kidsOf(m.id) && kidsOf(m.id).length > 1) ? kidsOf(m.id).map(k => ({ ...k, on: here && m.name === curName && !!k.on })) : null }))];
+  }
+  function goSetting(label, kid) {
+    const m = (window.TDSETMODS || []).find(x => x.name === label); if (!m || !window.openSettings) return;
+    openSettings(m.id); if (!kid) return;
+    let n = 0; const step = () => { const t = setTabsEl(), b = t ? [...t.querySelectorAll('button')].find(x => norm(x.textContent) === norm(kid)) : null; if (!b) { if (++n < 40) setTimeout(step, 80); return; } if (!(b.getAttribute('aria-pressed') === 'true' || b.classList.contains('on'))) b.click(); };
+    setTimeout(step, 60);
+  }
   const DEF = { attendance: [[{ label: 'Attendance' }, { label: 'History & upcoming' }]], backups: [[{ label: 'Seat roster' }, { label: 'Backup report', kids: [{ label: 'Calendar' }, { label: 'Summary' }, { label: 'Revenue' }] }]], activities: [[{ label: 'Activities' }, { label: 'People' }, { label: 'Report' }]] };
   const cache = {};
   const norm = t => String(t || '').replace(/\s+/g, ' ').replace(/\d+$/, '').trim().toLowerCase();
   const plain = gs => (gs || []).map(g => g.map(i => ({ label: String(i.label || '').trim(), on: !!i.on, badge: i.badge || '', kids: i.kids ? i.kids.map(k => ({ label: String(k.label || '').trim(), on: !!k.on })) : null })));
-  const live = v => { const gs = window.tdSections ? tdSections(v) : null; if (gs && gs.some(g => g.length)) { cache[v] = plain(gs); return gs; } return null; };
+  const live = v => { const gs = v === 'settings' ? settingsSections() : window.tdSections ? tdSections(v) : null; if (gs && gs.some(g => g.length)) { cache[v] = plain(gs); return gs; } return null; };
   const items = v => { const L = live(v); return L ? plain(L) : cache[v] || DEF[v] || null; };
   const onView = v => typeof state !== 'undefined' && state.view === v;
   /* go to a page, then to its section (and a sub view) once the page has drawn */
   function go(v, label, kid) {
     closeM();
+    if (v === 'settings') { goSetting(label, kid); return; }
     const nav = document.querySelector('.sidebar nav.tabs .tab[data-view="' + v + '"]'); if (!onView(v) && nav) nav.click();
     let n = 0;
     const step = () => {
