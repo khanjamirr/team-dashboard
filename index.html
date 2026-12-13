@@ -15,7 +15,7 @@
 <meta name="apple-mobile-web-app-title" content="Blasters Deck">
 <meta name="application-name" content="Blasters Deck">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<title>Blasters Deck · 3.133.0</title>
+<title>Blasters Deck · 3.134.0</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
 :root {
@@ -10782,6 +10782,13 @@ function bkRange(cycle) {
 const bkShortD = iso => { const t = new Date(iso + 'T00:00:00Z'); return t.getUTCDate() + ' ' + MONTHS[t.getUTCMonth()]; };
 const bkRangeLabel = r => r.from === r.to ? bkFmtD(r.from) + ' ' + new Date(r.from + 'T00:00:00Z').getUTCFullYear() : bkShortD(r.from) + ' – ' + bkShortD(r.to);
 const bkPseudoCol = () => typeof colByName === 'function' ? colByName(/pseudo/i) : null;
+/* v3.134.0: dates matter. Past days show the pseudo name the person had THAT day (from the pseudo name history),
+   and count as a live seat only if they held one that day, whatever their status or seat is now. */
+function bkPsh(redraw) { if (window.__PSH === undefined) { window.__PSH = null; BE.readPseudoHistory().then(x => { window.__PSH = x || []; try { S.sig = null; render(); } catch { } try { redraw && redraw(); } catch { } }).catch(() => { window.__PSH = []; }); } return Array.isArray(window.__PSH) ? window.__PSH : null; }
+const bkSegsOf = r => { const H = bkPsh(); if (!H || !H.length) return null; const w = rowRoster(r); if (!w) return null; const id = String(w.id); const m = H.filter(x => String(x.key) === id && x.pseudo); return m.length ? m : null; };
+const bkSegOn = (segs, iso) => segs.find(x => { const f = psnDay(x.from), t = psnDay(x.to); return (!f || f <= iso) && (!t || t >= iso); });
+const bkPseudoAt = (r, iso) => { const segs = iso ? bkSegsOf(r) : null; if (!segs) return bkPseudo(r); const sg = bkSegOn(segs, iso); return sg ? sg.pseudo : r.name.trim(); };
+const bkActiveOn = (pKey, iso) => { try { const p = D(true).people.get(pKey), segs = iso && p ? bkSegsOf(p.latest) : null; if (segs && iso < isoDate(TODAY)) return !!bkSegOn(segs, iso); } catch { } return bkActive(pKey); };
 const bkPseudo = r => { const pc = bkPseudoCol(), w = pc ? rowRoster(r) : null, v = w ? String(g(w, pc) ?? '').trim() : ''; return v || r.name.trim(); };
 const CYC_END = 25;
 const cycParts = ms => { const d = Engine.serialToDate(ms), y = d.getUTCFullYear(), m0 = d.getUTCMonth(); return { start: new Date(Date.UTC(y, m0 - 1, CYC_END + 1)), end: new Date(Date.UTC(y, m0, CYC_END)) }; };
@@ -10832,7 +10839,7 @@ function backupReportData(cycle, client, yn = 'all', range = null, sub = BKR.sub
       const c = catOf(r.days[i]); if (!c || !LEAVE_CATS.has(c)) continue;
       const key = personKey(r.name), b = bkGet(key, iso);
       const spx = b && b.half && b.other ? bkSplit(b, c) : null, split = spx ? Object.values(spx.halves).reduce((a, k) => (a[k] = (a[k] || 0) + .5, a), {}) : null;
-      items.push({ iso, name: r.name.trim(), pseudo: bkPseudo(r), key, client: cl, code: String(r.days[i]).trim().toUpperCase(), days: split ? 1 - (split.worked || 0) : c === 'half' ? 0.5 : 1, st: split ? (split.backup ? 'backup' : split.live ? 'live' : 'none') : bkYes(b) ? 'backup' : bkLive(b) ? 'live' : 'none', backup: b && b.b ? b.b : (b && b.other && b.other.b ? b.other.b : ''), half: !!(b && b.half), set: !!b, split, splitTxt: spx ? bkSplitText(b, spx) : '' });
+      items.push({ iso, name: r.name.trim(), pseudo: bkPseudoAt(r, iso), key, client: cl, code: String(r.days[i]).trim().toUpperCase(), days: split ? 1 - (split.worked || 0) : c === 'half' ? 0.5 : 1, st: split ? (split.backup ? 'backup' : split.live ? 'live' : 'none') : bkYes(b) ? 'backup' : bkLive(b) ? 'live' : 'none', backup: b && b.b ? b.b : (b && b.other && b.other.b ? b.other.b : ''), half: !!(b && b.half), set: !!b, split, splitTxt: spx ? bkSplitText(b, spx) : '' });
     }
   }
   items.sort((a, b) => a.iso.localeCompare(b.iso) || a.name.localeCompare(b.name));
@@ -10960,6 +10967,7 @@ function mountBackupReport(body) {
     if (BKR.view === 'rev') REV = mountRevenue(body.querySelector('#bkrSheet'), gTitle, tile, draw);
     let CAL = null;
     if (BKR.view === 'cal') {
+      bkPsh(draw);
       CAL = bkCalData(BKR.month, BKR.client, BKR.sub, RG, BKR.late === 'on');
       const n = CAL.count, out = n.bDays + n.nDays + n.uDays, cov = out ? Math.round(n.bDays / out * 100) : 100;
       const spanTxt = BKR.span === 'cycle' ? 'Month · ' + cycRange(BKR.month) : (BKR.span === 'week' ? 'Week · ' : 'Day · ') + bkRangeLabel(RG);
@@ -10990,8 +10998,8 @@ function bkGridData(cycle, client, sub, range, merge) {
     for (const r of d.byMonth.get(ms) || []) {
       if (!bkPassBase(r, client, sub)) continue;
       const key = personKey(r.name);
-      if (!people.has(key)) people.set(key, { key, emp: String(r.empId || ''), name: r.name.trim(), pseudo: bkPseudo(r), client: bkClientOf(r), sub: bkSubOf(r), cells: new Array(days.length).fill(null), total: 0, pass: false });
-      const P = people.get(key); if (bkPass(r, client, sub)) P.pass = true; const v = r.days[i], c = v == null ? null : catOf(v), code = v == null ? '' : String(v).trim().toUpperCase();
+      if (!people.has(key)) people.set(key, { key, emp: String(r.empId || ''), name: r.name.trim(), pseudo: bkPseudoAt(r, iso), client: bkClientOf(r), sub: bkSubOf(r), cells: new Array(days.length).fill(null), total: 0, pass: false });
+      const P = people.get(key); if (P.pseudo === P.name) { const ps = bkPseudoAt(r, iso); if (ps && ps !== P.name) P.pseudo = ps; } if (bkPass(r, client, sub)) P.pass = true; const v = r.days[i], c = v == null ? null : catOf(v), code = v == null ? '' : String(v).trim().toUpperCase();
       let k;
       if (v == null) k = !trackedOn(r, i) ? 'SR' : (w === 0 || w === 6) ? 'L' : 'P';
       else if (c === 'off') k = code === 'H' ? 'H' : 'L';
@@ -11207,7 +11215,7 @@ function bkCalData(cycle, client, sub, range, withLate) {
               const hv = Object.values(spc.halves); if (!hv.some(k => k === 'backup' || k === 'none')) { count.live++; continue; }
               pp.pOut.add(key); for (const k of hv) { if (k === 'backup') { count.bDays += .5; pp.pB.add(key); } else if (k === 'none') { count.nDays += .5; pp.pN.add(key); } }
               st = hv.includes('none') ? 'none' : 'backup'; label = bkSplitText(b, spc).replace(/ · /, ' — ');
-              count[st]++; entries.push({ key, iso, name: r.name.trim(), pseudo: bkPseudo(r), st, label, leave: true, set: true, remark: bkRemark(key, iso) }); continue;
+              count[st]++; entries.push({ key, iso, name: r.name.trim(), pseudo: bkPseudoAt(r, iso), st, label, leave: true, set: true, remark: bkRemark(key, iso) }); continue;
             }
             if (bkLive(b)) { count.live++; continue; }
             const dd = c === 'half' ? 0.5 : 1; pp.pOut.add(key);
@@ -11219,7 +11227,7 @@ function bkCalData(cycle, client, sub, range, withLate) {
           }
           if (!st) continue;
           count[st]++;
-          entries.push({ key, iso, name: r.name.trim(), pseudo: bkPseudo(r), st, label, leave: st !== 'late', set: !!bkGet(key, iso), remark: st !== 'late' ? bkRemark(key, iso) : '' });
+          entries.push({ key, iso, name: r.name.trim(), pseudo: bkPseudoAt(r, iso), st, label, leave: st !== 'late', set: !!bkGet(key, iso), remark: st !== 'late' ? bkRemark(key, iso) : '' });
         }
         entries.sort((a, b) => a.name.localeCompare(b.name));
       }
@@ -11370,7 +11378,7 @@ function ovEntries(from, to) {
       let st = null;
       if (c === 'late') st = 'late';
       else if (c === 'applied') st = 'applied';
-      else if (LEAVE_CATS.has(c)) { const b = bkGet(personKey(r.name), iso); st = !bkActive(personKey(r.name)) ? 'off' : bkLive(b) ? 'live' : bkYes(b) ? 'backup' : b ? 'none' : 'unset'; var hf = !!(b && b.half) && c !== 'half'; }
+      else if (LEAVE_CATS.has(c)) { const b = bkGet(personKey(r.name), iso); st = !bkActiveOn(personKey(r.name), iso) ? 'off' : bkLive(b) ? 'live' : bkYes(b) ? 'backup' : b ? 'none' : 'unset'; var hf = !!(b && b.half) && c !== 'half'; }
       if (st) out.push({ r, iso, dt, v: String(v).trim().toUpperCase(), c, st, key: personKey(r.name), half: st !== 'late' && st !== 'applied' && !!hf }); hf = false;
     }
   }
@@ -11506,12 +11514,12 @@ function renderOutCard0(el, fx) {
   const isAbs = e => ['backup', 'none', 'unset', 'live', 'off'].includes(e.st);
   /* v3.60.1: with Pseudo names on, only people on a live (Active) seat are listed; real names list everyone */
   if (OVP.names == null) { try { OVP.names = localStorage.getItem('td_ov_names') || 'real'; } catch { OVP.names = 'real'; } }
-  const live0 = OVP.names === 'pseudo' ? all.filter(e => bkActive(e.key)) : all;
+  const live0 = OVP.names === 'pseudo' ? all.filter(e => bkActiveOn(e.key, e.iso)) : all;
   /* v3.115.0: leaving early (kept apart from attendance) and how late */
   const early = (() => { if (!window.tdTimesIn) return []; const f0 = isoDate(R.from), t0 = isoDate(R.to);
     return tdTimesIn(f0, t0, 'early').map(x => { const dt = new Date(x.day + 'T00:00:00Z'), ms = Engine.monthSerial(dt.getUTCFullYear(), dt.getUTCMonth());
       const r = (D().byMonth.get(ms) || []).find(r => r.name.trim().toLowerCase() === String(x.name).trim().toLowerCase()) || { name: x.name, client: '', month: ms, days: [] };
-      return { st: 'early', r, iso: x.day, key: personKey(x.name), v: 'EL', x }; }).filter(e => OVP.names !== 'pseudo' || bkActive(e.key)).sort((a, b) => a.iso.localeCompare(b.iso) || a.r.name.localeCompare(b.r.name)); })();
+      return { st: 'early', r, iso: x.day, key: personKey(x.name), v: 'EL', x }; }).filter(e => OVP.names !== 'pseudo' || bkActiveOn(e.key, e.iso)).sort((a, b) => a.iso.localeCompare(b.iso) || a.r.name.localeCompare(b.r.name)); })();
   const lateMin = e => { const t = window.tdTimeOf ? tdTimeOf(e.r.name, e.iso, 'late') : null; return t && t.minutes > 0 ? t.minutes : 0; };
   const n = { all: live0.length, abs: live0.filter(isAbs).length, late: live0.filter(e => e.st === 'late').length, early: early.length };
   if (OVP.f === 'nob') OVP.f = 'abs';
@@ -11532,8 +11540,8 @@ function renderOutCard0(el, fx) {
   /* v3.117.0: both names on each row: which one is on top, and whether the second line shows, are kept on the account (td_my_prefs.ov_names) */
   if (OVP.top == null) { OVP.top = 'pseudo'; OVP.second = true; if (!OVP.prefsAsked && typeof CLOUD !== 'undefined' && CLOUD.token && CLOUD.token()) { OVP.prefsAsked = true; CLOUD._rpc('td_my_prefs', { p_token: CLOUD.token(), p_prefs: null }).then(p => { const o = p && p.ov_names; if (o && (o.top === 'real' || o.top === 'pseudo')) { OVP.top = o.top; OVP.second = o.second !== false; OVP.names = OVP.top; renderOutCard(document.getElementById('cardAttendance') || el); } }).catch(() => { }); } }
   OVP.names = OVP.top;
-  const pz = OVP.top === 'pseudo', nmOf = r => pz ? (bkPseudo(r) || r.name.trim()) : r.name.trim();
-  const twoLines = (e, ix) => { let ps = ''; try { ps = bkPseudo(e.r) || ''; } catch { } const rn = e.r.name.trim(), leave = e.st !== 'late' && e.st !== 'early';
+  const pz = OVP.top === 'pseudo', nmOf = (r, iso) => pz ? (bkPseudoAt(r, iso) || r.name.trim()) : r.name.trim();
+  const twoLines = (e, ix) => { let ps = ''; try { ps = bkPseudoAt(e.r, e.iso) || ''; } catch { } const rn = e.r.name.trim(), leave = e.st !== 'late' && e.st !== 'early';
     const half = leave && (e.half || /^HD/i.test(String(e.v))), cnt = leave ? (half ? 'Half day' : 'Full day') : '';
     const pL = ps ? `<span class="ovx-ln">${esc(ps)}${cnt ? ` <em class="ovx-cnt ${half ? 'h' : 'f'}" title="How the seat is counted">${cnt}</em>` : ''}</span>` : `<span class="ovx-ln ovx-nops">No pseudo name${cnt ? ` <em class="ovx-cnt ${half ? 'h' : 'f'}">${cnt}</em>` : ''}</span>`;
     const rL = `<span class="ovx-ln">${esc(rn)} <span class="ovx-lt">· ${esc(e.v)} · ${esc(labelOf(e.v))}</span></span>`;
@@ -11543,7 +11551,7 @@ function renderOutCard0(el, fx) {
   /* v3.120.0: the More menu's items as visible buttons (there is room now) */
   const more = `<div class="ovx-tools" role="toolbar" aria-label="Who is out tools"><button type="button" class="ovt-b" data-ov-mail title="Email today's update">✉️ Email</button>${can('ov.openatt') && can('page.attendance') ? `<button type="button" class="ovt-b" data-att-go="grid" title="Open the attendance grid">📅 Attendance</button>` : ''}<button type="button" class="ovt-b" data-att-hist title="History and upcoming leaves">🕘 History &amp; upcoming</button><span class="ovt-sp"></span><div class="att-seg ovt-seg" role="group" aria-label="Name on the top line" title="Which name goes on the top line"><button type="button" data-ov-top="pseudo" aria-pressed="${OVP.top === 'pseudo'}">Pseudo</button><button type="button" data-ov-top="real" aria-pressed="${OVP.top === 'real'}">Real</button></div><label class="ovx-nsw ovt-sw" title="Show the other name under it"><span>2nd line</span><input type="checkbox" role="switch" data-ov-second${OVP.second ? ' checked' : ''}><i aria-hidden="true"></i></label></div>`;
   const rowArr = shown.map((e, ix) => { const [t, c] = OV_ST[e.st], act = ed && ['backup', 'none', 'unset', 'live'].includes(e.st);
-    return `<li><span class="ovx-av">${esc(ini(nmOf(e.r)))}</span><span class="ovx-nm">${twoLines(e, ix)}<small>${esc([OVP.p === 'today' ? '' : bkFmtD(e.iso), cl(e.r), dg(e.r)].filter(Boolean).join(' · '))}</small>${e.st === 'late' && lateMin(e) ? `<small class="ovx-dur ${lateMin(e) >= 60 ? 'hr' : 'mn'}">⏱ ${esc(tdDur(lateMin(e)))} late</small>` : ''}${e.st === 'early' ? `<small class="ovx-dur el">🏃 ${e.x.at_time ? 'leaves at ' + esc(tdT12(e.x.at_time)) + ' ET' : 'leaves early'}${e.x.minutes ? ' · ' + esc(tdDur(e.x.minutes)) + ' early' : ''}</small>` : ''}</span>${e.half ? (pz ? `<span class="ovx-code${ovCanCode(e) ? ' can' : ''}"${ovCanCode(e) ? ` data-ovc="${ix}" role="button" tabindex="0" aria-label="Change the leave type for ${esc(nmOf(e.r))}"` : ''} title="${esc(labelOf(e.v))} in attendance · billed as a half day">HD</span>` : `<span class="ovx-code${ovCanCode(e) ? ' can' : ''}"${ovCanCode(e) ? ` data-ovc="${ix}" role="button" tabindex="0" aria-label="Change the leave type for ${esc(nmOf(e.r))}"` : ''} title="${esc(labelOf(e.v))} · cover set for half a day, billed as a half day">${esc(e.v)}<em class="ovx-half">½ day</em></span>`) : `<span class="ovx-code${ovCanCode(e) ? ' can' : ''}"${ovCanCode(e) ? ` data-ovc="${ix}" role="button" tabindex="0" aria-label="Change the leave type for ${esc(nmOf(e.r))}"` : ''} title="${esc(labelOf(e.v))}">${esc(e.v)}</span>`}${e.st === 'applied' && can('att.approve') ? `<span class="ovx-la"><span class="ovx-chip ca" title="Leave application waiting for a decision">Awaiting approval</span><select data-ovla-code="${ix}" aria-label="Approve as"><option value="AL">AL</option><option value="CL">CL</option><option value="SL">SL</option><option value="UL">UL</option></select><button type="button" class="ovx-la-ok" data-ovla-ok="${ix}" title="Approve">✓</button><button type="button" class="ovx-la-rj" data-ovla-rj="${ix}" title="Reject (RJ)">✕</button></span>` : act ? `<button type="button" class="ovx-chip ${c}" data-ovbk="${esc(e.key)}" data-iso="${e.iso}" title="Set or change the backup">${t}</button>` : `<span class="ovx-chip ${c}">${t}</span>`}${ovCanDel(e) ? `<button type="button" class="ovx-del" data-ovdel="${ix}" title="Remove this ${e.st === 'late' ? 'late mark' : e.st === 'early' ? 'early leave (attendance stays)' : 'leave'} (admins only)" aria-label="Remove ${esc(e.v)} for ${esc(nmOf(e.r))}">×</button>` : ''}</li>`; });
+    return `<li><span class="ovx-av">${esc(ini(nmOf(e.r, e.iso)))}</span><span class="ovx-nm">${twoLines(e, ix)}<small>${esc([OVP.p === 'today' ? '' : bkFmtD(e.iso), cl(e.r), dg(e.r)].filter(Boolean).join(' · '))}</small>${e.st === 'late' && lateMin(e) ? `<small class="ovx-dur ${lateMin(e) >= 60 ? 'hr' : 'mn'}">⏱ ${esc(tdDur(lateMin(e)))} late</small>` : ''}${e.st === 'early' ? `<small class="ovx-dur el">🏃 ${e.x.at_time ? 'leaves at ' + esc(tdT12(e.x.at_time)) + ' ET' : 'leaves early'}${e.x.minutes ? ' · ' + esc(tdDur(e.x.minutes)) + ' early' : ''}</small>` : ''}</span>${e.half ? (pz ? `<span class="ovx-code${ovCanCode(e) ? ' can' : ''}"${ovCanCode(e) ? ` data-ovc="${ix}" role="button" tabindex="0" aria-label="Change the leave type for ${esc(nmOf(e.r))}"` : ''} title="${esc(labelOf(e.v))} in attendance · billed as a half day">HD</span>` : `<span class="ovx-code${ovCanCode(e) ? ' can' : ''}"${ovCanCode(e) ? ` data-ovc="${ix}" role="button" tabindex="0" aria-label="Change the leave type for ${esc(nmOf(e.r))}"` : ''} title="${esc(labelOf(e.v))} · cover set for half a day, billed as a half day">${esc(e.v)}<em class="ovx-half">½ day</em></span>`) : `<span class="ovx-code${ovCanCode(e) ? ' can' : ''}"${ovCanCode(e) ? ` data-ovc="${ix}" role="button" tabindex="0" aria-label="Change the leave type for ${esc(nmOf(e.r))}"` : ''} title="${esc(labelOf(e.v))}">${esc(e.v)}</span>`}${e.st === 'applied' && can('att.approve') ? `<span class="ovx-la"><span class="ovx-chip ca" title="Leave application waiting for a decision">Awaiting approval</span><select data-ovla-code="${ix}" aria-label="Approve as"><option value="AL">AL</option><option value="CL">CL</option><option value="SL">SL</option><option value="UL">UL</option></select><button type="button" class="ovx-la-ok" data-ovla-ok="${ix}" title="Approve">✓</button><button type="button" class="ovx-la-rj" data-ovla-rj="${ix}" title="Reject (RJ)">✕</button></span>` : act ? `<button type="button" class="ovx-chip ${c}" data-ovbk="${esc(e.key)}" data-iso="${e.iso}" title="Set or change the backup">${t}</button>` : `<span class="ovx-chip ${c}">${t}</span>`}${ovCanDel(e) ? `<button type="button" class="ovx-del" data-ovdel="${ix}" title="Remove this ${e.st === 'late' ? 'late mark' : e.st === 'early' ? 'early leave (attendance stays)' : 'leave'} (admins only)" aria-label="Remove ${esc(e.v)} for ${esc(nmOf(e.r))}">×</button>` : ''}</li>`; });
   /* v3.100.1: group the list by client, or by client and sub client (kept for this visit only) */
   const gb = OVP.grp || 'none', subOf = r => { try { return bkSubOf(r) || ''; } catch { return ''; } };
   let rows = '';
@@ -11591,7 +11599,7 @@ function renderOutCard0(el, fx) {
     try { const p = D(true).people.get(personKey(e.r.name)), m = p && rosterOfPerson(p); if (m && window.tdProfile) { ev.preventDefault(); ev.stopPropagation(); tdProfile(m.row, 'overview'); } else toast(e.r.name.trim() + ' isn’t linked to an employee record yet.'); } catch (x) { console.error(x); } }));
   /* v3.117.0: the comments of a row: internal remark for everyone who sees it, the client remark for admins */
   el.querySelectorAll('[data-ovi]').forEach(b => b.addEventListener('click', ev => { ev.preventDefault(); ev.stopPropagation(); const e = shown[+b.dataset.ovi]; if (!e) return;
-    const rn = e.r.name.trim(); let ps = ''; try { ps = bkPseudo(e.r) || ''; } catch { }
+    const rn = e.r.name.trim(); let ps = ''; try { ps = bkPseudoAt(e.r, e.iso) || ''; } catch { }
     const rm = window.tdRemarkOf ? tdRemarkOf(rn, e.iso) : null, cr = window.tdClientRemarkOf ? tdClientRemarkOf(rn, e.iso) : '', adm = !!(window.PERM && PERM.isSuper());
     const box = document.createElement('div'); box.className = 'ovx-cm';
     box.innerHTML = `<p class="ovx-cm-h"><b>${esc(rn)}</b>${ps ? ' · ' + esc(ps) : ''}<br><span>${esc(bkFmtD(e.iso))} · ${esc(e.v)} · ${esc(labelOf(e.v))}${e.st !== 'late' && e.st !== 'early' ? ' · counted as ' + (e.half || /^HD/i.test(String(e.v)) ? 'a half day' : 'a full day') : ''}</span></p>
@@ -12571,7 +12579,7 @@ async function poll() {
 }
 
 /* ============================== filtering ============================== */
-const APP = { title: "Blasters Deck", version: "3.133.0", released: "2026-12-12" };
+const APP = { title: "Blasters Deck", version: "3.134.0", released: "2026-12-12" };
 const BASE_DIMS = { status: "status_column", desig: "designation_column", client: "client_column", mode: "mode_column" };
 const STANDARD_STATUSES = ["Active", "Manager", "OJT", "Bench", "New", "Projected", "Left", "Moved"];
 const TILE_ORDER = ["Active", "Manager", "OJT", "Bench", "New", "Projected"];
@@ -15575,12 +15583,15 @@ async function openPseudoNames(focusId, host) {   /* v3.81.0: host = draw inside
             (() => { const first = !s.added ? (hist || []).filter(x => x.pseudo && x.pseudo.toLowerCase() === s.name.toLowerCase() && psnDay(x.from)).map(x => psnDay(x.from)).sort()[0] : "";
               return h("td", { class: "dt", title: s.added ? "Seat added on " + psnNice(s.added) : first ? "No added date set · first tagged on " + psnNice(first) : "No added date set (Edit to add it)" }, s.added ? psnNice(s.added) : first ? h("span", { class: "muted" }, "≈ " + psnNice(first)) : h("span", { class: "muted" }, "—")); })(),
             h("td", { class: "dt" + (s.removed ? " rm" : "") }, s.removed ? psnNice(s.removed) : !s.active ? h("span", { class: "muted" }, "inactive") : ""),
-            h("td", { class: "act" },
-              admin ? h("button", { class: "psn-tb", type: "button", title: "Client, sub client, seat dates, active / inactive", onclick: () => { editMeta = editMeta === key ? null : key; editing = null; drawList(); } }, "Edit") : null,
-              admin ? h("button", { class: "psn-tb", type: "button", title: "Move this seat to another sub client", onclick: () => moveSub(s) }, "Sub client") : null,
+            h("td", { class: "act" },   /* v3.133.1: the main action stays; the rest sit behind ⋯ so the row never gets cut off */
               canEdit && s.active ? h("button", { class: "psn-tb" + (s.flag || !s.r ? " pri" : ""), type: "button", onclick: () => { editMeta = null; openChange(s); } }, s.flag ? "Replace" : s.r ? "Change" : "Tag") : null,
-              admin && s.active ? h("button", { class: "psn-tb rm", type: "button", title: "Remove this seat on a date (untags the recruiter if any)", onclick: () => removeSeat(s) }, "Remove") : null,
-              admin && !s.active ? h("button", { class: "psn-tb", type: "button", title: "Make the seat active again", onclick: () => restoreSeat(s) }, "Restore") : null)));
+              admin && !s.active ? h("button", { class: "psn-tb", type: "button", title: "Make the seat active again", onclick: () => restoreSeat(s) }, "Restore") : null,
+              admin ? h("details", { class: "psn-more" }, h("summary", { "aria-label": "More for " + s.name, title: "More" }, "⋯"),
+                h("div", { class: "psn-menu", role: "menu" },
+                  h("button", { type: "button", role: "menuitem", onclick: e => { e.target.closest("details").open = false; editMeta = editMeta === key ? null : key; editing = null; drawList(); } }, "✏️ Edit seat"),
+                  h("button", { type: "button", role: "menuitem", onclick: e => { e.target.closest("details").open = false; moveSub(s); } }, "🏷 Sub client"),
+                  h("button", { type: "button", role: "menuitem", onclick: e => { e.target.closest("details").open = false; psnHistory(s.name, () => reloadHist()); } }, "🕘 Seat history"),
+                  s.active ? h("button", { type: "button", role: "menuitem", class: "rm", onclick: e => { e.target.closest("details").open = false; removeSeat(s); } }, "🗑 Remove seat") : null)) : null)));
           if (editMeta === key) tb.append(h("tr", { class: "psn-tedit" }, h("td", { colspan: "6" }, metaEditor(s, master, clients))));
           if (editing === key) tb.append(h("tr", { class: "psn-tedit" }, h("td", { colspan: "6" }, picker(s))));
         }
@@ -21295,6 +21306,7 @@ window.bdSearch = (() => {
 /* v3.96.0: "What's new" once per person after each update (remembered in the database); again from More or the bell */
 window.bdWhatsNew = (() => {
   const NOTES = [
+    { v: '3.134.0', items: [['🗓', 'Past days keep their real history', 'The Backup report calendar, the billing grid and Who is out now show the pseudo name each person had on THAT day, and count a day as a live seat only if they held one that day. Changing a status or a seat today no longer rewrites earlier days.'], ['⋯', 'Seat roster rows fit', 'Each seat shows its main action (Tag or Change) and a ⋯ menu with Edit seat, Sub client, Seat history and Remove seat, so rows are never cut off.'], ['📱', 'Seat roster on phones', 'On iPhone (Safari) and Android (Chrome) the seats become easy-to-tap rows, the add form stacks, and the Change box fits the screen.']] },
     { v: '3.133.0', items: [['↶', 'Bring a removed seat back', 'Seat roster › History lists removed seats at the top. Bring back makes the seat active again from a date you pick, and can give it back to the person who had it (if they are Active and have no other seat). Otherwise it comes back vacant.'], ['📅', 'Seat dates fixed', 'Seat roster no longer shows some dates one day early.']] },
     { v: '3.132.0', items: [['✉️', 'Who is out email opens in Outlook classic', 'Email now gives a ready-to-send draft: subject, greeting, the table and your signature. Open it from the downloads bar and it opens in Outlook classic as a new email. Paste your signature once in the Email box; it is saved to your account, as are To and Cc (no longer in the browser). Copy and open email is still there as a backup.'], ['🧭', 'A calmer Change box in Seat roster', 'One line saying who has the seat, a short three-way switch (Someone else, New name, Make vacant), the list, the date, and Only fix the dates as a link.']] },
     { v: '3.131.1', items: [['✉️', 'Email subject date as MM/DD/YYYY', 'The Who is out email now has a subject like “Attendance Update – 12/12/2026”.']] },
@@ -23831,5 +23843,46 @@ html body #pinnedHeader header.top #tsBtn, html body #pinnedHeader header.top #w
 :root[data-theme="dark"] .psn-gone { background:#2a1717; border-color:#4a2626; }
 :root[data-theme="dark"] .cd-seg2 { background:#1d2130; } :root[data-theme="dark"] .cd-seg2 button.on { background:#2a2f3a; color:#f1f2f6; }
 </style>
+<style id="psn133">
+/* v3.133.1: Seat roster rows never cut off; ⋯ menu; phones (Safari and Chrome) */
+.psn-tbl td.act { white-space:nowrap; text-align:right; width:1%; }
+.psn-tbl td.act > * { vertical-align:middle; }
+.psn-more { display:inline-block; position:relative; margin-left:4px; }
+.psn-more > summary { list-style:none; cursor:pointer; width:30px; height:28px; display:inline-grid; place-items:center; border-radius:8px; font-weight:800; color:var(--muted,#64748b); user-select:none; -webkit-tap-highlight-color:transparent; }
+.psn-more > summary::-webkit-details-marker { display:none; } .psn-more > summary::marker { content:""; }
+.psn-more > summary:hover, .psn-more[open] > summary { background:var(--surface-2,#f1f2f6); color:var(--ink,#111827); }
+.psn-menu { position:absolute; right:0; top:calc(100% + 4px); z-index:40; min-width:170px; background:var(--surface,#fff); border:1px solid #e3e5ec; border-radius:12px; box-shadow:0 12px 28px rgba(17,24,39,.14); padding:5px; text-align:left; }
+.psn-menu button { appearance:none; display:block; width:100%; text-align:left; border:0; background:none; font:inherit; font-size:13px; font-weight:550; padding:8px 10px; border-radius:8px; cursor:pointer; color:var(--ink,#111827); white-space:nowrap; }
+.psn-menu button:hover { background:var(--surface-2,#f3f4f7); } .psn-menu button.rm { color:#b42318; }
+.psn-tbl td.pn, .psn-tbl td.who { white-space:normal; word-break:break-word; }
+:root[data-theme="dark"] .psn-menu { border-color:#2a2f3a; }
+@media (max-width:760px) {
+  .psn-right .psn-tgrid { grid-template-columns:minmax(0,1fr) !important; }
+  .psn-tbl, .psn-tbl tbody { display:block; width:100%; }
+  .psn-tbl thead { display:none; }
+  .psn-tbl tr { display:grid; grid-template-columns:minmax(0,1fr) auto; grid-template-areas:"pn act" "who act" "meta meta"; gap:2px 10px; padding:10px 12px; border-bottom:1px solid #eef0f4; }
+  .psn-tbl td { display:block; padding:0 !important; border:0 !important; }
+  .psn-tbl td.pn { grid-area:pn; } .psn-tbl td.who { grid-area:who; font-size:13px; } .psn-tbl td.act { grid-area:act; align-self:center; }
+  .psn-tbl td.id, .psn-tbl td.dt { grid-area:meta; display:inline; font-size:11.5px; color:var(--muted,#64748b); }
+  .psn-tbl td.id:not(:empty)::before { content:"ID "; } .psn-tbl td.dt:not(:empty)::before { content:" · "; }
+  .psn-tbl tr.psn-tedit { display:block; } .psn-tbl tr.psn-tedit td { display:block; }
+  .psn-tb { min-height:36px; padding:0 12px !important; } .psn-more > summary { width:38px; height:36px; }
+  .psn-menu button { padding:11px 12px; font-size:14px; }
+  .psn-left { position:static !important; max-height:none !important; }
+  .psn-wrap, .psn-page, .psn-layout { grid-template-columns:minmax(0,1fr) !important; }
+  .psn-gone { overflow-x:auto; }
+  .cd-seg2 { flex-wrap:wrap; } .cd-seg2 button { flex:1 1 30%; font-size:12.5px; padding:9px 6px; }
+  .cd-dlg .cd-list { max-height:40vh !important; }
+  .psn-add { display:grid !important; grid-template-columns:1fr 1fr !important; gap:8px !important; }
+  .psn-add > * { min-width:0 !important; width:100% !important; max-width:100% !important; box-sizing:border-box; }
+  .psn-add > input[type=text], .psn-add > input:not([type]), .psn-add > select { grid-column:1 / -1; }
+  .psn-add > button { grid-column:1 / -1; min-height:40px; }
+  .psn-menu { right:0; left:auto; max-width:calc(100vw - 24px); }
+}
+</style>
+<script>
+/* close an open ⋯ menu when tapping elsewhere (also on iPhone) */
+document.addEventListener('click', e => { document.querySelectorAll('details.psn-more[open]').forEach(d => { if (!d.contains(e.target)) d.open = false; }); }, true);
+</script>
 </body>
 </html>
