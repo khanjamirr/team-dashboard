@@ -15,7 +15,7 @@
 <meta name="apple-mobile-web-app-title" content="Blasters Deck">
 <meta name="application-name" content="Blasters Deck">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<title>Blasters Deck · 3.141.3</title>
+<title>Blasters Deck · 3.142.1</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
 :root {
@@ -11060,7 +11060,7 @@ function mountBackupReport(body) {
     const tile = (cls, n, l, sub) => `<div class="bkr-t ${cls}"><b>${n}</b><span>${l}</span><em>${sub}</em></div>`;
     const pl = n => n + ' ' + (n === 1 ? 'person' : 'people'), dl = n => fmt(n) + ' day' + (n === 1 ? '' : 's');
     /* v3.51.1: the views as tabs on their own row, so switching between Calendar and the Billing grid is one obvious click */
-    body.innerHTML = `<div class="bkr-views" role="tablist" aria-label="Report view">${[['cal', 'Calendar', 'Absenteeism and backups, week by week'], ['report', 'Summary', 'Totals, charts and the day-by-day list'], ...(isRevAdmin() ? [['rev', 'Revenue', 'Seat rates and the estimated revenue for the month (admins only)']] : [])].map(([v, l, t]) => `<button type="button" role="tab" data-bkr-t="view" data-v="${v}" aria-selected="${BKR.view === v}" title="${t}">${l}</button>`).join('')}</div>
+    body.innerHTML = `<div class="bkr-views" role="tablist" aria-label="Report view">${[['cal', 'Calendar', 'Absenteeism and backups, week by week'], ['seat', 'Seat grid', 'One row per pseudo name, one column per day, with a code in each cell'], ['report', 'History', 'Totals, charts and the day-by-day list'], ...(isRevAdmin() ? [['rev', 'Revenue', 'Seat rates and the estimated revenue for the month (admins only)']] : [])].map(([v, l, t]) => `<button type="button" role="tab" data-bkr-t="view" data-v="${v}" aria-selected="${BKR.view === v}" title="${t}">${l}</button>`).join('')}</div>
       <div class="bkr-fbar" role="group" aria-label="Filter the report">${msel('client', 'Client', 'All clients', allClients)}${subs.length ? msel('sub', 'Sub client', 'All sub clients', subs) : ''}${(BKR.fc && BKR.fc.length) || (BKR.fs && BKR.fs.length) ? `<button type="button" class="linkbtn sm" data-bkr-fclear>Clear</button>` : ''}<span class="sm muted bkr-fhint">${esc(cycLabel(BKR.month))}</span></div>
       <div class="bkr-bar bkr-tb">
         <div class="bkr-grp"><small>Cycle</small><div class="bkr-cycn"><button type="button" class="bkr-ar" data-bkr-cyc="-1" aria-label="Previous cycle" title="Previous cycle">‹</button><select data-bkr="month" aria-label="Cycle" title="${esc(cycLabel(BKR.month))}">${cycles.map(m => `<option value="${m}"${m === BKR.month ? ' selected' : ''}>${esc(String(cycLabel(m)).replace(/\s*\(.*\)\s*$/, ''))}</option>`).join('')}</select><button type="button" class="bkr-ar" data-bkr-cyc="1" aria-label="Next cycle" title="Next cycle">›</button></div></div>
@@ -11074,7 +11074,7 @@ function mountBackupReport(body) {
         <div class="bkr-exp"><button type="button" class="btn primary bkr-expb" data-bkr-exp aria-haspopup="menu" aria-expanded="false">${typeof ic === 'function' ? ic('copy') + ' ' : ''}Copy / download ▾</button>
           <div class="bkr-menu" role="menu" hidden>
             <button type="button" role="menuitem" data-bkr-copy><b>📋 Copy as table</b><small>Paste into Excel, Outlook or Teams</small></button>
-            ${BKR.view === 'cal' ? `<button type="button" role="menuitem" data-bkr-pic><b>🖼 Copy as picture</b><small>Paste the calendar as an image</small></button><button type="button" role="menuitem" data-bkr-xls><b>📊 Download Excel</b><small>This calendar only, with the month and year</small></button>` : ''}
+            ${BKR.view === 'cal' || BKR.view === 'seat' ? `<button type="button" role="menuitem" data-bkr-pic><b>🖼 Copy as picture</b><small>Paste it as an image</small></button><button type="button" role="menuitem" data-bkr-xls><b>📊 Download Excel</b><small>This ${BKR.view === 'seat' ? 'seat grid' : 'calendar'} only, with the month and year</small></button>` : ''}
           </div></div></div>
       <p class="sm muted bkr-cyc">Each cycle runs from the 26th to the 25th and is named after the month it ends in.</p>
       <div class="bkr-sheet" id="bkrSheet">
@@ -11130,6 +11130,15 @@ function mountBackupReport(body) {
         <div class="bkcal-wrap">${bkCalHTML(CAL, BKR.names)}</div>`;
       body.querySelectorAll('[data-bkcal-k]').forEach(el => { const go = () => bkQuick(el, el.dataset.bkcalK, el.dataset.iso, draw); el.addEventListener('click', go); el.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } }); });
     }
+    let SEAT = null;
+    if (BKR.view === 'seat') {   /* v3.142.0 */
+      bkPsh(draw);
+      if (window.__PSH === undefined) { window.__PSH = null; BE.readPseudoHistory().then(x => { window.__PSH = x || []; draw(); }).catch(() => { window.__PSH = []; }); }
+      SEAT = bkSeatData(BKR.month, BKR.client, BKR.sub, RG, BKR.names);
+      const spanTxt = BKR.span === 'cycle' ? 'Month · ' + cycRange(BKR.month) : (BKR.span === 'week' ? 'Week · ' : 'Day · ') + bkRangeLabel(RG);
+      body.querySelector('#bkrSheet').innerHTML = `<div class="bkg-title">${esc(gTitle)}</div><p class="sm muted" style="text-align:center;margin:-6px 0 10px">${esc(spanTxt)} · ${SEAT.rows.length} ${SEAT.rows.length === 1 ? 'seat' : 'seats'}</p><div class="bks-wrap">${bkSeatHTML(SEAT)}</div>${bkSeatLegend()}`;
+      body.querySelectorAll('[data-bks-k]').forEach(el => { const go = () => bkQuick(el, el.dataset.bksK, el.dataset.iso, draw); el.addEventListener('click', go); el.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } }); });
+    }
     /* v3.141.2: the controls sit inside the report's own title row */
     { const tb = body.querySelector('.bkr-tb'), sh = body.querySelector('#bkrSheet'), t = sh && sh.querySelector('.bkg-title, .bkr-title');
       if (tb && t) { const hd = document.createElement('div'), lf = document.createElement('div'); hd.className = 'bkr-hd'; lf.className = 'bkr-hd-t'; t.before(hd);
@@ -11142,15 +11151,15 @@ function mountBackupReport(body) {
     body.querySelector('[data-bkr-day]')?.addEventListener('change', e => { if (e.target.value) { BKR.day = e.target.value; draw(); } });
     body.querySelectorAll('[data-bkr-step]').forEach(b => b.addEventListener('click', () => { const t = new Date(RG.from + 'T00:00:00Z'); BKR.day = isoDate(new Date(t.getTime() + (+b.dataset.bkrStep) * 86400000)); draw(); }));
     body.querySelectorAll('[data-bkr-ed]').forEach(b => b.addEventListener('click', () => openBackupBox(b.dataset.bkrEd, b.dataset.iso, draw)));
-    body.querySelector('[data-bkr-copy]').onclick = () => REV ? REV.copy() : CAL ? bkCalCopy(CAL, gTitle, BKR.names) : G ? bkGridCopy(G, gTitle, BKR.names) : bkCopy(BKR.month, BKR.client, BKR.names, BKR.yn, RG);
+    body.querySelector('[data-bkr-copy]').onclick = () => REV ? REV.copy() : SEAT ? bkSeatCopy(SEAT, gTitle) : CAL ? bkCalCopy(CAL, gTitle, BKR.names) : G ? bkGridCopy(G, gTitle, BKR.names) : bkCopy(BKR.month, BKR.client, BKR.names, BKR.yn, RG);
     { const eb = body.querySelector('[data-bkr-exp]'), mn = body.querySelector('.bkr-menu');   /* v3.137.0: one Copy / download menu */
       const shut = () => { mn.hidden = true; eb.setAttribute('aria-expanded', 'false'); document.removeEventListener('mousedown', out, true); };
       const out = e => { if (!e.composedPath().includes(eb.parentElement)) shut(); };
       eb.addEventListener('click', () => { if (!mn.hidden) { shut(); return; } mn.hidden = false; eb.setAttribute('aria-expanded', 'true'); document.addEventListener('mousedown', out, true); });
       mn.addEventListener('click', e => { if (e.target.closest('button')) shut(); });
       mn.addEventListener('keydown', e => { if (e.key === 'Escape') { shut(); eb.focus(); } });
-      body.querySelector('[data-bkr-pic]')?.addEventListener('click', () => CAL && bkCalPicture(CAL, gTitle, BKR.names));
-      body.querySelector('[data-bkr-xls]')?.addEventListener('click', () => CAL && bkCalExcel(CAL, gTitle, BKR.names));
+      body.querySelector('[data-bkr-pic]')?.addEventListener('click', () => SEAT ? bkCalPicture({}, gTitle, BKR.names, bkSeatHTML(SEAT, true) + bkSeatLegend(true)) : CAL && bkCalPicture(CAL, gTitle, BKR.names));
+      body.querySelector('[data-bkr-xls]')?.addEventListener('click', () => SEAT ? bkSeatExcel(SEAT, gTitle, monthName(BKR.month) + ' ' + Engine.serialToDate(BKR.month).getUTCFullYear()) : CAL && bkCalExcel(CAL, gTitle, BKR.names));
       body.querySelectorAll('[data-bkr-cyc]').forEach(b2 => b2.addEventListener('click', () => { const so = [...cycles].sort((x, y) => x - y), k = so.indexOf(BKR.month) + (+b2.dataset.bkrCyc); if (k < 0 || k >= so.length) { toast(+b2.dataset.bkrCyc < 0 ? 'This is the first cycle.' : 'This is the latest cycle.'); return; } BKR.month = so[k]; draw(); })); }
   };
   draw();
@@ -11481,10 +11490,10 @@ async function bkCalCopy(C, title, names) {
 }
 /* v3.137.0: the calendar as a picture (copied, or downloaded if the browser won't copy images) and as an Excel file of its own */
 const bkFileName = t => String(t || 'Leave cover').replace(/[\\/:*?"<>|]+/g, '-').replace(/\s+/g, ' ').trim().slice(0, 120);
-function bkCalPicture(C, title, names) {
+function bkCalPicture(C, title, names, html) {
   const make = (async () => {
     const box = document.createElement('div'); box.style.cssText = 'position:absolute;left:-100000px;top:0;width:max-content;';   /* v3.141.3: as wide as the calendar, so nothing is cut off */
-    box.innerHTML = `<div style="background:#fff;padding:18px;display:inline-block;font:12px Calibri,Segoe UI,Arial,sans-serif;color:#111827"><p style="font:bold 16px Calibri,Segoe UI,Arial,sans-serif;margin:0 0 12px;text-align:center">${esc(title)}</p>${bkCalHTML(C, names, true)}</div>`;
+    box.innerHTML = `<div style="background:#fff;padding:18px;display:inline-block;font:12px Calibri,Segoe UI,Arial,sans-serif;color:#111827"><p style="font:bold 16px Calibri,Segoe UI,Arial,sans-serif;margin:0 0 12px;text-align:center">${esc(title)}</p>${html || bkCalHTML(C, names, true)}</div>`;
     document.body.append(box); const el = box.firstElementChild, tb = el.querySelector('table');
     const w = Math.ceil(Math.max(el.getBoundingClientRect().width, el.scrollWidth, tb ? tb.getBoundingClientRect().width + 36 : 0) * 1.15) + 80, hh = Math.ceil(Math.max(el.getBoundingClientRect().height, el.scrollHeight)) + 2;
     el.style.width = 'max-content';
@@ -11502,6 +11511,83 @@ function bkCalPicture(C, title, names) {
   })();
   const dl = async () => { try { const b = await make, a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = bkFileName(title) + '.png'; document.body.append(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500); toast('This browser doesn’t allow copying pictures, so the picture was downloaded instead.'); } catch (e) { toast('Couldn’t make the picture: ' + (e.message || e), true); } };
   try { if (!window.ClipboardItem || !navigator.clipboard?.write) throw 0; navigator.clipboard.write([new ClipboardItem({ 'image/png': make })]).then(() => toast('Calendar copied as a picture: paste it into Outlook, Teams or a chat.'), dl); } catch { dl(); }
+}
+/* v3.142.0: Seat grid: one row per pseudo name (seat), one column per day, a short code in each cell */
+const BKS_CODES = [['P', 'Present'], ['BK', 'Backup'], ['AB', 'Absent, no backup'], ['HD', 'Half day'], ['H', 'Holiday'], ['WO', 'Week off'], ['NU', 'Backup not updated']];
+const BKS_COL = { P: ['#27500A', '#EAF3DE'], BK: ['#085041', '#E1F5EE'], AB: ['#791F1F', '#FCEBEB'], HD: ['#3C3489', '#EEEDFE'], H: ['#633806', '#FAEEDA'], WO: ['#6B7280', '#F1F2F5'], NU: ['#633806', '#FAC775'], '–': ['#9CA3AF', '#F7F7F8'], '!': ['#B42318', '#FFF4F2'] };
+function bkSeatCode(c) {
+  if (!c) return '';
+  if (c.noTag) return '!';
+  if (c.cls === 'sr') return '–';
+  if (c.t === 'H') return 'H';
+  if (c.leave || /split/.test(c.x || '')) {
+    if (/split/.test(c.x || '') || catOf(c.code) === 'half') return 'HD';
+    const b = bkGet(c.key, c.iso);
+    if (bkLive(b)) return 'P'; if (b && b.half) return 'HD'; if (bkYes(b)) return 'BK'; if (b) return 'AB'; return 'NU';
+  }
+  if (c.cls === 'l') return 'WO';
+  if (c.cls === 'x') return c.t || '';
+  return 'P';
+}
+function bkSeatData(cycle, client, sub, range, names) {
+  const G = bkGridData(cycle, client, sub, range, true);
+  const rows = G.people.map(P => ({ label: names === 'real' ? (P.name || P.pseudo || '—') : (P.pseudo || P.name), other: names === 'real' ? (P.pseudo || '') : (P.name || ''), client: [P.client, P.sub].filter(Boolean).join(' › '), cells: P.cells.map(c => ({ v: bkSeatCode(c), key: c && c.key, iso: c && c.iso, leave: !!(c && c.leave), tip: c && c.title })) }));
+  rows.sort((a, b) => String(a.label).localeCompare(String(b.label), undefined, { sensitivity: 'base' }));
+  return { days: G.days, rows };
+}
+const bksDay = dt => (dt.getUTCDate()) + '/' + (dt.getUTCMonth() + 1);
+function bkSeatHTML(S, forCopy) {
+  const st = v => { const c = BKS_COL[v]; return c ? `color:${c[0]};background:${c[1]};` : ''; };
+  const bd = 'border:1px solid #c9ccd4;';
+  if (!S.rows.length) return '<p class="sm muted">No seats in this selection.</p>';
+  const head = `<tr><th class="nm"${forCopy ? ` style="${bd}padding:4px 8px;background:#f1f3f7;text-align:left"` : ''}>Date</th>${S.days.map(dt => `<th class="${dt.getUTCDay() % 6 === 0 ? 'we' : ''}"${forCopy ? ` style="${bd}padding:4px 6px;background:#f1f3f7;text-align:center;font-weight:600"` : ''}>${bksDay(dt)}</th>`).join('')}</tr>`;
+  const ed = !forCopy && canBackup();
+  const body = S.rows.map(r => `<tr><th class="nm"${forCopy ? ` style="${bd}padding:4px 8px;text-align:left;white-space:nowrap;font-weight:600"` : ` title="${esc([r.other, r.client].filter(Boolean).join(' · '))}"`}>${esc(r.label)}</th>${r.cells.map(c => {
+    const act = ed && c.leave && c.key ? ` data-bks-k="${esc(c.key)}" data-iso="${c.iso}" role="button" tabindex="0"` : '';
+    return forCopy ? `<td style="${bd}padding:4px 6px;text-align:center;font-weight:600;${st(c.v)}">${esc(c.v)}</td>` : `<td class="c${act ? ' ed' : ''}" style="${st(c.v)}"${c.tip ? ` title="${esc(c.tip)}"` : ''}${act}>${esc(c.v)}</td>`; }).join('')}</tr>`).join('');
+  return `<table class="bks"${forCopy ? ' style="border-collapse:collapse;font:12px Calibri,Segoe UI,Arial,sans-serif"' : ''}><thead>${head}</thead><tbody>${body}</tbody></table>`;
+}
+function bkSeatLegend(forCopy) {
+  return `<div class="bks-leg"${forCopy ? ' style="margin-top:10px;font:12px Calibri,Segoe UI,Arial,sans-serif"' : ''}>${BKS_CODES.map(([k, l]) => `<span${forCopy ? ' style="display:inline-block;margin-right:14px"' : ''}><b style="${(BKS_COL[k] ? `color:${BKS_COL[k][0]};background:${BKS_COL[k][1]};` : '')}display:inline-block;min-width:24px;text-align:center;border-radius:4px;padding:1px 4px;margin-right:5px">${k}</b>${l}</span>`).join('')}</div>`;
+}
+async function bkSeatCopy(S, title) {
+  const lines = [title, '', ['Date', ...S.days.map(bksDay)].join('\t'), ...S.rows.map(r => [r.label, ...r.cells.map(c => c.v)].join('\t')), '', ...BKS_CODES.map(([k, l]) => k + '\t' + l)];
+  const html = `<div><p style="font:bold 14px Calibri,Segoe UI,Arial,sans-serif">${esc(title)}</p>${bkSeatHTML(S, true)}${bkSeatLegend(true)}</div>`;
+  try { if (window.ClipboardItem && navigator.clipboard?.write) await navigator.clipboard.write([new ClipboardItem({ 'text/plain': new Blob([lines.join('\n')], { type: 'text/plain' }), 'text/html': new Blob([html], { type: 'text/html' }) })]); else await navigator.clipboard.writeText(lines.join('\n')); toast('Seat grid copied: paste into Excel, Outlook or Teams.'); }
+  catch { toast('The browser blocked copying.'); }
+}
+async function bkSeatExcel(S, title, monthTxt) {
+  try {
+    const L = n => { let s = ''; n++; while (n) { const m = (n - 1) % 26; s = String.fromCharCode(65 + m) + s; n = Math.floor((n - 1) / 26); } return s; };
+    const X = t => String(t ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    const KEYS = Object.keys(BKS_COL), sOf = v => { const i = KEYS.indexOf(v); return i < 0 ? 3 : 4 + i; };
+    const rows = []; const put = (r, c, v, s) => { (rows[r] = rows[r] || [])[c] = { v, s }; };
+    const last = S.days.length; put(0, 0, title, 1); put(1, 0, 'Seat grid · ' + monthTxt, 2);
+    put(3, 0, 'Date', 3); S.days.forEach((dt, j) => put(3, 1 + j, bksDay(dt), 3));
+    S.rows.forEach((r, i) => { put(4 + i, 0, r.label, 4 + KEYS.length); r.cells.forEach((c, j) => put(4 + i, 1 + j, c.v, sOf(c.v))); });
+    const lg = 5 + S.rows.length; BKS_CODES.forEach(([k, l], i) => { put(lg + i, 0, k, sOf(k)); put(lg + i, 1, l, 0); });
+    const nameStyle = 4 + KEYS.length;
+    const fills = KEYS.map(k => `<fill><patternFill patternType="solid"><fgColor rgb="FF${BKS_COL[k][1].slice(1)}"/><bgColor indexed="64"/></patternFill></fill>`).join('');
+    const fonts = KEYS.map(k => `<font><b/><sz val="11"/><color rgb="FF${BKS_COL[k][0].slice(1)}"/><name val="Calibri"/></font>`).join('');
+    const bx = '<border><left style="thin"><color rgb="FFC9CCD4"/></left><right style="thin"><color rgb="FFC9CCD4"/></right><top style="thin"><color rgb="FFC9CCD4"/></top><bottom style="thin"><color rgb="FFC9CCD4"/></bottom><diagonal/></border>';
+    const xfs = ['<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>', '<xf numFmtId="0" fontId="2" fillId="0" borderId="0" xfId="0" applyFont="1"/>', '<xf numFmtId="0" fontId="3" fillId="0" borderId="0" xfId="0" applyFont="1"/>', '<xf numFmtId="0" fontId="1" fillId="2" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center"/></xf>',
+      ...KEYS.map((k, i) => `<xf numFmtId="0" fontId="${4 + i}" fillId="${3 + i}" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center"/></xf>`)];
+    while (xfs.length < nameStyle) xfs.push('<xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0" applyBorder="1"/>');
+    xfs[nameStyle] = '<xf numFmtId="0" fontId="1" fillId="0" borderId="1" xfId="0" applyFont="1" applyBorder="1"/>';
+    const styles = `<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><fonts count="${4 + KEYS.length}"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="14"/><name val="Calibri"/></font><font><sz val="11"/><color rgb="FF6B7280"/><name val="Calibri"/></font>${fonts}</fonts><fills count="${3 + KEYS.length}"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FFF1F3F7"/><bgColor indexed="64"/></patternFill></fill>${fills}</fills><borders count="2"><border><left/><right/><top/><bottom/><diagonal/></border>${bx}</borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="${xfs.length}">${xfs.join('')}</cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`;
+    const sheet = `<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheetViews><sheetView workbookViewId="0" showGridLines="0"><pane xSplit="1" ySplit="4" topLeftCell="B5" activePane="bottomRight" state="frozen"/></sheetView></sheetViews><cols><col min="1" max="1" width="24" customWidth="1"/><col min="2" max="${last + 1}" width="7" customWidth="1"/></cols><sheetData>${rows.map((rw, ri) => rw ? `<row r="${ri + 1}">${rw.map((c, ci) => c ? `<c r="${L(ci)}${ri + 1}" s="${c.s}"${c.v !== '' ? ` t="inlineStr"><is><t xml:space="preserve">${X(c.v)}</t></is></c>` : '/>'}` : '').join('')}</row>` : '').join('')}</sheetData><pageSetup orientation="landscape" fitToWidth="1" fitToHeight="0"/></worksheet>`;
+    const parts = {
+      '[Content_Types].xml': `<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>`,
+      '_rels/.rels': `<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>`,
+      'xl/workbook.xml': `<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="${X(String('Seats ' + monthTxt).slice(0, 31))}" sheetId="1" r:id="rId1"/></sheets></workbook>`,
+      'xl/_rels/workbook.xml.rels': `<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>`,
+      'xl/styles.xml': styles, 'xl/worksheets/sheet1.xml': sheet };
+    const zip = new BE._internals.Zip(), enc = new TextEncoder(), hd = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n';
+    for (const [n, x] of Object.entries(parts)) await zip.set(n, enc.encode(hd + x));
+    const blob = new Blob([await zip.build().arrayBuffer()], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = bkFileName(title) + ' - Seat grid.xlsx'; document.body.append(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
+    toast('Excel file downloaded: seat grid, ' + monthTxt + '.');
+  } catch (e) { toast('Couldn’t make the Excel file: ' + (e.message || e), true); }
 }
 async function bkCalExcel(C, title, names) {
   try {
@@ -11549,6 +11635,17 @@ function bkCharts(R, clientView) {
 }
 const BKG_CSS = `.bkg-c.split{position:relative}.bkg-c.split::after{position:absolute;top:-5px;right:-6px;font-size:8.5px;font-weight:800;line-height:1;padding:1px 3px;border-radius:5px;background:#fff3dc;color:#9a5b00;border:1px solid #f3dcae}.bkg-c.absf::after{content:'A'}.bkg-c.abs1::after{content:'A1'}.bkg-c.abs2::after{content:'A2'}.bkg-title{text-align:center;font-weight:700;font-size:15px;margin:4px 0 10px}.bkg-legend{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:6px 14px;font-size:12.5px;margin:0 0 10px}.bkg-legend>span{display:inline-flex;align-items:center;gap:5px}.bkg-wrap{overflow:auto;border:1px solid #e3e6ec;border-radius:10px}.bkg{border-collapse:collapse;font-size:12.5px;min-width:100%}.bkg th,.bkg td{padding:4px 3px;text-align:center;border-bottom:1px solid #eef0f4}.bkg thead th{font-size:11.5px;vertical-align:bottom;background:#f7f8fa;position:sticky;top:0}.bkg thead th .wd{display:block;writing-mode:vertical-rl;transform:rotate(180deg);margin:0 auto 4px;font-weight:700}.bkg thead th b{display:block}.bkg .nm{text-align:left;white-space:nowrap;padding:4px 10px;position:sticky;left:0;background:#fff}.bkg thead .nm{background:#f7f8fa;z-index:2}.bkg-c{display:inline-flex;align-items:center;justify-content:center;min-width:24px;height:22px;padding:0 3px;font-size:11px;font-weight:700;border:1px solid transparent;border-radius:2px;box-sizing:border-box}.bkg-c.p{background:#c6f7c6;border-color:#4caf50;color:#1d3d1d}.bkg-c.hd{background:#ffff66;border-color:#c9b600;color:#333}.bkg-c.h{background:#1ee3ef;border-color:#0aa;color:#023}.bkg-c.br{background:#8bc34a;border-color:#5b8f22;color:#fff}.bkg-c.sr{background:#111;border-color:#111;color:#fff}.bkg-c.err{background:#fde2e1;border-color:#d93025;color:#b3261e;font-weight:800}.bkg-c.l{background:#ff8a8a;border-color:#e06666}.bkg-c.x{background:#eee;border-color:#bbb;color:#333}.bkg-c.ed{cursor:pointer}.bkg-m{font-size:10.5px;color:#667;border:1px solid #d9dde5;border-radius:8px;padding:0 5px;margin-left:4px;cursor:help}.bkg-c.ed:hover{outline:2px solid #334;outline-offset:1px}`;
 const BKR137_CSS = `
+.bks-wrap { overflow:auto; border:1px solid #e3e5ec; border-radius:12px; background:var(--surface,#fff); max-height:70vh; }
+.bks { border-collapse:separate; border-spacing:0; font-size:12px; min-width:100%; }
+.bks th, .bks td { border-right:1px solid #eceef3; border-bottom:1px solid #eceef3; padding:5px 0; text-align:center; min-width:38px; white-space:nowrap; }
+.bks thead th { position:sticky; top:0; z-index:2; background:var(--surface-2,#f4f5f9); font-weight:650; color:var(--ink-2,#475569); font-size:11.5px; }
+.bks thead th.we { color:#94a3b8; }
+.bks th.nm { position:sticky; left:0; z-index:1; background:var(--surface,#fff); text-align:left; padding:5px 12px; font-weight:650; min-width:150px; border-right:1px solid #d7dae3; }
+.bks thead th.nm { z-index:3; background:var(--surface-2,#f4f5f9); }
+.bks td.c { font-weight:700; font-size:11.5px; } .bks td.ed { cursor:pointer; } .bks td.ed:hover { outline:2px solid #534ab7; outline-offset:-2px; }
+.bks-leg { display:flex; flex-wrap:wrap; gap:8px 16px; margin-top:10px; font-size:12px; color:var(--ink-2,#475569); }
+:root[data-theme="dark"] .bks-wrap { border-color:#2a2f3a; } :root[data-theme="dark"] .bks th.nm { background:#151821; }
+
 .bkr-hd { display:flex; align-items:center; gap:10px 18px; flex-wrap:wrap; background:var(--surface-2,#f4f5f9); border:1px solid #e7e9f1; border-radius:14px; padding:10px 14px; margin:0 0 14px; }
 .bkr-hd-t { flex:1 1 220px; min-width:0; } .bkr-hd-t .bkg-title { text-align:left !important; margin:0 !important; font-size:15px !important; }
 .bkr-hd-t .bkr-title { margin:0 !important; } .bkr-hd-t .bkr-title h3 { margin:0 0 2px; font-size:15px; } .bkr-hd-t .bkr-title p { margin:0; font-size:12px; }
@@ -12903,7 +13000,7 @@ async function poll() {
 }
 
 /* ============================== filtering ============================== */
-const APP = { title: "Blasters Deck", version: "3.141.3", released: "2026-12-12" };
+const APP = { title: "Blasters Deck", version: "3.142.1", released: "2026-12-12" };
 const BASE_DIMS = { status: "status_column", desig: "designation_column", client: "client_column", mode: "mode_column" };
 const STANDARD_STATUSES = ["Active", "Manager", "OJT", "Bench", "New", "Projected", "Left", "Moved"];
 const TILE_ORDER = ["Active", "Manager", "OJT", "Bench", "New", "Projected"];
@@ -21652,6 +21749,8 @@ window.bdSearch = (() => {
 /* v3.96.0: "What's new" once per person after each update (remembered in the database); again from More or the bell */
 window.bdWhatsNew = (() => {
   const NOTES = [
+    { v: '3.142.1', items: [['🕘', 'Summary is now History', 'In Backups › Backup report the Summary view is called History.']] },
+    { v: '3.142.0', items: [['🪑', 'Seat grid', 'A new Seat grid view in the Backup report: one row per pseudo name (seat), one column per day, and a code in each cell: P present, BK backup, AB absent with no backup, HD half day, H holiday, WO week off, NU backup not updated. Click an AB or NU cell to set the backup. Copy / download gives it as a table, a picture or an Excel file with the month and year.']] },
     { v: '3.141.3', items: [['🖼', 'Whole calendar in the picture', 'Copy as picture no longer cuts off the right side: the picture is made as wide as the whole calendar, then trimmed to fit.']] },
     { v: '3.141.2', items: [['🧭', 'Controls in the report header', 'The Backup report controls (cycle, show, names, late comings, copy / download) now sit inside the grey title row of the report, next to its title, in one slim line.']] },
     { v: '3.141.1', items: [['🧭', 'Backup report toolbar on the page', 'The Backup report settings are no longer hidden behind the Options button. They sit on the page in one row: Cycle (with ‹ ›), Show, Names, Late comings and Copy / download on the right.']] },
@@ -23845,7 +23944,7 @@ html body #pageSummary .ovl-rz { position:absolute !important; right:3px !import
     let n = 0; const step = () => { const t = setTabsEl(), b = t ? [...t.querySelectorAll('button')].find(x => norm(x.textContent) === norm(kid)) : null; if (!b) { if (++n < 40) setTimeout(step, 80); return; } if (!(b.getAttribute('aria-pressed') === 'true' || b.classList.contains('on'))) b.click(); };
     setTimeout(step, 60);
   }
-  const DEF = { planner: [[{ label: 'Board' }, { label: 'List' }, { label: 'Report' }]], attendance: [[{ label: 'Attendance' }, { label: 'History & upcoming' }]], backups: [[{ label: 'Seat roster', kids: [{ label: 'Seat roster' }, { label: 'History' }] }, { label: 'Backup report', kids: [{ label: 'Calendar' }, { label: 'Summary' }, { label: 'Revenue' }] }]], activities: [[{ label: 'Activities', kids: [{ label: 'Cards' }, { label: 'List' }] }, { label: 'People' }, { label: 'Report' }]] };
+  const DEF = { planner: [[{ label: 'Board' }, { label: 'List' }, { label: 'Report' }]], attendance: [[{ label: 'Attendance' }, { label: 'History & upcoming' }]], backups: [[{ label: 'Seat roster', kids: [{ label: 'Seat roster' }, { label: 'History' }] }, { label: 'Backup report', kids: [{ label: 'Calendar' }, { label: 'Seat grid' }, { label: 'History' }, { label: 'Revenue' }] }]], activities: [[{ label: 'Activities', kids: [{ label: 'Cards' }, { label: 'List' }] }, { label: 'People' }, { label: 'Report' }]] };
   const cache = {};
   const norm = t => String(t || '').replace(/\s+/g, ' ').replace(/\d+$/, '').trim().toLowerCase();
   const plain = gs => (gs || []).map(g => g.map(i => ({ label: String(i.label || '').trim(), on: !!i.on, badge: i.badge || '', kids: i.kids ? i.kids.map(k => ({ label: String(k.label || '').trim(), on: !!k.on })) : null })));
