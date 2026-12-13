@@ -15,7 +15,7 @@
 <meta name="apple-mobile-web-app-title" content="Blasters Deck">
 <meta name="application-name" content="Blasters Deck">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<title>Blasters Deck · 3.120.0</title>
+<title>Blasters Deck · 3.122.1</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
 :root {
@@ -3884,7 +3884,7 @@ input.wa-linked { background:color-mix(in srgb, #25a244 7%, var(--surface, #fff)
 
 <div id="app" hidden><aside class="sidebar" aria-label="Workspace navigation"><button type="button" id="navToggle" aria-label="Hide the menu" title="Hide the menu (Ctrl + \\)">‹</button><div class="brand dashboard-identity">      <h1 class="bd-brand"><img class="bd-logo" alt="" src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20120%20120%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%20x1%3D%220%22%20y1%3D%221%22%20x2%3D%221%22%20y2%3D%220%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%2310b981%22/%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%2384cc16%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect%20width%3D%22120%22%20height%3D%22120%22%20rx%3D%2228%22%20fill%3D%22%230f1220%22/%3E%3Cg%20transform%3D%22translate%2860%2060%29%20scale%281%29%20translate%28-60%20-60%29%22%3E%3Ccircle%20cx%3D%2274%22%20cy%3D%2246%22%20r%3D%2216%22%20fill%3D%22url%28%23g%29%22/%3E%3Cpath%20d%3D%22M62%2058%2024%2096%22%20stroke%3D%22url%28%23g%29%22%20stroke-width%3D%2210%22%20stroke-linecap%3D%22round%22/%3E%3Cpath%20d%3D%22M58%2046%2030%2074M74%2062%2046%2090%22%20stroke%3D%22url%28%23g%29%22%20stroke-width%3D%225%22%20stroke-linecap%3D%22round%22%20opacity%3D%22.6%22/%3E%3C/g%3E%3C/svg%3E"><span id="title">Blasters Deck</span></h1><p class="brand-tag">Team Blasters · people, priorities and insights in one place.</p>      <span class="sync" id="sync" role="status"><i></i><span id="syncText">Loading…</span></span></div><div class="nav-label">WORKSPACE</div>      <nav class="tabs" role="tablist" aria-label="Pages" aria-orientation="vertical">
         <button class="tab on" role="tab" aria-controls="pageSummary" data-view="summary" aria-selected="true" data-icon="🏠" data-short="Home">Overview</button>
-        <button class="tab" role="tab" aria-controls="pageEmployees" data-view="employees" aria-selected="false" data-icon="👥" data-short="People">Employees</button>
+        <button class="tab" role="tab" aria-controls="pageEmployees" data-view="employees" aria-selected="false" data-icon="👥" data-short="People">People</button>
       <button class="tab" role="tab" aria-controls="pageAttendance" data-view="attendance" aria-selected="false" data-icon="🗓️" data-short="Attend.">Attendance</button>
       <button class="tab" role="tab" aria-controls="pageActions" data-view="actions" aria-selected="false" data-icon="✅" data-short="Actions">Action center<span class="tabn" id="tabActionsN" hidden></span></button>
       <button class="tab" role="tab" aria-controls="pageReports" data-view="reports" aria-selected="false" data-icon="📊" data-short="Reports">Reports</button>
@@ -7537,7 +7537,7 @@ function scopeCounts() {
 function shellHtml() {
   if (S.mode === 'reports') return `<div id="view"></div>`;
   const tab = (id, icon, label, extra = '') => `<button class="tab" data-act="nav" data-v="${id}">${ic(icon)}<span>${label}</span>${extra}</button>`;
-  const left = S.mode === 'health' ? `<h2 style="margin:0;font-size:16px">Attendance data health</h2>` : `<nav class="subnav" aria-label="Attendance sections">${can('att.grid') ? tab('grid', 'grid', 'Attendance') + tab('people', 'users', 'People') + tab('hist', 'cal', 'History & upcoming') : ''}</nav>`;
+  const left = S.mode === 'health' ? `<h2 style="margin:0;font-size:16px">Attendance data health</h2>` : `<nav class="subnav" aria-label="Attendance sections">${can('att.grid') ? tab('grid', 'grid', 'Attendance') + (S.ui.view === 'people' ? tab('people', 'users', 'People') : '') + tab('hist', 'cal', 'History & upcoming') : ''}</nav>`;
   return `<div class="topbar">
       ${left}
       <span class="grow"></span>
@@ -10021,7 +10021,7 @@ const ACTIONS = {
     for (const it of actFiltered(false)) rows.push([it.time, it.user, isExt(it) ? 'Excel' : 'Dashboard', isAtt(it) ? 'Attendance' : 'Workforce', actVerb(it), it.name, it.key, (it.details && it.details.note) || '']);
     const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['\ufeff' + rows.map(r => r.map(q).join(',')).join('\r\n')], { type: 'text/csv' })); a.download = `attendance-activity-${isoDate(TODAY)}.csv`; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 3000);
   },
-  person(el) { navTo('people', el.dataset.k); },
+  person(el) { try { const p = D(true).people.get(el.dataset.k), m = p && rosterOfPerson(p); if (m && window.tdProfile) { tdProfile(m.row, 'attendance'); return; } } catch (e) { console.error(e); } navTo('people', el.dataset.k); },   /* v3.121.0: names open the employee profile */
   'report-select'(el){selectAttendanceReport(el.dataset.kind,el.dataset.value);},
   'lb-all'() { lbUi().all = !lbUi().all; render(); },
   'copy-lb'() { const x = (window.attendanceExportData || []).find(t => t.title.startsWith('Who took the most leave')); if (!x) return; const txt = [x.title, x.headers.join('\t'), ...x.rows.map(r => r.join('\t'))].join('\n');
@@ -11056,7 +11056,7 @@ function bkGridData(cycle, client, sub, range, merge) {
           if (held(iso)) { if (c) return c; const we = dt.getUTCDay() % 6 === 0, def = we ? BKG.L : BKG.P;   /* tagged, but no attendance row that month: a blank (present on a weekday), as elsewhere */
             return { key: P.key || '', iso, t: def[0], cls: def[1], bill: def[2], viaDates: true, title: bkFmtD(iso) + ' · “' + x.name + '” was tagged, but there is no attendance for that person this month, so the day counts as blank (' + (we ? 'week end' : 'present') + ')' }; }
           if (dt.getUTCDay() % 6 === 0) return { key: '', iso, t: '', cls: 'l', bill: 0, title: bkFmtD(iso) + ' · week end · nobody had this pseudo name' };
-          return { key: '', iso, t: '!', cls: 'err', bill: 0, noTag: true, title: bkFmtD(iso) + ' · nobody had “' + x.name + '” on this day: tag someone in Pseudo names (not billed)' }; });
+          return { key: '', iso, t: '!', cls: 'err', bill: 0, noTag: true, title: bkFmtD(iso) + ' · nobody had “' + x.name + '” on this day: tag someone in Seat roster (not billed)' }; });
         return { ...P, pseudo: x.name, client: x.client || P.client, cells, total: cells.reduce((a, c) => a + (c ? c.bill : 0), 0), gaps: cells.filter(c => c && c.noTag).length };
       });
     }
@@ -11092,8 +11092,8 @@ function bkSeatWhy(G, n, j0, names) {
   const tips = [];
   if (srDays.length) {
     tips.push('SR shows when nobody sharing “' + seat + '” has a working day: everyone is either gone (left / moved in the workforce file), has an SR code, or has no attendance that month.');
-    if (P.parts && !H.length) tips.push('This seat has no pseudo name dates yet, so the report can only use attendance. Open Pseudo names → ⓘ next to “' + seat + '” and set who held it from when.');
-    if (H.length && srDays.some(r => !r.holder)) tips.push('On some SR days nobody held the pseudo name according to its dates: fix the dates in Pseudo names → ⓘ (or Change → Fix the dates).');
+    if (P.parts && !H.length) tips.push('This seat has no pseudo name dates yet, so the report can only use attendance. Open Seat roster → ⓘ next to “' + seat + '” and set who held it from when.');
+    if (H.length && srDays.some(r => !r.holder)) tips.push('On some SR days nobody held the pseudo name according to its dates: fix the dates in Seat roster → ⓘ (or Change → Fix the dates).');
     if (srDays.some(r => r.per.some(([k]) => k === 'sr' && /workforce/.test(r.per.map(x => x[1]).join(' '))))) tips.push('Someone is marked as left / moved in the workforce file: check their status and last working day there.');
   } else tips.push('No SR days in this period.');
   if (rows.some(r => r.shown && r.shown.viaDates)) tips.push('Days marked with a dotted border were filled from the pseudo name dates: that person held the seat but has no attendance that month, so the day counts as a blank (present).');
@@ -11306,6 +11306,43 @@ function tdDayCheck() {
 setInterval(tdDayCheck, 30000);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) tdDayCheck(); });
 window.addEventListener('focus', () => tdDayCheck());
+/* v3.121.0: one person's attendance for the employee profile: calendar year and month totals by type, upcoming, lates, recent days, backups */
+function personInfo(name) {
+  if (S.status !== 'ready' || !S.ctx) return null;
+  const d = D(true), k = personKey(name), p = d.people.get(k); if (!p) return { found: false };
+  const yr = TODAY.getUTCFullYear(), mo = TODAY.getUTCMonth(), W = u => (u === 'HD1' || u === 'HD2') ? 0.5 : 1;
+  const z = () => ({ total: 0, AL: 0, CL: 0, SL: 0, UL: 0, AB: 0, HD: 0, late: 0, LA: 0, RJ: 0, lateMin: 0, lateN: 0 });
+  const y = z(), m = z(), byMonth = Array(12).fill(0), upcoming = [], recent = [], items = [];
+  const grid = [];
+  let todayCode = null, todayImplied = false;
+  for (const r of p.rows) {
+    const md = Engine.serialToDate(r.month), dim = Engine.daysInMonth(md.getUTCFullYear(), md.getUTCMonth());
+    const gRow = { label: MONTHS[md.getUTCMonth()] + ' ' + md.getUTCFullYear(), ms: r.month, dim, days: [], leave: 0, late: 0, present: 0 }; grid.push(gRow);
+    for (let i = 0; i < dim; i++) {
+      const dt = dateOf(r.month, i), t = dt.getTime(), v = r.days[i], u = v == null || v === '' ? '' : up(v).trim(), c = u ? catOf(u) : null, iso = isoDate(dt);
+      if (t === TODAY.getTime()) { todayCode = u || (trackedOn(r, i) ? impliedCode(r.month, i) : null); todayImplied = !u; }
+      if (t <= TODAY.getTime() && TODAY.getTime() - t < 14 * 86400000) recent.push({ iso, v: u || (trackedOn(r, i) ? impliedCode(r.month, i) : '·'), implied: !u });
+      { const tr = trackedOn(r, i), shown = u || (tr ? impliedCode(r.month, i) : ''); gRow.days.push({ v: shown, implied: !u, cat: shown ? catOf(shown) : null, wd: dt.getUTCDay(), today: t === TODAY.getTime() });
+        if (u && LEAVE_CATS.has(c)) gRow.leave += W(u); if (c === 'late') gRow.late++; if (shown === 'P' || c === 'late' || c === 'remote') gRow.present++; }
+      if (!u) continue;
+      const inY = dt.getUTCFullYear() === yr, inM = inY && dt.getUTCMonth() === mo, lv = LEAVE_CATS.has(c);
+      let lm = 0; if (c === 'late') { try { const tt = window.tdTimeOf ? tdTimeOf(r.name, iso, 'late') : null; lm = tt && tt.minutes > 0 ? tt.minutes : 0; } catch { } }
+      for (const [o, on] of [[y, inY], [m, inM]]) { if (!on) continue; if (lv) o.total += W(u); if (o[u] != null && u !== 'late') o[u] += 1; if (c === 'half') o.HD += 1; if (c === 'late') { o.late += 1; if (lm) { o.lateMin += lm; o.lateN += 1; } } }
+      if (inY && lv) byMonth[dt.getUTCMonth()] += W(u);
+      if ((lv || u === 'LA') && t > TODAY.getTime()) upcoming.push({ iso, v: u, label: labelOf(u) });
+      if (lv || c === 'late' || u === 'LA' || u === 'RJ') {
+        let bk = ''; if (lv) { try { bk = bkText(bkGet(k, iso)); } catch { } }
+        let rm = null; try { rm = window.tdRemarkOf ? tdRemarkOf(r.name, iso) : null; } catch { }
+        items.push({ iso, v: u, label: labelOf(u), cat: c, bk, remark: rm && rm.text ? rm.text : '', by: rm && rm.by ? rm.by : '', lateMin: lm, future: t > TODAY.getTime() });
+      }
+    }
+  }
+  grid.sort((a, b) => b.ms - a.ms);
+  upcoming.sort((a, b) => a.iso.localeCompare(b.iso)); recent.sort((a, b) => a.iso.localeCompare(b.iso)); items.sort((a, b) => b.iso.localeCompare(a.iso));
+  let pseudo = ''; try { pseudo = bkPseudo(p.latest); if (pseudo === p.latest.name.trim()) pseudo = ''; } catch { }
+  let pending = 0; try { pending = pendingApplications().filter(x => personKey(x.r.name) === k).length; } catch { }
+  return { found: true, key: k, name: p.name, ids: [...p.ids], client: p.latest.client || '', year: yr, month: MONTHS[mo], y, m, byMonth, upcoming, recent, items, todayCode, todayImplied, todayLabel: todayCode ? labelOf(todayCode) : '', pending, pseudo, grid, first: monthLabel(p.rows[0].month), months: p.rows.length };
+}
 const ovDay = () => { if (OVP.d && /^\d{4}-\d\d-\d\d$/.test(OVP.d)) { const t = new Date(OVP.d + 'T00:00:00Z'); if (!isNaN(t)) return t; } return TODAY; };
 const ovRange = p => {
   const T = ovDay(), isT = T.getTime() === TODAY.getTime();
@@ -11485,13 +11522,13 @@ function renderOutCard0(el, fx) {
   if (OVP.top == null) { OVP.top = 'pseudo'; OVP.second = true; if (!OVP.prefsAsked && typeof CLOUD !== 'undefined' && CLOUD.token && CLOUD.token()) { OVP.prefsAsked = true; CLOUD._rpc('td_my_prefs', { p_token: CLOUD.token(), p_prefs: null }).then(p => { const o = p && p.ov_names; if (o && (o.top === 'real' || o.top === 'pseudo')) { OVP.top = o.top; OVP.second = o.second !== false; OVP.names = OVP.top; renderOutCard(document.getElementById('cardAttendance') || el); } }).catch(() => { }); } }
   OVP.names = OVP.top;
   const pz = OVP.top === 'pseudo', nmOf = r => pz ? (bkPseudo(r) || r.name.trim()) : r.name.trim();
-  const twoLines = (e, ix) => { let ps = ''; try { ps = bkPseudo(e.r) || ''; } catch { } rn = e.r.name.trim(), leave = e.st !== 'late' && e.st !== 'early';
+  const twoLines = (e, ix) => { let ps = ''; try { ps = bkPseudo(e.r) || ''; } catch { } const rn = e.r.name.trim(), leave = e.st !== 'late' && e.st !== 'early';
     const half = leave && (e.half || /^HD/i.test(String(e.v))), cnt = leave ? (half ? 'Half day' : 'Full day') : '';
     const pL = ps ? `<span class="ovx-ln">${esc(ps)}${cnt ? ` <em class="ovx-cnt ${half ? 'h' : 'f'}" title="How the seat is counted">${cnt}</em>` : ''}</span>` : `<span class="ovx-ln ovx-nops">No pseudo name${cnt ? ` <em class="ovx-cnt ${half ? 'h' : 'f'}">${cnt}</em>` : ''}</span>`;
     const rL = `<span class="ovx-ln">${esc(rn)} <span class="ovx-lt">· ${esc(e.v)} · ${esc(labelOf(e.v))}</span></span>`;
     const top = OVP.top === 'real' ? rL : pL, sec = OVP.top === 'real' ? pL : rL;
     const rm = window.tdRemarkOf ? tdRemarkOf(rn, e.iso) : null, cr = window.tdClientRemarkOf ? tdClientRemarkOf(rn, e.iso) : '', has = !!(rm || cr || (e.x && e.x.note));
-    return `<b class="ovx-top">${top}<button type="button" class="ovx-i${has ? ' has' : ''}" data-ovi="${ix}" title="${has ? 'Comments: internal' + (cr ? ' and client' : '') : 'No comments yet'}" aria-label="Comments for ${esc(rn)}">i</button></b>${OVP.second ? `<span class="ovx-sec">${sec}</span>` : ''}`; };
+    return `<b class="ovx-top" data-ovp="${ix}" title="Open ${esc(rn)}’s profile">${top}<button type="button" class="ovx-i${has ? ' has' : ''}" data-ovi="${ix}" title="${has ? 'Comments: internal' + (cr ? ' and client' : '') : 'No comments yet'}" aria-label="Comments for ${esc(rn)}">i</button></b>${OVP.second ? `<span class="ovx-sec">${sec}</span>` : ''}`; };
   /* v3.120.0: the More menu's items as visible buttons (there is room now) */
   const more = `<div class="ovx-tools" role="toolbar" aria-label="Who is out tools"><button type="button" class="ovt-b" data-ov-mail title="Email today's update">✉️ Email</button>${can('ov.openatt') && can('page.attendance') ? `<button type="button" class="ovt-b" data-att-go="grid" title="Open the attendance grid">📅 Attendance</button>` : ''}<button type="button" class="ovt-b" data-att-hist title="History and upcoming leaves">🕘 History &amp; upcoming</button><span class="ovt-sp"></span><div class="att-seg ovt-seg" role="group" aria-label="Name on the top line" title="Which name goes on the top line"><button type="button" data-ov-top="pseudo" aria-pressed="${OVP.top === 'pseudo'}">Pseudo</button><button type="button" data-ov-top="real" aria-pressed="${OVP.top === 'real'}">Real</button></div><label class="ovx-nsw ovt-sw" title="Show the other name under it"><span>2nd line</span><input type="checkbox" role="switch" data-ov-second${OVP.second ? ' checked' : ''}><i aria-hidden="true"></i></label></div>`;
   const rowArr = shown.map((e, ix) => { const [t, c] = OV_ST[e.st], act = ed && ['backup', 'none', 'unset', 'live'].includes(e.st);
@@ -11538,6 +11575,9 @@ function renderOutCard0(el, fx) {
     renderOutCard(document.getElementById('cardAttendance') || el); const d = (document.getElementById('cardAttendance') || el).querySelector('details.tdmore'); if (d) d.open = true; };
   el.querySelectorAll('[data-ov-top]').forEach(b => b.addEventListener('click', () => { OVP.top = b.dataset.ovTop; OVP.names = OVP.top; saveNames(); }));
   el.querySelector('[data-ov-second]')?.addEventListener('change', e => { OVP.second = e.target.checked; saveNames(); });
+  /* v3.121.0: a name opens the employee profile */
+  el.querySelectorAll('[data-ovp]').forEach(b => b.addEventListener('click', ev => { if (ev.target.closest('.ovx-i, button, a')) return; const e = shown[+b.dataset.ovp]; if (!e) return;
+    try { const p = D(true).people.get(personKey(e.r.name)), m = p && rosterOfPerson(p); if (m && window.tdProfile) { ev.preventDefault(); ev.stopPropagation(); tdProfile(m.row, 'overview'); } else toast(e.r.name.trim() + ' isn’t linked to an employee record yet.'); } catch (x) { console.error(x); } }));
   /* v3.117.0: the comments of a row: internal remark for everyone who sees it, the client remark for admins */
   el.querySelectorAll('[data-ovi]').forEach(b => b.addEventListener('click', ev => { ev.preventDefault(); ev.stopPropagation(); const e = shown[+b.dataset.ovi]; if (!e) return;
     const rn = e.r.name.trim(); let ps = ''; try { ps = bkPseudo(e.r) || ''; } catch { }
@@ -12043,6 +12083,7 @@ return {
   /* v3.19: every recorded code between two dates (UTC ms, null = open), for custom dashboards; follows the attendance scope */
   entries: (from, to) => { if (S.status !== 'ready' || !S.ctx) return null; const d = D(), out = []; for (const m of d.months) { const dim = Engine.daysInMonth(m); for (const r of d.byMonth.get(m) || []) for (let i = 0; i < dim; i++) { const v = r.days[i]; if (v == null || v === '') continue; const dt = dateOf(m, i), t = dt.getTime(); if ((from != null && t < from) || (to != null && t > to)) continue; const cat = catOf(v); out.push({ name: r.name.trim(), empId: r.empId, client: r.client ? String(r.client).trim() : '', date: dt, code: String(v).trim().toUpperCase(), cat, catLabel: CATS[cat] || 'Other' }); } } return out; },
   bkDueNow: () => { BKDUE.snooze = 0; bkDueCheck(true); }, laDueNow: () => { LAP.snooze = 0; laDueCheck(true); },
+  personInfo: n => { try { return personInfo(n); } catch (e) { console.error(e); return null; } }, openPeople: k => { try { navTo('people', personKey(k)); } catch (e) { console.error(e); } }, recordFor: n => { try { openLogLeave(personKey(n)); } catch (e) { console.error(e); } },
   ovDate: v => { if (v !== undefined) { OVP.d = v && v !== isoDate(TODAY) ? v : null; OVP.all = false; } return isoDate(ovDay()); },
   overviewStats, decisionStats: () => { try { return decisionStats(); } catch (e) { console.error(e); return null; } }, ovPeriod: v => { if (v) { OVP.p = v; OVP.all = false; try { localStorage.setItem('td_ovp', v); } catch { } } return OVP.p; },
   todayStats: () => { if (S.status !== 'ready' || !S.ctx) return null; const rows = D().byMonth.get(TODAY_MS) || [], i = TODAY.getUTCDate() - 1, cats = rows.map(r => catOf(r.days[i])); return { full: cats.filter(c => c === 'approved' || c === 'sick' || c === 'unplanned').length, half: cats.filter(c => c === 'half').length, late: cats.filter(c => c === 'late').length, tracked: rows.length }; }, redraw: () => { if (active()) render(); }, state: () => S, dirty: () => S.changes.length,
@@ -12503,7 +12544,7 @@ async function poll() {
 }
 
 /* ============================== filtering ============================== */
-const APP = { title: "Blasters Deck", version: "3.120.0", released: "2026-12-12" };
+const APP = { title: "Blasters Deck", version: "3.122.1", released: "2026-12-12" };
 const BASE_DIMS = { status: "status_column", desig: "designation_column", client: "client_column", mode: "mode_column" };
 const STANDARD_STATUSES = ["Active", "Manager", "OJT", "Bench", "New", "Projected", "Left", "Moved"];
 const TILE_ORDER = ["Active", "Manager", "OJT", "Bench", "New", "Projected"];
@@ -14160,7 +14201,7 @@ function renderReview() {
 function syncView() {
   window.placeSavedFilters?.();
   document.body.classList.toggle("clean-overview",state.view === "summary");
-  document.getElementById("cleanPageTitle").textContent = ({summary:"Overview",employees:"Employees",attendance:"Attendance",actions:"Action center",reports:"Reports",playbook:"Playbook",planner:"Planner",activities:"Activities",backups:"Backups",settings:"Settings"})[state.view] || "Overview";
+  document.getElementById("cleanPageTitle").textContent = ({summary:"Overview",employees:"People",attendance:"Attendance",actions:"Action center",reports:"Reports",playbook:"Playbook",planner:"Planner",activities:"Activities",backups:"Backups",settings:"Settings"})[state.view] || "Overview";
   $("#pageSettings").hidden = state.view !== "settings";
   $("#pageReports").hidden = state.view !== "reports";
   $("#pageBackups").hidden = state.view !== "backups";
@@ -15321,8 +15362,8 @@ async function openPseudoNames(focusId, host) {   /* v3.81.0: host = draw inside
   if (!host && employeePending) { toast("Finish saving the current employee first.", true); return; }
   const canEdit = !window.PERM || PERM.can("emp.edit");
   const body = h("div", { class: "body psn" });
-  const aside = h("aside", { class: "drawer psn-drawer", role: "dialog", "aria-label": "Pseudo names" },
-    h("header", {}, h("h2", {}, "Pseudo names"), h("button", { class: "btn ghost", type: "button", "aria-label": "Close", onclick: () => closeDrawer() }, "✕")), body);
+  const aside = h("aside", { class: "drawer psn-drawer", role: "dialog", "aria-label": "Seat roster" },
+    h("header", {}, h("h2", {}, "Seat roster"), h("button", { class: "btn ghost", type: "button", "aria-label": "Close", onclick: () => closeDrawer() }, "✕")), body);
   if (host) host.replaceChildren(h("div", { class: "psn-inline" }, body)); else mountDrawer(aside);
   const pc = pseudoCol();
   if (!pc) {
@@ -15345,7 +15386,7 @@ async function openPseudoNames(focusId, host) {   /* v3.81.0: host = draw inside
   search.addEventListener("input", () => { q = search.value.trim().toLowerCase(); drawList(); });
   const hit = (...xs) => !q || xs.some(x => String(x || "").toLowerCase().includes(q));
   function drawTabs() {
-    tabs.replaceChildren(...[["current", "Pseudo names"], ["history", "History" + (hist ? " · " + hist.length : "")]].map(([k, l]) => h("button", { type: "button", "aria-pressed": String(tab === k), onclick: () => { tab = k; drawTabs(); drawList(); } }, l)));
+    tabs.replaceChildren(...[["current", "Seat roster"], ["history", "History" + (hist ? " · " + hist.length : "")]].map(([k, l]) => h("button", { type: "button", "aria-pressed": String(tab === k), onclick: () => { tab = k; drawTabs(); drawList(); } }, l)));
   }
   const reloadHist = async () => { hist = null; drawTabs(); try { hist = await BE.readPseudoHistory(); } catch { hist = []; } window.__PSH = hist; drawTabs(); drawList(); };
   const since = (p, id) => { const x = (hist || []).find(y => y.pseudo && y.pseudo.toLowerCase() === p.toLowerCase() && y.key === String(id) && !y.to); return x ? psnDay(x.from) : ""; };
@@ -17491,7 +17532,7 @@ function buildAccessForm(src, users = [], opts = {}) {
   const phSee = checkLine('Can see and edit phone & WhatsApp numbers', !!(accessSource && accessSource.permissions && accessSource.permissions._phones));
   const phBox = h('div', { class: 'rmod-extra bk-access', hidden: true }, h('p', { class: 'rmod-subt' }, 'Phone & WhatsApp numbers'), phSee.el, h('p', { class: 'set-hint' }, 'Stored encrypted in the database. Off unless ticked: everyone else sees these fields blank. Super admins always see them.'));
   /* v3.81.0: Pseudo names (inside the Backups page) only for the roles ticked here */
-  const psnSee = checkLine('Can open Pseudo names (Backups page)', !!(accessSource && accessSource.permissions && (accessSource.permissions._psn || accessSource.permissions._psnEdit)));
+  const psnSee = checkLine('Can open Seat roster (Backups page)', !!(accessSource && accessSource.permissions && (accessSource.permissions._psn || accessSource.permissions._psnEdit)));
   const psnEd = checkLine('…and manage the pseudo name list (add, change client, active or inactive, dates)', !!(accessSource && accessSource.permissions && accessSource.permissions._psnEdit));
   const psnSync = () => { psnEd.box.disabled = !psnSee.box.checked; if (!psnSee.box.checked) psnEd.box.checked = false; }; psnSee.box.addEventListener('change', psnSync); psnSync();
   bkBox.append(psnSee.el, psnEd.el);
@@ -20210,7 +20251,7 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden && on
   window.drawBackupsModule = () => {
     const tabsEl = document.getElementById('bkModTabs'); if (!tabsEl) return;
     const P = window.PERM, rep = !P || P.canBkReport(), psn = !P || P.canPsn();
-    const tabs = [psn && ['psn', 'Pseudo names'], rep && ['report', 'Backup report']].filter(Boolean);
+    const tabs = [psn && ['psn', 'Seat roster'], rep && ['report', 'Backup report']].filter(Boolean);
     if (!tabs.some(t => t[0] === window.__bkTab)) window.__bkTab = tabs[0] ? tabs[0][0] : 'psn';
     tabsEl.replaceChildren(...tabs.map(([k, l]) => h('button', { type: 'button', role: 'tab', 'aria-pressed': String(k === window.__bkTab), onclick: () => { if (window.__bkTab === k) return; window.__bkTab = k; psnDrawn = false; renderAll(); } }, l)));
     tabsEl.hidden = tabs.length < 2;
@@ -20254,6 +20295,7 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden && on
       sel.closest('.report-controls')?.classList.add('tt-sel-moved');
       return [...sel.options].filter(o => !o.hidden && !o.disabled && o.style.display !== 'none').map(o => ({ label: o.textContent.replace(/^📊\s*/, ''), on: o.value === sel.value, go: () => { sel.value = o.value; sel.dispatchEvent(new Event('change', { bubbles: true })); } })); },
   };
+  window.tdSections = v => { try { const it = SRC[v] ? SRC[v]() : null; return !it ? null : Array.isArray(it[0]) ? it : [it]; } catch { return null; } };   /* v3.122.0: for the top-menu drop-downs */
   let sig = '';
   const draw = () => {
     const v = typeof state !== 'undefined' ? state.view : ''; let items = null;
@@ -21002,7 +21044,7 @@ window.bdSearch = (() => {
   function goItems() {
     const out = [], P = window.PERM, can = k => !P || P.can(k), sup = () => !!(P && P.isSuper()), own = () => !!(P && P.isOwner());
     const tab = v => document.querySelector('.tab[data-view="' + v + '"]');
-    const PAGE = { summary: ['🏠', 'Overview', 'home dashboard today'], employees: ['👥', 'Employees', 'people workforce list records'], attendance: ['🗓', 'Attendance', 'tracker grid leave late remote people history upcoming'], actions: ['✅', 'Action center', 'action items data health fix'], reports: ['📊', 'Reports', 'charts dashboards analytics'], backups: ['⛨', 'Backups', 'seat backup report billing grid pseudo names'], planner: ['☑', 'Planner', 'tasks to do'], activities: ['⭐', 'Activities', 'fun events'], playbook: ['📘', 'Playbook', 'guide how to process'], settings: ['⚙️', 'Settings', 'preferences configuration'] };
+    const PAGE = { summary: ['🏠', 'Overview', 'home dashboard today'], employees: ['👥', 'People', 'employees people workforce list records profile'], attendance: ['🗓', 'Attendance', 'tracker grid leave late remote people history upcoming'], actions: ['✅', 'Action center', 'action items data health fix'], reports: ['📊', 'Reports', 'charts dashboards analytics'], backups: ['⛨', 'Backups', 'seat backup report billing grid pseudo names'], planner: ['☑', 'Planner', 'tasks to do'], activities: ['⭐', 'Activities', 'fun events'], playbook: ['📘', 'Playbook', 'guide how to process'], settings: ['⚙️', 'Settings', 'preferences configuration'] };
     for (const [v, [ic, n, kw]] of Object.entries(PAGE)) { const t = tab(v); if (t && !t.hidden && (!P || !P.canView || P.canView(v))) out.push({ k: 'g', icon: ic, name: n, sub: 'Page', kw, run: () => setView(v) }); }
     for (const m of (window.TDSETMODS || [])) { try { if (m.show && !m.show()) continue; } catch { continue; } const KW = { people: 'users roles passcodes logins sign-in log private details log access rights', fields: 'employee fields attendance fields private details drop-downs columns mandatory', data: 'workbook storage download backup replace automatic backups', prefs: 'preferences my passcode theme dark mode distance tool', signins: 'sign-in log logins' };
       out.push({ k: 'g', icon: '⚙️', name: m.name, sub: 'Settings · ' + m.group, kw: KW[m.id] || '', run: () => window.openSettings(m.id) }); }
@@ -21014,7 +21056,7 @@ window.bdSearch = (() => {
     A(() => can('emp.add'), '👤', 'Add an employee', 'Action', 'new employee hire joiner', () => { setView('employees'); setTimeout(() => openDrawer(null), 200); });
     A(() => !!window.TDSRC, '☑', 'New task', 'Action · Planner', 'create task assign', () => { setView('planner'); setTimeout(() => TDSRC.openTask(null), 300); });
     A(() => { const t = tab('backups'); return !!(t && !t.hidden) && (!P || !P.canBkReport || P.canBkReport()); }, '💸', 'Backup report', 'Backups · calendar and summary by pay cycle', 'backup report calendar summary cycle seats cover', () => { window.__bkTab = 'report'; setView('backups'); });
-    A(() => { const t = tab('backups'); return !!(t && !t.hidden) && (!P || !P.canPsn || P.canPsn()); }, '🎭', 'Pseudo names', 'Backups · who holds which seat name', 'pseudo name seat client', () => { window.__bkTab = 'psn'; setView('backups'); });
+    A(() => { const t = tab('backups'); return !!(t && !t.hidden) && (!P || !P.canPsn || P.canPsn()); }, '🎭', 'Seat roster', 'Backups · who holds which seat (pseudo name)', 'seat roster pseudo name seat client', () => { window.__bkTab = 'psn'; setView('backups'); });
     A(() => !!document.getElementById('btnBell') && !document.getElementById('btnBell').hidden, '🔔', 'Notifications', 'Action', 'bell alerts activity log', () => window.openBell && openBell());
     A(() => true, '✨', 'What’s new', 'Action · latest changes to the dashboard', 'release notes updates version', () => document.getElementById('wnBtn')?.click());
     A(() => true, '📜', 'What’s new history', 'Action · every version and what it brought', 'release notes history changelog versions all', () => window.bdWhatsNewHistory && bdWhatsNewHistory());
@@ -21138,6 +21180,10 @@ window.bdSearch = (() => {
 /* v3.96.0: "What's new" once per person after each update (remembered in the database); again from More or the bell */
 window.bdWhatsNew = (() => {
   const NOTES = [
+    { v: '3.122.1', items: [['🪑', 'Pseudo names is now Seat roster', 'On the Backups page and in its menu, Pseudo names is called Seat roster. Everywhere else (Who is out, the profile, reports) still says pseudo name.']] },
+    { v: '3.122.0', items: [['▾', 'Menus with drop-downs', 'Attendance, Action center, Reports, Backups and Activities open their sections from the top menu (hover or click the ▾). The section buttons inside those pages are gone, so there is more room. The tab shows the section you are on.'], ['👥', 'Employees is now People', 'The Employees page is called People, and it opens the merged profile. People is no longer part of the Attendance menu.'], ['🗓', 'Month by month in the profile', 'Under the attendance cards, the profile shows every month as in the attendance sheet: one row a month, newest first, with leave and late totals.']] },
+    { v: '3.121.0', items: [['🪪', 'One employee profile', 'Click any name (Employees, search, Who is out, Late comings, the attendance grid, reports) and one profile opens with tabs: Overview, Details, Attendance, Leaves, Seat and backups, and Activity.'], ['📊', 'Attendance in the profile', 'Total leaves this calendar year and this month (every type, half days as 0.5), then Unplanned, Sick, Casual, Approved, Half days, Upcoming, Late comings and Pending, plus leave days by month.'], ['🧹', 'People merged in', 'Attendance › People is no longer a separate tab: its details live in the profile. Full history (all months) is one click away from the Attendance tab.']] },
+    { v: '3.120.1', items: [['🛠', 'Past days show again', 'Who is out and Late comings now list people when you pick an earlier (or later) day. A small error in the two-line names stopped the cards from drawing whenever there was someone to list.']] },
     { v: '3.120.0', items: [['🧼', 'A cleaner top bar', 'The name, page tabs and tools now share one tidy row on wide screens, with matching buttons. The leaves pill is gone: pending leaves are in My tasks, which also has a Leaves link.'], ['🌤', 'A calmer today band', 'The ring, your greeting and the day in one line, with Out, Half day, Late and Tracked counts on the right. The date and period controls sit inside it. No action button (that lives in My tasks).'], ['↘', 'Free-style card sizes', 'In Customize layout, drag the corner of any card to make it any width or height. ◀ ▶ moves it, ↺ resets its size, 👁 hides it. Save for everyone.'], ['💡', 'Fun fact removed', 'The fun fact of the day is no longer on the Overview.'], ['🧰', 'Who is out: tools in view', 'Email, Attendance, History & upcoming, the top-line name and the 2nd line switch are now buttons on the card instead of a More menu.'], ['✅', 'P looks the same everywhere', 'In attendance, a blank day and a saved P now show the same clear green P (before, blank days were very faint). Clear is labelled Clear (P) on weekdays: a cleared day counts as present.']] },
     { v: '3.119.0', items: [['🎨', 'A fresh look', 'Pages are now tabs across the top (on computers), and the small cards are lighter and softer. Phones keep the bottom menu.'], ['🌤', 'The today band', 'The Overview opens with one coloured band: the attendance ring (or Weekend), your greeting, the main point of the day and one button for the most important thing waiting on you.'], ['⊞', 'Admins set the Overview layout for everyone', 'Customize layout (next to the date) lets admins resize, move and hide each card. Save for everyone stores it in the database and everyone sees the same layout.'], ['🧩', 'Big cards stay side by side', 'Fixed a layout rule that could push Who is out, Late comings and My tasks apart.']] },
     { v: '3.118.0', items: [['📌', 'Everything pending in My tasks', 'My tasks now starts with what is waiting on you: leave applications and requests to approve, backups to set and employee records to fix (and, for everyone else, your own requests still waiting). Open takes you straight there. Planner tasks follow below, and the count in the browser tab includes them all.']] },
@@ -22658,5 +22704,306 @@ html body #pageSummary .ovl-rz { position:absolute !important; right:3px !import
 #cardAttendance .ovt-seg button { font-size:11.5px !important; padding:4px 10px !important; }
 #cardAttendance .ovt-sw { display:inline-flex !important; align-items:center; gap:6px; font-size:12px; font-weight:600; color:var(--ink-2,#475569); margin:0 !important; padding:0 !important; }
 </style>
+<style id="prof121">
+/* v3.121.0: one employee profile: Overview, Details, Attendance, Leaves, Seat and backups, Activity */
+.drawer.emp2 .ep-tabs { display:flex; gap:2px; padding:0 22px; border-bottom:1px solid var(--border,#e6e8ee); background:var(--surface,#fff); overflow-x:auto; scrollbar-width:none; flex:none; }
+.drawer.emp2 .ep-tabs button { appearance:none; border:0; background:transparent; font:inherit; font-size:13px; font-weight:600; color:var(--muted,#64748b); padding:10px 12px 9px; border-bottom:2px solid transparent; margin-bottom:-1px; cursor:pointer; white-space:nowrap; }
+.drawer.emp2 .ep-tabs button:hover { color:var(--ink,#111827); }
+.drawer.emp2 .ep-tabs button.on { color:var(--ink,#111827); border-bottom-color:#534ab7; }
+.drawer.emp2 .ep-tabs .ep-n { margin-left:5px; font-size:10.5px; background:#eeedfe; color:#3c3489; border-radius:9px; padding:1px 6px; }
+.drawer.emp2.ep-x > .body:not(.ep-pane), .drawer.emp2.ep-x > .emp2-foot { display:none !important; }
+.drawer.emp2 > .ep-pane { display:none; overflow:auto; padding:18px 22px 26px; flex:1 1 auto; min-height:0; }
+.drawer.emp2.ep-x > .ep-pane { display:block; }
+.ep-row { display:grid; gap:10px; margin-bottom:12px; }
+.ep-k { background:var(--surface,#fff); border:1px solid #e7e9f1; border-radius:14px; padding:11px 13px; min-width:0; }
+.ep-k small { display:flex; gap:6px; align-items:center; font-size:11.5px; font-weight:650; color:var(--muted,#64748b); }
+.ep-k b { display:block; font-size:24px; font-weight:800; letter-spacing:-.02em; line-height:1.2; margin-top:2px; color:var(--ink,#111827); }
+.ep-k em { display:block; font-style:normal; font-size:11.5px; color:var(--muted,#64748b); margin-top:2px; }
+.ep-k.big { background:#f1efff; border-color:#dcd9fb; } .ep-k.big b { color:#26215c; } .ep-k.big small, .ep-k.big em { color:#534ab7; }
+.ep-k.big2 { background:#eaf3fc; border-color:#c9def5; } .ep-k.big2 b { color:#0c447c; } .ep-k.big2 small, .ep-k.big2 em { color:#185fa5; }
+.ep-bar { display:flex; height:7px; border-radius:4px; overflow:hidden; margin-top:8px; background:rgba(0,0,0,.06); } .ep-bar span { height:100%; }
+.ep-h { font-size:11px; font-weight:700; letter-spacing:.04em; text-transform:uppercase; color:var(--muted,#64748b); margin:16px 0 8px; display:flex; align-items:center; gap:8px; }
+.ep-h .grow { flex:1; }
+.ep-kv { display:grid; grid-template-columns:160px minmax(0,1fr); gap:6px 12px; font-size:13.5px; background:var(--surface,#fff); border:1px solid #e7e9f1; border-radius:14px; padding:12px 14px; }
+.ep-kv > span:nth-child(odd) { color:var(--muted,#64748b); }
+.ep-days { display:flex; flex-wrap:wrap; gap:5px; }
+.ep-d { display:inline-flex; flex-direction:column; align-items:center; min-width:40px; padding:4px 4px 3px; border-radius:9px; border:1px solid #e7e9f1; background:var(--surface,#fff); font-size:11px; color:var(--muted,#64748b); }
+.ep-d b { font-size:12.5px; font-weight:750; color:var(--ink,#111827); }
+.ep-c { display:inline-block; min-width:30px; text-align:center; font-size:11.5px; font-weight:750; border-radius:6px; padding:1px 6px; background:#eef0f4; color:#374151; }
+.ep-c.approved { background:#e6f1fb; color:#0c447c; } .ep-c.sick { background:#e1f5ee; color:#085041; } .ep-c.unplanned { background:#fcebeb; color:#791f1f; } .ep-c.half { background:#eeedfe; color:#3c3489; }
+.ep-c.late { background:#faeeda; color:#633806; } .ep-c.applied { background:#fbeaf0; color:#72243e; } .ep-c.rejected { background:#f3f4f6; color:#6b7280; text-decoration:line-through; } .ep-c.present { background:#eaf3de; color:#27500a; } .ep-c.off { background:#f1f2f5; color:#6b7280; }
+.ep-list { background:var(--surface,#fff); border:1px solid #e7e9f1; border-radius:14px; overflow:hidden; }
+.ep-li { display:grid; grid-template-columns:118px 52px minmax(0,1fr) auto; gap:10px; align-items:center; padding:9px 14px; border-top:1px solid #f0f1f5; font-size:13px; }
+.ep-li:first-child { border-top:0; } .ep-li small { display:block; color:var(--muted,#64748b); font-size:11.5px; } .ep-li .r { text-align:right; color:var(--muted,#64748b); font-size:12px; }
+.ep-li.fut { background:#fbfaff; }
+.ep-empty { padding:18px; text-align:center; color:var(--muted,#64748b); font-size:13px; }
+.ep-chips { display:flex; flex-wrap:wrap; gap:6px; margin-bottom:10px; }
+.ep-chips button { appearance:none; font:inherit; font-size:12px; font-weight:600; border:1px solid #e3e5ec; background:var(--surface,#fff); color:var(--ink-2,#475569); border-radius:999px; padding:4px 11px; cursor:pointer; }
+.ep-chips button.on { background:#534ab7; border-color:#534ab7; color:#fff; }
+.ep-months { display:grid; grid-template-columns:repeat(12,minmax(0,1fr)); gap:6px; align-items:end; height:120px; background:var(--surface,#fff); border:1px solid #e7e9f1; border-radius:14px; padding:12px 14px 8px; }
+.ep-months div { display:flex; flex-direction:column; align-items:center; justify-content:flex-end; height:100%; font-size:10.5px; color:var(--muted,#64748b); gap:3px; }
+.ep-months i { display:block; width:70%; max-width:26px; border-radius:5px 5px 2px 2px; background:#7f77dd; min-height:2px; }
+.ep-months div.now i { background:#534ab7; } .ep-months b { font-size:10.5px; color:var(--ink,#111827); font-weight:700; }
+.ep-acts { display:flex; flex-wrap:wrap; gap:8px; margin:0 0 14px; }
+.ep-note { font-size:12.5px; color:var(--muted,#64748b); margin:8px 0 0; }
+.ep-pill { display:inline-flex; align-items:center; gap:6px; font-size:12px; font-weight:700; border-radius:999px; padding:3px 10px; }
+:root[data-theme="dark"] .ep-k, :root[data-theme="dark"] .ep-kv, :root[data-theme="dark"] .ep-list, :root[data-theme="dark"] .ep-months, :root[data-theme="dark"] .ep-d { border-color:#2a2f3a; }
+:root[data-theme="dark"] .ep-k.big { background:#26215c; border-color:#3c3489; } :root[data-theme="dark"] .ep-k.big b { color:#eeedfe; } :root[data-theme="dark"] .ep-k.big2 { background:#0c2c4d; border-color:#185fa5; } :root[data-theme="dark"] .ep-k.big2 b { color:#e6f1fb; }
+@media (max-width:760px) { .ep-li { grid-template-columns:92px 46px minmax(0,1fr); } .ep-li .r { grid-column:2 / -1; text-align:left; } .ep-kv { grid-template-columns:120px minmax(0,1fr); } }
+#cardAttendance .ovx-top[data-ovp], #cardLate .ovx-top[data-ovp] { cursor:pointer; } #cardAttendance .ovx-top[data-ovp]:hover .ovx-ln:first-child, #cardLate .ovx-top[data-ovp]:hover .ovx-ln:first-child { text-decoration:underline; }
+.ep-gwrap { overflow:auto; background:var(--surface,#fff); border:1px solid #e7e9f1; border-radius:14px; max-height:520px; }
+.ep-grid { border-collapse:separate; border-spacing:0; font-size:11px; width:100%; }
+.ep-grid th, .ep-grid td { padding:4px 2px; text-align:center; border-bottom:1px solid #f0f1f5; white-space:nowrap; }
+.ep-grid thead th { position:sticky; top:0; background:var(--surface,#fff); z-index:1; color:var(--muted,#64748b); font-weight:650; }
+.ep-grid th.m { position:sticky; left:0; background:var(--surface,#fff); text-align:left; padding:4px 10px; font-weight:700; color:var(--ink,#111827); z-index:2; min-width:78px; }
+.ep-grid td.wk { background:#fafafc; } .ep-grid td.tdy { box-shadow:inset 0 0 0 2px #534ab7; border-radius:6px; } .ep-grid td.na { background:repeating-linear-gradient(45deg,transparent 0 4px,#f3f4f7 4px 6px); }
+.ep-grid .ep-c { min-width:24px; padding:1px 3px; font-size:10.5px; }
+.ep-grid th.t, .ep-grid td.t { font-weight:750; color:var(--ink,#111827); padding:4px 8px; border-left:1px solid #f0f1f5; }
+:root[data-theme="dark"] .ep-gwrap { border-color:#2a2f3a; } :root[data-theme="dark"] .ep-grid thead th, :root[data-theme="dark"] .ep-grid th.m { background:#151821; } :root[data-theme="dark"] .ep-grid td.wk { background:#1a1d27; }
+</style>
+<script>
+/* v3.121.0: the employee record becomes the one employee profile. Any name (Employees, search, Who is out, the attendance grid, reports) opens it. */
+(() => {
+  const el = (t, a, ...c) => h(t, a || {}, ...c);
+  const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'], DOW = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+  const dShort = iso => { const t = new Date(iso + 'T00:00:00Z'); return DOW[t.getUTCDay()] + ' ' + t.getUTCDate() + ' ' + MON[t.getUTCMonth()]; };
+  const CATC = { AL: 'approved', CL: 'approved', SL: 'sick', UL: 'unplanned', AB: 'unplanned', HD1: 'half', HD2: 'half', L: 'late', C: 'late', LA: 'applied', RJ: 'rejected', P: 'present', WO: 'off', H: 'off', R: 'present' };
+  const code = v => el('span', { class: 'ep-c ' + (CATC[v] || '') }, v || '–');
+  const num = n => (Math.round(n * 10) / 10).toLocaleString('en-US');
+  const dur = m => !m ? '' : m >= 60 ? Math.floor(m / 60) + 'h' + (m % 60 ? ' ' + (m % 60) + 'm' : '') : m + 'm';
+  const nameOf = row => gs(row, 'name_column') || row.id;
+  const val = (row, k) => { const c = state.schema && state.schema[k]; return c ? g(row, c) : null; };
+  let want = null;   /* the tab asked for by the next openDrawer */
+  window.tdProfile = (row, tab) => { if (!row) return; want = tab || 'overview'; openDrawer(row); };
+  const _od = window.openDrawer;
+  window.openDrawer = function (row, ...rest) {
+    const tab = want; want = null;
+    const r = _od.call(this, row, ...rest);
+    if (row) { try { setTimeout(() => decorate(row, tab || 'overview'), 0); } catch (e) { console.warn(e); } }
+    return r;
+  };
+  function decorate(row, tab) {
+    const d = typeof drawerEl !== 'undefined' ? drawerEl : null; if (!d || !d.classList.contains('emp2') || d.querySelector('.ep-tabs')) return;
+    const head = d.querySelector('.emp2-head'); if (!head) return;
+    const info = window.ATT && ATT.personInfo ? ATT.personInfo(nameOf(row)) : null;
+    const TABS = [['overview', 'Overview'], ['details', 'Details'], ['attendance', 'Attendance'], ['leaves', 'Leaves', info && info.found ? info.items.filter(x => x.cat !== 'late').length : 0], ['seat', 'Seat and backups'], ['activity', 'Activity']];
+    const pane = el('div', { class: 'body ep-pane', role: 'tabpanel' });
+    const bar = el('nav', { class: 'ep-tabs', role: 'tablist', 'aria-label': 'Employee profile' }, ...TABS.map(([k, l, n]) => el('button', { type: 'button', role: 'tab', 'data-t': k, onclick: () => show(k) }, l, n ? el('span', { class: 'ep-n' }, String(n)) : null)));
+    head.after(bar); d.append(pane);
+    function show(k) {
+      bar.querySelectorAll('button').forEach(b => { const on = b.dataset.t === k; b.classList.toggle('on', on); b.setAttribute('aria-selected', String(on)); });
+      d.classList.toggle('ep-x', k !== 'details');
+      if (k === 'details') return;
+      const inf = window.ATT && ATT.personInfo ? ATT.personInfo(nameOf(row)) : null;
+      let node; try { node = ({ overview, attendance, leaves, seat, activity })[k](row, inf); } catch (e) { console.error(e); node = el('p', { class: 'ep-empty' }, 'This part couldn’t be shown: ' + (e.message || e)); }
+      pane.replaceChildren(node); pane.scrollTop = 0;
+    }
+    show(TABS.some(t => t[0] === tab) ? tab : 'overview');
+  }
+  const noAtt = (inf) => el('p', { class: 'ep-empty' }, !inf ? 'Attendance is still loading, or the attendance workbook isn’t connected.' : 'No attendance rows for this person yet. Check that the name matches the attendance sheet.');
+  const card = (cls, ic, label, n, sub) => el('div', { class: 'ep-k ' + (cls || '') }, el('small', {}, ic, ' ', label), el('b', {}, n), sub ? el('em', {}, sub) : null);
+  const canRec = () => !window.PERM || PERM.can('att.record') || PERM.can('att.grid');
+  /* Overview */
+  function overview(row, inf) {
+    const out = el('div', {});
+    const acts = el('div', { class: 'ep-acts' },
+      inf && inf.found && canRec() && ATT.recordFor ? el('button', { type: 'button', class: 'btn', onclick: () => { closeDrawer(); setTimeout(() => ATT.recordFor(inf.name), 50); } }, '＋ Record attendance') : null,
+      el('button', { type: 'button', class: 'btn', onclick: () => drawerEl.querySelector('.ep-tabs [data-t="details"]').click() }, '✏️ Details'));
+    out.append(acts);
+    if (inf && inf.found) {
+      const tc = inf.todayCode, cat = CATC[tc] || '';
+      out.append(el('div', { class: 'ep-row', style: 'grid-template-columns:repeat(4,minmax(0,1fr))' },
+        card('big', '📅', 'Today', tc ? (tc === 'P' && inf.todayImplied ? 'Present' : tc) : '–', tc ? inf.todayLabel : 'Not tracked today'),
+        card('', '🗓', 'Leaves in ' + inf.year, num(inf.y.total), num(inf.m.total) + ' in ' + inf.month),
+        card('', '⏰', 'Late comings', String(inf.y.late), inf.m.late + ' in ' + inf.month + (inf.y.lateN ? ' · avg ' + dur(Math.round(inf.y.lateMin / inf.y.lateN)) : '')),
+        card('', '⏳', 'Pending', String(inf.pending), inf.upcoming.length ? inf.upcoming.length + ' upcoming' : 'no upcoming leave')));
+      void cat;
+    }
+    const kv = el('div', { class: 'ep-kv' });
+    const add = (k, v) => { if (v == null || v === '') return; kv.append(el('span', {}, k), el('span', {}, v)); };
+    add('Emp ID', String(row.id));
+    add('Pseudo name', inf && inf.pseudo ? inf.pseudo : null);
+    add('Designation', gs(row, 'designation_column'));
+    add('Client', [gs(row, 'client_column'), gs(row, 'subclient_column')].filter(Boolean).join(' › '));
+    add('Status', gs(row, 'status_column'));
+    { const dj = val(row, 'doj_column'); if (dj) add('Joined', (typeof fmtDate === 'function' ? fmtDate(dj) : String(dj)) + (typeof tenureText === 'function' && tenureText(row) ? ' · ' + tenureText(row) : '')); }
+    { const pc = state.schema && state.schema.phone_column; if (pc) add('Phone', window.PHONE && PHONE.locked(pc, row.id) ? '🔒 Private (admins and people they allow)' : (g(row, pc) || '—')); }
+    out.append(el('div', { class: 'ep-h' }, 'Key details'), kv);
+    if (inf && inf.found) {
+      out.append(el('div', { class: 'ep-h' }, 'Last 14 days'), el('div', { class: 'ep-days' }, ...inf.recent.map(x => el('span', { class: 'ep-d', title: dShort(x.iso) + (x.implied ? ' · blank counts as ' + x.v : '') }, el('span', {}, dShort(x.iso).split(' ').slice(0, 2).join(' ')), code(x.v)))));
+      const up = inf.upcoming.slice(0, 4);
+      if (up.length) out.append(el('div', { class: 'ep-h' }, 'Coming up'), el('div', { class: 'ep-list' }, ...up.map(x => el('div', { class: 'ep-li fut' }, el('span', {}, dShort(x.iso)), code(x.v), el('span', {}, x.label), el('span', { class: 'r' }, '')))));
+      const rm = inf.items.find(x => x.remark);
+      if (rm) out.append(el('div', { class: 'ep-h' }, 'Latest remark'), el('div', { class: 'ep-kv', style: 'grid-template-columns:1fr' }, el('span', { style: 'color:inherit' }, '“' + rm.remark + '”', el('small', { style: 'display:block;color:var(--muted,#64748b);margin-top:3px' }, (rm.by ? rm.by + ' · ' : '') + dShort(rm.iso) + ' · ' + rm.v))));
+    } else out.append(noAtt(inf));
+    return out;
+  }
+  /* Attendance: the year and month totals, each leave type, upcoming and lates; the month chart */
+  function attendance(row, inf) {
+    if (!inf || !inf.found) return noAtt(inf);
+    const y = inf.y, m = inf.m, out = el('div', {});
+    const seg = (o) => { const tot = o.AL + o.CL + o.SL + o.UL + o.AB + o.HD * 0.5 || 1; return el('div', { class: 'ep-bar' }, ...[[o.AL + o.CL, '#378add'], [o.UL + o.AB, '#e24b4a'], [o.SL, '#1d9e75'], [o.HD * 0.5, '#7f77dd']].filter(x => x[0] > 0).map(([n, c]) => el('span', { style: `width:${n / tot * 100}%;background:${c}` }))); };
+    const brk = o => [['Approved', o.AL], ['Casual', o.CL], ['Sick', o.SL], ['Unplanned', o.UL + o.AB], ['Half days', o.HD]].filter(x => x[1]).map(x => x[0] + ' ' + x[1]).join(' · ') || 'No leave';
+    const big1 = card('big', '🗓', 'Total leaves · ' + inf.year, num(y.total) + (y.total === 1 ? ' day' : ' days'), brk(y)); big1.append(seg(y));
+    const big2 = card('big2', '📆', 'Total leaves · ' + inf.month, num(m.total) + (m.total === 1 ? ' day' : ' days'), brk(m)); big2.append(seg(m));
+    out.append(el('div', { class: 'ep-acts' },
+      canRec() && ATT.recordFor ? el('button', { type: 'button', class: 'btn', onclick: () => { closeDrawer(); setTimeout(() => ATT.recordFor(inf.name), 50); } }, '＋ Record attendance') : null,
+      ATT.openPeople ? el('button', { type: 'button', class: 'btn', onclick: () => { closeDrawer(); setView('attendance'); setTimeout(() => ATT.openPeople(inf.name), 80); } }, '📈 Full history (all months)') : null));
+    out.append(el('div', { class: 'ep-row', style: 'grid-template-columns:repeat(2,minmax(0,1fr))' }, big1, big2));
+    const nx = inf.upcoming[0];
+    out.append(el('div', { class: 'ep-row', style: 'grid-template-columns:repeat(4,minmax(0,1fr))' },
+      card('', '⚠️', 'Unplanned', String(y.UL + y.AB), 'UL, AB · ' + (m.UL + m.AB) + ' this month'),
+      card('', '🤒', 'Sick', String(y.SL), 'SL · ' + m.SL + ' this month'),
+      card('', '☕', 'Casual', String(y.CL), 'CL · ' + m.CL + ' this month'),
+      card('', '✅', 'Approved', String(y.AL), 'AL · ' + m.AL + ' this month'),
+      card('', '◐', 'Half days', String(y.HD), 'HD1, HD2 · count as 0.5'),
+      card('', '📅', 'Upcoming leaves', String(inf.upcoming.length), nx ? 'Next: ' + dShort(nx.iso) + ' · ' + nx.v : 'Nothing booked'),
+      card('', '⏰', 'Late comings', String(y.late), m.late + ' this month' + (y.lateN ? ' · avg ' + dur(Math.round(y.lateMin / y.lateN)) : '')),
+      card('', '⏳', 'Pending', String(inf.pending), 'applications to approve')));
+    /* month by month, as in the attendance sheet: one row a month, newest first */
+    const mg = inf.grid || [], tbl = el('table', { class: 'ep-grid' });
+    const hd = el('tr', {}, el('th', { class: 'm' }, 'Month'), ...Array.from({ length: 31 }, (_, i) => el('th', {}, String(i + 1))), el('th', { class: 't' }, 'Leave'), el('th', { class: 't' }, 'Late'));
+    tbl.append(el('thead', {}, hd), el('tbody', {}, ...mg.map(r => el('tr', {}, el('th', { class: 'm' }, r.label),
+      ...Array.from({ length: 31 }, (_, i) => { const d = r.days[i]; if (!d) return el('td', { class: 'na' }); return el('td', { class: (d.wd === 0 || d.wd === 6 ? 'wk ' : '') + (d.today ? 'tdy' : ''), title: (i + 1) + ' ' + r.label + ': ' + (d.v ? d.v + (d.implied && d.v === 'P' ? ' (blank counts as present)' : '') : 'not tracked') }, d.v ? el('span', { class: 'ep-c ' + (CATC[d.v] || '') }, d.v) : '·'); }),
+      el('td', { class: 't' }, r.leave ? num(r.leave) : '–'), el('td', { class: 't' }, r.late ? String(r.late) : '–')))));
+    out.append(el('div', { class: 'ep-h' }, 'Month by month', el('span', { class: 'grow' }), el('small', { style: 'text-transform:none;letter-spacing:0;font-weight:500' }, mg.length + (mg.length === 1 ? ' month' : ' months') + ' · newest first')), el('div', { class: 'ep-gwrap' }, tbl));
+    out.append(el('p', { class: 'ep-note' }, 'Totals count every leave type (half days as 0.5). Calendar year: January to December. Tracked since ' + inf.first + '.'));
+    return out;
+  }
+  /* Leaves: every leave, late, application and rejection, with backup and remark */
+  function leaves(row, inf) {
+    if (!inf || !inf.found) return noAtt(inf);
+    const out = el('div', {}), F = [['all', 'All'], ['leave', 'Leaves'], ['up', 'Upcoming'], ['late', 'Late comings'], ['app', 'Applications']];
+    let f = 'all'; const list = el('div', { class: 'ep-list' });
+    const chips = el('div', { class: 'ep-chips' }, ...F.map(([k, l]) => el('button', { type: 'button', 'data-f': k, onclick: () => { f = k; draw(); } }, l)));
+    const pass = x => f === 'all' ? true : f === 'leave' ? ['approved', 'sick', 'unplanned', 'half'].includes(x.cat) : f === 'up' ? x.future : f === 'late' ? x.cat === 'late' : (x.v === 'LA' || x.v === 'RJ');
+    function draw() {
+      chips.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.f === f));
+      const xs = inf.items.filter(pass);
+      list.replaceChildren(...(xs.length ? xs.slice(0, 300).map(x => el('div', { class: 'ep-li' + (x.future ? ' fut' : '') }, el('span', {}, dShort(x.iso), el('small', {}, x.iso.slice(0, 4))), code(x.v),
+        el('span', {}, x.label + (x.lateMin ? ' · ' + dur(x.lateMin) : ''), x.remark ? el('small', {}, '“' + x.remark + '”' + (x.by ? ' · ' + x.by : '')) : null),
+        el('span', { class: 'r' }, x.bk ? 'Backup: ' + x.bk : x.future ? 'Upcoming' : ''))) : [el('p', { class: 'ep-empty' }, 'Nothing here.')]));
+    }
+    draw(); out.append(chips, list); return out;
+  }
+  /* Seat and backups */
+  function seat(row, inf) {
+    const out = el('div', {}), kv = el('div', { class: 'ep-kv' });
+    const ps = inf && inf.pseudo ? inf.pseudo : '';
+    let meta = null; try { meta = ps && window.psnMaster ? (psnMaster() || []).find(x => x.name.toLowerCase() === ps.toLowerCase()) : null; } catch { }
+    kv.append(el('span', {}, 'Pseudo name'), el('span', {}, ps || 'Not tagged to a seat'));
+    if (meta) { if (meta.client) kv.append(el('span', {}, 'Seat client'), el('span', {}, meta.client)); if (meta.added) kv.append(el('span', {}, 'Seat added'), el('span', {}, meta.added)); if (meta.removed) kv.append(el('span', {}, 'Seat removed'), el('span', {}, meta.removed)); kv.append(el('span', {}, 'Seat status'), el('span', {}, meta.active === false ? 'Removed' : 'Active')); }
+    out.append(el('div', { class: 'ep-acts' }, ps && window.psnHistory ? el('button', { type: 'button', class: 'btn', onclick: () => psnHistory(ps) }, '🕘 Seat history') : null), el('div', { class: 'ep-h', style: 'margin-top:0' }, 'Seat'), kv);
+    if (inf && inf.found) {
+      const bks = inf.items.filter(x => ['approved', 'sick', 'unplanned', 'half'].includes(x.cat));
+      const given = bks.filter(x => x.bk && !/^No\b|^Seat shown live/i.test(x.bk)).length, none = bks.filter(x => /^No\b/i.test(x.bk)).length, live = bks.filter(x => /^Seat shown live/i.test(x.bk)).length, unset = bks.filter(x => !x.bk && !x.future).length;
+      out.append(el('div', { class: 'ep-h' }, 'Backups on their leave days'), el('div', { class: 'ep-row', style: 'grid-template-columns:repeat(4,minmax(0,1fr))' }, card('', '🛡', 'Provided', String(given)), card('', '🚫', 'Not provided', String(none)), card('', '🟢', 'Seat shown live', String(live)), card('', '❔', 'Not set yet', String(unset))));
+      out.append(el('div', { class: 'ep-list' }, ...(bks.length ? bks.slice(0, 120).map(x => el('div', { class: 'ep-li' + (x.future ? ' fut' : '') }, el('span', {}, dShort(x.iso), el('small', {}, x.iso.slice(0, 4))), code(x.v), el('span', {}, x.bk || (x.future ? 'Upcoming' : 'Backup not set')), el('span', { class: 'r' }, ''))) : [el('p', { class: 'ep-empty' }, 'No leave days, so no backups.')])));
+    } else out.append(noAtt(inf));
+    return out;
+  }
+  /* Activity: changes to this person (last 30 days) */
+  function activity(row) {
+    const out = el('div', {}), list = el('div', { class: 'ep-list' }, el('p', { class: 'ep-empty' }, 'Loading…'));
+    out.append(el('div', { class: 'ep-h', style: 'margin-top:0' }, 'Changes in the last 30 days'), list);
+    const nm = String(nameOf(row)).trim().toLowerCase(), id = String(row.id);
+    (async () => {
+      let items = []; try { items = await BE.readActivity(); if (items && items.items) items = items.items; } catch (e) { list.replaceChildren(el('p', { class: 'ep-empty' }, 'Couldn’t load the activity: ' + (e.message || e))); return; }
+      const mine = (items || []).filter(e => e && (String(e.key) === id || String(e.name || '').trim().toLowerCase() === nm || String(e.person || '').trim().toLowerCase() === nm)).sort((a, b) => String(b.time || '').localeCompare(String(a.time || ''))).slice(0, 150);
+      const what = e => { const dt = e.details || {}; if (dt.note) return dt.note; const ks = Object.keys(dt).filter(k => dt[k] && typeof dt[k] === 'object' && 'to' in dt[k]); if (ks.length) return ks.slice(0, 4).map(k => k + ': ' + (dt[k].from ?? '—') + ' → ' + (dt[k].to ?? '—')).join(' · '); return ''; };
+      const when = t => { const d = new Date(t); return isNaN(d) ? String(t || '') : d.toLocaleString('en-US', { timeZone: 'America/New_York', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) + ' ET'; };
+      list.replaceChildren(...(mine.length ? mine.map(e => el('div', { class: 'ep-li', style: 'grid-template-columns:140px minmax(0,1fr) auto' }, el('span', {}, when(e.time)), el('span', {}, String(e.action || '').replace(/-/g, ' '), what(e) ? el('small', {}, what(e)) : null), el('span', { class: 'r' }, e.user || ''))) : [el('p', { class: 'ep-empty' }, 'No changes to this person in the last 30 days.')]));
+    })();
+    return out;
+  }
+})();
+</script>
+<style id="menus122">
+/* v3.122.0: each top tab opens its sections in a drop-down; the section buttons inside pages are gone */
+@media (min-width:901px) { html body.td-toptabs #pinnedHeader .top-tabs { display:none !important; } html body.td-toptabs.has-top-tabs #pinnedHeader { } }
+#topTabs .tt .tt-cv { font-size:10px; opacity:.55; margin-left:2px; transition:transform .15s; }
+#topTabs .tt.open .tt-cv { transform:rotate(180deg); opacity:.9; }
+#topTabs .tt small.tt-cur { font-size:11px; font-weight:600; color:#534ab7; background:#eeedfe; border-radius:6px; padding:1px 6px; margin-left:2px; }
+#ttMenu { position:fixed; z-index:2000; min-width:220px; max-width:320px; background:var(--surface,#fff); border:1px solid #e3e5ec; border-radius:14px; box-shadow:0 12px 32px rgba(17,24,39,.14), 0 2px 6px rgba(17,24,39,.06); padding:6px; display:none; }
+#ttMenu.on { display:block; animation:ttm .12s ease-out; } @keyframes ttm { from { opacity:0; transform:translateY(-4px); } to { opacity:1; transform:none; } }
+#ttMenu button { appearance:none; display:flex; align-items:center; gap:10px; width:100%; border:0; background:transparent; font:inherit; font-size:13.5px; font-weight:550; color:var(--ink,#111827); text-align:left; padding:8px 10px; border-radius:9px; cursor:pointer; }
+#ttMenu button:hover, #ttMenu button:focus-visible { background:var(--surface-2,#f3f4f7); outline:none; }
+#ttMenu button.on { background:#eeedfe; color:#3c3489; }
+#ttMenu button.kid { padding-left:30px; font-size:13px; color:var(--ink-2,#475569); }
+#ttMenu button.kid.on { color:#3c3489; }
+#ttMenu button em { margin-left:auto; font-style:normal; font-size:11px; font-weight:700; background:#e34948; color:#fff; border-radius:9px; padding:0 6px; }
+#ttMenu hr { border:0; border-top:1px solid #eef0f4; margin:5px 4px; }
+#ttMenu .ttm-h { font-size:10.5px; font-weight:700; letter-spacing:.05em; text-transform:uppercase; color:var(--muted,#64748b); padding:6px 10px 4px; }
+:root[data-theme="dark"] #ttMenu { border-color:#2a2f3a; }
+</style>
+<script>
+/* v3.122.0: top-menu drop-downs to every page's sections (Attendance, Action center, Backups, Activities, Reports) */
+(() => {
+  const VIEWS = ['attendance', 'actions', 'backups', 'activities', 'reports'];
+  const DEF = { attendance: [[{ label: 'Attendance' }, { label: 'History & upcoming' }]], backups: [[{ label: 'Seat roster' }, { label: 'Backup report', kids: [{ label: 'Calendar' }, { label: 'Summary' }, { label: 'Revenue' }] }]], activities: [[{ label: 'Activities' }, { label: 'People' }, { label: 'Report' }]] };
+  const cache = {};
+  const norm = t => String(t || '').replace(/\s+/g, ' ').replace(/\d+$/, '').trim().toLowerCase();
+  const plain = gs => (gs || []).map(g => g.map(i => ({ label: String(i.label || '').trim(), on: !!i.on, badge: i.badge || '', kids: i.kids ? i.kids.map(k => ({ label: String(k.label || '').trim(), on: !!k.on })) : null })));
+  const live = v => { const gs = window.tdSections ? tdSections(v) : null; if (gs && gs.some(g => g.length)) { cache[v] = plain(gs); return gs; } return null; };
+  const items = v => { const L = live(v); return L ? plain(L) : cache[v] || DEF[v] || null; };
+  const onView = v => typeof state !== 'undefined' && state.view === v;
+  /* go to a page, then to its section (and a sub view) once the page has drawn */
+  function go(v, label, kid) {
+    closeM();
+    const nav = document.querySelector('.sidebar nav.tabs .tab[data-view="' + v + '"]'); if (!onView(v) && nav) nav.click();
+    let n = 0;
+    const step = () => {
+      const gs = window.tdSections ? tdSections(v) : null, flat = gs ? gs.flat() : [], it = flat.find(i => norm(i.label) === norm(label));
+      if (!it) { if (++n < 50) setTimeout(step, 80); return; }
+      if (!it.on) it.go();
+      if (!kid) return;
+      let m = 0; const k2 = () => { const g2 = tdSections(v), p = g2 ? g2.flat().find(i => norm(i.label) === norm(label)) : null, k = p && p.kids ? p.kids.find(x => norm(x.label) === norm(kid)) : null, f = g2 ? g2.flat().find(i => norm(i.label) === norm(kid)) : null;
+        const t = k || f; if (!t) { if (++m < 50) setTimeout(k2, 80); return; } if (!t.on) t.go(); };
+      setTimeout(k2, 60);
+    };
+    setTimeout(step, onView(v) ? 0 : 60);
+  }
+  /* the menu */
+  const menu = document.createElement('div'); menu.id = 'ttMenu'; menu.setAttribute('role', 'menu'); document.body.append(menu);
+  let openFor = null, tOpen = 0, tClose = 0;
+  function closeM() { menu.classList.remove('on'); document.querySelectorAll('#topTabs .tt.open').forEach(b => b.classList.remove('open')); openFor = null; }
+  function openM(btn) {
+    const v = btn.dataset.v, gs = items(v); if (!gs || !gs.flat().length) return;
+    const here = onView(v), mk = (i, cls, onclick) => { const b = document.createElement('button'); b.type = 'button'; b.setAttribute('role', 'menuitem'); b.className = cls + (here && i.on ? ' on' : ''); b.textContent = i.label; if (i.badge) { const e = document.createElement('em'); e.textContent = i.badge; b.append(e); } b.onclick = onclick; return b; };
+    const kids = [];
+    gs.forEach((g, gi) => { if (gi) kids.push(document.createElement('hr'));
+      g.forEach(i => { kids.push(mk(i, 'top', () => go(v, i.label)));
+        (i.kids || []).forEach(k => kids.push(mk(k, 'kid', () => go(v, i.label, k.label)))); }); });
+    menu.replaceChildren(...kids);
+    document.querySelectorAll('#topTabs .tt.open').forEach(b => b.classList.remove('open')); btn.classList.add('open'); openFor = v;
+    menu.classList.add('on');
+    const r = btn.getBoundingClientRect(), w = menu.offsetWidth; menu.style.top = Math.round(r.bottom + 6) + 'px'; menu.style.left = Math.round(Math.min(innerWidth - w - 10, Math.max(10, r.left))) + 'px';
+  }
+  /* chevrons on the tabs that have sections; hover or click opens */
+  function deco() {
+    const bar = document.getElementById('topTabs'); if (!bar) return;
+    bar.querySelectorAll('.tt[data-v]').forEach(b => { const v = b.dataset.v; if (!VIEWS.includes(v) || b.querySelector('.tt-cv')) return;
+      const gs = items(v); if (!gs || gs.flat().length < 2) return;
+      b.setAttribute('aria-haspopup', 'menu');
+      if (onView(v)) { const cur = gs.flat().find(i => i.on); const kid = cur && cur.kids ? cur.kids.find(k => k.on) : null;
+        if (cur && norm(cur.label) !== norm(b.firstChild && b.firstChild.textContent)) { const sm = document.createElement('small'); sm.className = 'tt-cur'; sm.textContent = cur.label + (kid ? ' · ' + kid.label : ''); b.append(sm); } }
+      const cv = document.createElement('span'); cv.className = 'tt-cv'; cv.textContent = '▾'; cv.setAttribute('aria-hidden', 'true'); b.append(cv); });
+  }
+  const bar0 = () => document.getElementById('topTabs');
+  document.addEventListener('mouseover', e => { const b = e.target.closest && e.target.closest('#topTabs .tt[aria-haspopup]'); if (b) { clearTimeout(tClose); if (openFor !== b.dataset.v) { clearTimeout(tOpen); tOpen = setTimeout(() => openM(b), 140); } return; }
+    if (e.target.closest && e.target.closest('#ttMenu')) { clearTimeout(tClose); return; }
+    if (openFor) { clearTimeout(tOpen); clearTimeout(tClose); tClose = setTimeout(closeM, 260); } });
+  document.addEventListener('click', e => { const cv = e.target.closest && e.target.closest('#topTabs .tt-cv'); if (cv) { e.stopPropagation(); e.preventDefault(); const b = cv.closest('.tt'); if (openFor === b.dataset.v) closeM(); else openM(b); return; }
+    if (!(e.target.closest && e.target.closest('#ttMenu'))) closeM(); }, true);
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && openFor) closeM(); });
+  addEventListener('scroll', () => { if (openFor) closeM(); }, true); addEventListener('resize', closeM);
+  /* keep the chevrons and the "where you are" label fresh (the tab bar redraws itself) */
+  let last = '';
+  setInterval(() => { const b = bar0(); if (!b) return; const v = typeof state !== 'undefined' ? state.view : ''; const gs = VIEWS.includes(v) ? live(v) : null;
+    const sg = (b.dataset.sig || '') + '|' + v + '|' + (gs ? gs.flat().map(i => i.label + (i.on ? '*' : '') + (i.kids ? i.kids.map(k => k.label + (k.on ? '*' : '')).join(',') : '')).join('|') : '');
+    if (sg !== last) { last = sg; b.querySelectorAll('.tt-cv, .tt-cur').forEach(x => x.remove()); }
+    deco(); }, 700);
+})();
+</script>
 </body>
 </html>
