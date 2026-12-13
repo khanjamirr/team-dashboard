@@ -15,7 +15,7 @@
 <meta name="apple-mobile-web-app-title" content="Blasters Deck">
 <meta name="application-name" content="Blasters Deck">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<title>Blasters Deck · 3.141.2</title>
+<title>Blasters Deck · 3.141.3</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
 :root {
@@ -11483,14 +11483,22 @@ async function bkCalCopy(C, title, names) {
 const bkFileName = t => String(t || 'Leave cover').replace(/[\\/:*?"<>|]+/g, '-').replace(/\s+/g, ' ').trim().slice(0, 120);
 function bkCalPicture(C, title, names) {
   const make = (async () => {
-    const box = document.createElement('div'); box.style.cssText = 'position:fixed;left:-100000px;top:0;';
+    const box = document.createElement('div'); box.style.cssText = 'position:absolute;left:-100000px;top:0;width:max-content;';   /* v3.141.3: as wide as the calendar, so nothing is cut off */
     box.innerHTML = `<div style="background:#fff;padding:18px;display:inline-block;font:12px Calibri,Segoe UI,Arial,sans-serif;color:#111827"><p style="font:bold 16px Calibri,Segoe UI,Arial,sans-serif;margin:0 0 12px;text-align:center">${esc(title)}</p>${bkCalHTML(C, names, true)}</div>`;
-    document.body.append(box); const el = box.firstElementChild, w = Math.ceil(el.scrollWidth) + 2, hh = Math.ceil(el.scrollHeight) + 2;
+    document.body.append(box); const el = box.firstElementChild, tb = el.querySelector('table');
+    const w = Math.ceil(Math.max(el.getBoundingClientRect().width, el.scrollWidth, tb ? tb.getBoundingClientRect().width + 36 : 0) * 1.15) + 80, hh = Math.ceil(Math.max(el.getBoundingClientRect().height, el.scrollHeight)) + 2;
+    el.style.width = 'max-content';
     const xml = new XMLSerializer().serializeToString(el); box.remove();
     const img = new Image(); img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${hh}"><foreignObject x="0" y="0" width="${w}" height="${hh}">${xml}</foreignObject></svg>`);
     await img.decode();
     const sc = 2, cv = document.createElement('canvas'); cv.width = w * sc; cv.height = hh * sc; const cx = cv.getContext('2d'); cx.fillStyle = '#fff'; cx.fillRect(0, 0, cv.width, cv.height); cx.scale(sc, sc); cx.drawImage(img, 0, 0);
-    return await new Promise((res, rej) => cv.toBlob(b => b ? res(b) : rej(new Error('The picture could not be made.')), 'image/png'));
+    /* the picture is drawn with room to spare (fonts can render wider in an image), then trimmed to the calendar */
+    let out = cv; try { const W0 = cv.width, H0 = cv.height, px = cx.getImageData(0, 0, W0, H0).data; let mx = 0, my = 0;
+      for (let y = 0; y < H0; y += 2) for (let x = W0 - 1; x > mx; x--) { const k = (y * W0 + x) * 4; if (px[k] < 245 || px[k + 1] < 245 || px[k + 2] < 245) { mx = x; if (y > my) my = y; break; } }
+      for (let y = H0 - 1; y > my; y--) { let hit = false; for (let x = 0; x < mx; x += 2) { const k = (y * W0 + x) * 4; if (px[k] < 245 || px[k + 1] < 245 || px[k + 2] < 245) { hit = true; break; } } if (hit) { my = y; break; } }
+      const pad = 18 * sc, cw = Math.min(W0, mx + pad), ch = Math.min(H0, my + pad);
+      if (cw < W0 || ch < H0) { out = document.createElement('canvas'); out.width = cw; out.height = ch; out.getContext('2d').drawImage(cv, 0, 0); } } catch { }
+    return await new Promise((res, rej) => out.toBlob(b => b ? res(b) : rej(new Error('The picture could not be made.')), 'image/png'));
   })();
   const dl = async () => { try { const b = await make, a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = bkFileName(title) + '.png'; document.body.append(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500); toast('This browser doesn’t allow copying pictures, so the picture was downloaded instead.'); } catch (e) { toast('Couldn’t make the picture: ' + (e.message || e), true); } };
   try { if (!window.ClipboardItem || !navigator.clipboard?.write) throw 0; navigator.clipboard.write([new ClipboardItem({ 'image/png': make })]).then(() => toast('Calendar copied as a picture: paste it into Outlook, Teams or a chat.'), dl); } catch { dl(); }
@@ -12895,7 +12903,7 @@ async function poll() {
 }
 
 /* ============================== filtering ============================== */
-const APP = { title: "Blasters Deck", version: "3.141.2", released: "2026-12-12" };
+const APP = { title: "Blasters Deck", version: "3.141.3", released: "2026-12-12" };
 const BASE_DIMS = { status: "status_column", desig: "designation_column", client: "client_column", mode: "mode_column" };
 const STANDARD_STATUSES = ["Active", "Manager", "OJT", "Bench", "New", "Projected", "Left", "Moved"];
 const TILE_ORDER = ["Active", "Manager", "OJT", "Bench", "New", "Projected"];
@@ -21644,6 +21652,7 @@ window.bdSearch = (() => {
 /* v3.96.0: "What's new" once per person after each update (remembered in the database); again from More or the bell */
 window.bdWhatsNew = (() => {
   const NOTES = [
+    { v: '3.141.3', items: [['🖼', 'Whole calendar in the picture', 'Copy as picture no longer cuts off the right side: the picture is made as wide as the whole calendar, then trimmed to fit.']] },
     { v: '3.141.2', items: [['🧭', 'Controls in the report header', 'The Backup report controls (cycle, show, names, late comings, copy / download) now sit inside the grey title row of the report, next to its title, in one slim line.']] },
     { v: '3.141.1', items: [['🧭', 'Backup report toolbar on the page', 'The Backup report settings are no longer hidden behind the Options button. They sit on the page in one row: Cycle (with ‹ ›), Show, Names, Late comings and Copy / download on the right.']] },
     { v: '3.141.0', items: [['🤝', 'Team cover', 'Seat shown live is now called Team cover: covered within the team, no name recorded. The new name is used in the backup box, the quick pop-up, the calendar, reports, copies, Excel and the profile. Team cover asks for no name and saves in one click. Days saved before keep working and simply show the new name.']] },
