@@ -15,7 +15,7 @@
 <meta name="apple-mobile-web-app-title" content="Blasters Deck">
 <meta name="application-name" content="Blasters Deck">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<title>Blasters Deck · 3.128.0</title>
+<title>Blasters Deck · 3.129.0</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
 :root {
@@ -6960,7 +6960,7 @@ function mutate(desc, fn, opts = {}) {
   LOG_CTX = false;
   for (const r of S.rows) { r._s = null; r._dp = null; }
   S.ver++;
-  if (res !== false) { S.changes.push({ t: new Date(), desc }); S.lastChange = Date.now(); schedulePendingSave(); }
+  if (res !== false) { S.changes.push({ t: new Date(), desc }); S.lastChange = Date.now(); schedulePendingSave(); try { if (!window.__tdUndoing) window.dispatchEvent(new CustomEvent('td:attchange', { detail: { desc: String(desc || 'Attendance change') } })); } catch { } }   /* v3.129.0: for the top-bar Undo */
   else S.undo.pop();
   render();
   return res;
@@ -12098,7 +12098,7 @@ return {
   ovDate: v => { if (v !== undefined) { OVP.d = v && v !== isoDate(TODAY) ? v : null; OVP.all = false; } return isoDate(ovDay()); },
   overviewStats, decisionStats: () => { try { return decisionStats(); } catch (e) { console.error(e); return null; } }, ovPeriod: v => { if (v) { OVP.p = v; OVP.all = false; try { localStorage.setItem('td_ovp', v); } catch { } } return OVP.p; },
   todayStats: () => { if (S.status !== 'ready' || !S.ctx) return null; const rows = D().byMonth.get(TODAY_MS) || [], i = TODAY.getUTCDate() - 1, cats = rows.map(r => catOf(r.days[i])); return { full: cats.filter(c => c === 'approved' || c === 'sick' || c === 'unplanned').length, half: cats.filter(c => c === 'half').length, late: cats.filter(c => c === 'late').length, tracked: rows.length }; }, redraw: () => { if (active()) render(); }, state: () => S, dirty: () => S.changes.length,
-  prepareSignOut, save: () => save(), undo: () => undo(), toggleAuto: () => { setAuto(!S.auto); if (S.auto) autoTick(); }, setAutoSync: on => { setAuto(on); if (S.auto) autoTick(); }, canWrite: attCanWrite,
+  prepareSignOut, save: () => save(), undo: () => undo(), undoLen: () => S.undo.length, toggleAuto: () => { setAuto(!S.auto); if (S.auto) autoTick(); }, setAutoSync: on => { setAuto(on); if (S.auto) autoTick(); }, canWrite: attCanWrite,
   syncInfo: () => { const d = D(true), sc = scopeCounts(); return { fileName: S.fileName, changes: S.changes.length, undoLen: S.undo.length, saving: S.saving, auto: S.auto, autoErr: S.autoErr, autoAt: S.autoAt, diskChanged: S.diskChanged, rows: S.rows.length, people: d.people.size, monthFrom: d.months[0], monthTo: d.latestMonth, unmatched: sc.unmatched, hasRoster: hasRoster() }; },
 };
 
@@ -12555,7 +12555,7 @@ async function poll() {
 }
 
 /* ============================== filtering ============================== */
-const APP = { title: "Blasters Deck", version: "3.128.0", released: "2026-12-12" };
+const APP = { title: "Blasters Deck", version: "3.129.0", released: "2026-12-12" };
 const BASE_DIMS = { status: "status_column", desig: "designation_column", client: "client_column", mode: "mode_column" };
 const STANDARD_STATUSES = ["Active", "Manager", "OJT", "Bench", "New", "Projected", "Left", "Moved"];
 const TILE_ORDER = ["Active", "Manager", "OJT", "Bench", "New", "Projected"];
@@ -21218,6 +21218,7 @@ window.bdSearch = (() => {
 /* v3.96.0: "What's new" once per person after each update (remembered in the database); again from More or the bell */
 window.bdWhatsNew = (() => {
   const NOTES = [
+    { v: '3.129.0', items: [['↶', 'Undo, anywhere', 'A new Undo button in the top bar keeps your last 5 changes: employee edits, bulk changes, people added or deleted, seat changes and attendance. Click it to see them and undo the newest, or go back several at once. Ctrl + Shift + Z undoes the newest.']] },
     { v: '3.128.0', items: [['📅', 'Dates asked for when the status changes', 'Changing someone to Left (or Resigned, Relieved and the like) asks for their left date; changing them to Active (billed) asks for their live date. The date goes into the form, then Save changes keeps it. A backfill from Seat roster records the new person’s live date too, and the seat question starts on the left date.'], ['📌', 'Missing dates in My tasks', 'Left people without a left date, and billed people without a live date, show up in My tasks. Open lists them with a date box each (and one date for several), and saves them all at once.']] },
     { v: '3.127.0', items: [['⭕', 'Activity rings', 'The circle in the Overview band is now three rings: present (green, with the % in the middle), on leave (red) and late (amber). Hover for the exact numbers. On weekends the rings rest in teal with a 🌴.'], ['🌤', 'Weather in the band', 'Your city’s weather in °C and °F. Click it to see up to 5 cities you pick (search any city in the world), use your current location, and choose which one shows in the band. Saved to your account.']] },
     { v: '3.126.1', items: [['📈', 'Trends moved to Reports', 'Trends is now a section of Reports (Reports ▾ › Trends). The 🧠 button is gone from the top bar.'], ['🔔', 'One notifications panel', 'Notifications and Activity are one panel: the filters and the full Activity log sit in one row. What’s new and Troubleshoot are at the bottom of the panel instead of in the top bar.'], ['🕒', 'Steady band', 'The world clocks no longer blink, the date and Day / Week / Month controls keep their place and size, and Back on / Tracked are gone from the band.']] },
@@ -23599,5 +23600,82 @@ html body #pinnedHeader header.top #tsBtn, html body #pinnedHeader header.top #w
 .fd-row .input { width:100% !important; min-width:0 !important; max-width:100% !important; box-sizing:border-box; } .fd-list { overflow-x:hidden; }
 .fd-row b { display:block; font-size:13.5px; } .fd-row small { display:block; font-size:11.5px; color:var(--muted,#64748b); }
 </style>
+<style id="undo129">
+/* v3.129.0: one Undo for the last 5 changes, anywhere */
+.ud-btn { position:relative; }
+.ud-btn[disabled] { opacity:.45; cursor:default; }
+.ud-btn .ud-n { position:absolute; top:-3px; right:-3px; min-width:16px; height:16px; line-height:16px; padding:0 4px; border-radius:8px; font-size:10px; font-weight:800; background:#534ab7; color:#fff; text-align:center; }
+#udPanel { position:fixed; z-index:2100; width:440px; max-width:calc(100vw - 20px); background:var(--surface,#fff); border:1px solid #e3e5ec; border-radius:16px; box-shadow:0 16px 40px rgba(17,24,39,.16); padding:10px; display:none; }
+#udPanel.on { display:block; }
+#udPanel h6 { margin:4px 6px 8px; font-size:11px; font-weight:700; letter-spacing:.05em; text-transform:uppercase; color:var(--muted,#64748b); }
+.ud-row { display:grid; grid-template-columns:24px minmax(0,1fr) auto; gap:10px; align-items:center; padding:8px; border-radius:10px; }
+.ud-row:hover { background:var(--surface-2,#f3f4f7); } .ud-row .ic { text-align:center; } .ud-row b { display:block; font-size:13px; font-weight:600; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; } .ud-row small { display:block; font-size:11.5px; color:var(--muted,#64748b); }
+.ud-row button { appearance:none; font:inherit; font-size:12px; font-weight:650; border:1px solid #e3e5ec; background:var(--surface,#fff); border-radius:8px; padding:4px 10px; cursor:pointer; white-space:nowrap; } .ud-row button:hover { border-color:#534ab7; color:#3c3489; }
+.ud-note { font-size:11.5px; color:var(--muted,#64748b); margin:8px 6px 2px; }
+:root[data-theme="dark"] #udPanel { border-color:#2a2f3a; }
+</style>
+<script>
+(() => {
+  const MAX = 5, ST = [];   /* newest last: { kind:'emp'|'att', label, at, run } */
+  const nmOf = r => r ? (gs(r, 'name_column') || String(r.id)) : '';
+  const rowOf = id => (state.rows || []).find(x => String(x.id) === String(id));
+  const colLab = n => ((state.cols || []).find(c => c.name === n) || {}).label || n;
+  const push = e => { ST.push({ at: Date.now(), ...e }); while (ST.length > MAX) ST.shift(); paint(); };
+  let undoing = false;
+  /* record employee saves: edit, bulk change, add, delete (values as they were just before) */
+  const wrap = () => { if (typeof api !== 'function' || api.__ud) return; const orig = api;
+    const w = async function (method, path, body) {
+      if (undoing || !/^(PUT|POST|DELETE)$/.test(method) || !/^\/api\/(rows|bulk)/.test(path)) return orig(method, path, body);
+      let snap = null;
+      try {
+        if (method === 'PUT' && /^\/api\/rows\//.test(path)) { const id = decodeURIComponent(path.split('/')[3].split('?')[0]), r = rowOf(id); if (r && body && body.values) snap = { t: 'put', id, name: nmOf(r), old: Object.fromEntries(Object.keys(body.values).map(k => [k, g(r, k) ?? null])) }; }
+        else if (method === 'POST' && path === '/api/bulk' && body && Array.isArray(body.updates)) { snap = { t: 'bulk', note: body.note || '', old: body.updates.map(u => { const r = rowOf(u.id); return r ? { id: u.id, name: nmOf(r), values: Object.fromEntries(Object.keys(u.values || {}).map(k => [k, g(r, k) ?? null])) } : null; }).filter(Boolean) }; }
+        else if (method === 'POST' && path === '/api/rows') snap = { t: 'add' };
+        else if (method === 'DELETE' && /^\/api\/rows\//.test(path)) { const id = decodeURIComponent(path.split('/')[3].split('?')[0]), r = rowOf(id); if (r) snap = { t: 'del', id, name: nmOf(r), values: Object.fromEntries((state.cols || []).filter(c => !c.auto).map(c => [c.name, g(r, c.name) ?? null]).filter(([, v]) => v != null && v !== '')) }; }
+      } catch { snap = null; }
+      const res = await orig(method, path, body);
+      try {
+        if (snap && snap.t === 'put') { const ks = Object.keys(snap.old); push({ kind: 'emp', label: 'Edited ' + snap.name + ': ' + ks.slice(0, 3).map(colLab).join(', ') + (ks.length > 3 ? ' and more' : ''), run: async () => { const r = rowOf(snap.id); await orig('PUT', '/api/rows/' + encodeURIComponent(snap.id), { values: snap.old, etag: r && r.etag }); } }); }
+        else if (snap && snap.t === 'bulk' && snap.old.length) push({ kind: 'emp', label: snap.note ? snap.note.slice(0, 90) : 'Changed ' + snap.old.length + (snap.old.length === 1 ? ' person' : ' people'), run: async () => { await orig('POST', '/api/bulk', { updates: snap.old.map(o => ({ id: o.id, values: o.values })), note: 'Undo: ' + (snap.note || 'bulk change') }); } });
+        else if (snap && snap.t === 'add') { const row = res && (res.row || res); const id = row && (row.id ?? null); if (id != null) push({ kind: 'emp', label: 'Added ' + (body && body.values && state.schema ? (body.values[state.schema.name_column] || id) : id), run: async () => { const r = rowOf(id); await orig('DELETE', '/api/rows/' + encodeURIComponent(id) + '?etag=' + encodeURIComponent((r && r.etag) || '')); } }); }
+        else if (snap && snap.t === 'del') push({ kind: 'emp', label: 'Deleted ' + snap.name, run: async () => { await orig('POST', '/api/rows', { values: snap.values }); } });
+      } catch (e) { console.warn('undo record', e); }
+      return res;
+    };
+    w.__ud = true; window.api = w; };
+  wrap(); setTimeout(wrap, 1500);
+  /* attendance changes (its own undo list; we undo from the top, newest first) */
+  addEventListener('td:attchange', e => { if (undoing) return; push({ kind: 'att', label: (e.detail && e.detail.desc) || 'Attendance change', run: async () => { if (!(window.ATT && ATT.undoLen && ATT.undoLen() > 0)) throw new Error('This attendance change can no longer be undone here.'); window.__tdUndoing = true; try { ATT.undo(); } finally { window.__tdUndoing = false; } } }); });
+  /* undo the newest n entries, newest first */
+  async function undoTo(i) {
+    if (undoing) return; undoing = true; let done = 0;
+    try { while (ST.length > i) { const e = ST[ST.length - 1]; await e.run(); ST.pop(); done++; }
+      if (ST.some(x => x.kind === 'emp') || done) { try { await loadData(true); } catch { } }
+      toast(done === 1 ? 'Undone.' : done + ' changes undone.'); }
+    catch (e) { toast('Couldn’t undo: ' + (e.message || e), true); try { await loadData(true); } catch { } }
+    finally { undoing = false; paint(); if (panel.classList.contains('on')) drawP(); }
+  }
+  /* the button (left of the tools) and its list */
+  let btn = null;
+  const ensure = () => { const hd = document.querySelector('#pinnedHeader header.top'); if (!hd) return; if (!btn) { btn = document.createElement('button'); btn.type = 'button'; btn.id = 'udBtn'; btn.className = 'btn ghost bell ud-btn'; btn.title = 'Undo your last changes (up to 5)'; btn.setAttribute('aria-label', 'Undo');
+      btn.innerHTML = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg><span class="ud-n" hidden></span>';
+      btn.onclick = e => { e.stopPropagation(); panel.classList.contains('on') ? closeP() : openP(); }; }
+    const tray = document.getElementById('toolTray'); if (tray && btn.parentElement !== tray.parentElement) tray.parentElement.insertBefore(btn, tray); else if (!tray && btn.parentElement !== hd) hd.append(btn); paint(); };
+  setInterval(ensure, 1000); ensure();
+  function paint() { if (!btn) return; const n = ST.length, sp = btn.querySelector('.ud-n'); btn.disabled = !n; sp.hidden = !n; sp.textContent = String(n); btn.title = n ? 'Undo: ' + ST[n - 1].label : 'Nothing to undo yet'; }
+  const panel = document.createElement('div'); panel.id = 'udPanel'; panel.setAttribute('role', 'dialog'); panel.setAttribute('aria-label', 'Undo'); document.body.append(panel);
+  panel.addEventListener('click', e => e.stopPropagation()); document.addEventListener('click', () => closeP()); document.addEventListener('keydown', e => { if (e.key === 'Escape') closeP();
+    if ((e.ctrlKey || e.metaKey) && e.shiftKey && (e.key === 'z' || e.key === 'Z') && ST.length && !/INPUT|TEXTAREA|SELECT/.test((document.activeElement || {}).tagName || '')) { e.preventDefault(); undoTo(ST.length - 1); } });
+  function closeP() { panel.classList.remove('on'); }
+  function openP() { if (!ST.length) return; panel.classList.add('on'); drawP(); const r = btn.getBoundingClientRect(), w = panel.offsetWidth || 380; panel.style.top = Math.round(r.bottom + 8) + 'px'; panel.style.left = Math.round(Math.max(10, Math.min(innerWidth - w - 10, r.right - w))) + 'px'; }
+  const ago = t => { const m = Math.round((Date.now() - t) / 60000); return m < 1 ? 'just now' : m < 60 ? m + ' min ago' : Math.round(m / 60) + ' h ago'; };
+  function drawP() {
+    panel.replaceChildren(); const h6 = document.createElement('h6'); h6.textContent = 'Undo · last ' + ST.length + (ST.length === 1 ? ' change' : ' changes'); panel.append(h6);
+    ST.slice().reverse().forEach((e, k) => { const i = ST.length - 1 - k, el = document.createElement('div'); el.className = 'ud-row';
+      el.innerHTML = `<span class="ic" aria-hidden="true">${e.kind === 'att' ? '🗓' : '👤'}</span><span><b></b><small>${e.kind === 'att' ? 'Attendance' : 'People'} · ${ago(e.at)}</small></span>`; el.querySelector('b').textContent = e.label; el.querySelector('b').title = e.label;
+      const b = document.createElement('button'); b.type = 'button'; b.textContent = k === 0 ? 'Undo' : 'Undo this and ' + k + ' newer'; b.onclick = () => undoTo(i); el.append(b); panel.append(el); });
+    const n = document.createElement('p'); n.className = 'ud-note'; n.textContent = 'Undo goes back newest first. Changes to seats undo the person’s pseudo name, not the seat history dates. Ctrl + Shift + Z undoes the newest.'; panel.append(n); }
+})();
+</script>
 </body>
 </html>
