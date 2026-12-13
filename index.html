@@ -15,7 +15,7 @@
 <meta name="apple-mobile-web-app-title" content="Blasters Deck">
 <meta name="application-name" content="Blasters Deck">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<title>Blasters Deck · 3.127.0</title>
+<title>Blasters Deck · 3.128.0</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
 :root {
@@ -12555,7 +12555,7 @@ async function poll() {
 }
 
 /* ============================== filtering ============================== */
-const APP = { title: "Blasters Deck", version: "3.127.0", released: "2026-12-12" };
+const APP = { title: "Blasters Deck", version: "3.128.0", released: "2026-12-12" };
 const BASE_DIMS = { status: "status_column", desig: "designation_column", client: "client_column", mode: "mode_column" };
 const STANDARD_STATUSES = ["Active", "Manager", "OJT", "Bench", "New", "Projected", "Left", "Moved"];
 const TILE_ORDER = ["Active", "Manager", "OJT", "Bench", "New", "Projected"];
@@ -13898,6 +13898,9 @@ function tdNeeds0() {
   if (st && st.toSet) out.push({ k: "bk", n: st.toSet, icon: "🛡", text: pl(st.toSet, "backup to set", "backups to set"), hint: "Seats without cover today", go: () => { try { window.ATT && ATT.bkDueNow && ATT.bkDueNow(); } catch { } } });
   let actN = 0; try { if (can("act.items")) actN = actionCounts().actions || 0; } catch { }
   if (actN) out.push({ k: "act", n: actN, icon: "🧾", text: pl(actN, "employee record to fix", "employee records to fix"), hint: "Missing or wrong details", go: () => openActionCenter("actions") });
+  try { if (window.tdMissingDates && can("emp.edit")) { const L = tdMissingDates('left'), V = tdMissingDates('live');   /* v3.128.0 */
+    if (L.length) out.push({ k: "ldate", n: L.length, icon: "📅", text: pl(L.length, "left date to add", "left dates to add"), hint: "Marked Left, no left date yet", go: () => tdFillDates('left') });
+    if (V.length) out.push({ k: "vdate", n: V.length, icon: "🟢", text: pl(V.length, "live date to add", "live dates to add"), hint: "Billed, no live date yet", go: () => tdFillDates('live') }); } } catch { }
   if (!decide && c.own) out.push({ k: "own", n: c.own, icon: "⏳", text: pl(c.own, "of your requests is waiting", "of your requests are waiting"), hint: "Waiting for an admin to approve", go: open("own"), info: true });
   return out;
 }
@@ -21215,6 +21218,7 @@ window.bdSearch = (() => {
 /* v3.96.0: "What's new" once per person after each update (remembered in the database); again from More or the bell */
 window.bdWhatsNew = (() => {
   const NOTES = [
+    { v: '3.128.0', items: [['📅', 'Dates asked for when the status changes', 'Changing someone to Left (or Resigned, Relieved and the like) asks for their left date; changing them to Active (billed) asks for their live date. The date goes into the form, then Save changes keeps it. A backfill from Seat roster records the new person’s live date too, and the seat question starts on the left date.'], ['📌', 'Missing dates in My tasks', 'Left people without a left date, and billed people without a live date, show up in My tasks. Open lists them with a date box each (and one date for several), and saves them all at once.']] },
     { v: '3.127.0', items: [['⭕', 'Activity rings', 'The circle in the Overview band is now three rings: present (green, with the % in the middle), on leave (red) and late (amber). Hover for the exact numbers. On weekends the rings rest in teal with a 🌴.'], ['🌤', 'Weather in the band', 'Your city’s weather in °C and °F. Click it to see up to 5 cities you pick (search any city in the world), use your current location, and choose which one shows in the band. Saved to your account.']] },
     { v: '3.126.1', items: [['📈', 'Trends moved to Reports', 'Trends is now a section of Reports (Reports ▾ › Trends). The 🧠 button is gone from the top bar.'], ['🔔', 'One notifications panel', 'Notifications and Activity are one panel: the filters and the full Activity log sit in one row. What’s new and Troubleshoot are at the bottom of the panel instead of in the top bar.'], ['🕒', 'Steady band', 'The world clocks no longer blink, the date and Day / Week / Month controls keep their place and size, and Back on / Tracked are gone from the band.']] },
     { v: '3.126.0', items: [['🪑', 'Billed means Active', 'A person is billed only while their status is Active and they hold a live seat. When someone with a seat stops being Active, the dashboard asks: keep the seat for a backfill (give it to someone now, or leave it vacant) or remove the seat (billing for it stops from that date). Either way the seat is taken off them.'], ['🕒', 'Today and the world clocks in the band', 'The Overview band shows today’s date (US Eastern) and the IST / ET / CT / MT / PT clocks with Convert. Other pages keep the clocks at the bottom.'], ['➡️', 'Action center moved', 'Action center is now at the end of the menu, next to Settings, with the other admin pages.']] },
@@ -22918,6 +22922,7 @@ html body #pageSummary .ovl-rz { position:absolute !important; right:3px !import
     const r = _od.call(this, row, ...rest);
     if (row) { try { setTimeout(() => decorate(row, tab || 'overview'), 0); } catch (e) { console.warn(e); } }
     if (row) { try { window.tdSeatWatch && tdSeatWatch(row); } catch (e) { console.warn(e); } }
+    try { setTimeout(() => window.tdDatePrompts && tdDatePrompts(row), 0); } catch (e) { console.warn(e); }
     return r;
   };
   function decorate(row, tab) {
@@ -23304,7 +23309,7 @@ html body #pageSummary .ovl-rz { position:absolute !important; right:3px !import
     const w = { id: row.id, seat, was, until: 0, t: 0 };
     w.t = setInterval(() => {
       const open = typeof drawerEl !== 'undefined' && drawerEl; if (!open) { if (!w.until) w.until = Date.now() + 20000; else if (Date.now() > w.until) { clearInterval(w.t); return; } }
-      const r = (state.rows || []).find(x => String(x.id) === String(w.id)); if (!r) return;
+      if (!state.schema) return; const r = (state.rows || []).find(x => String(x.id) === String(w.id)); if (!r) return;
       const now = gs(r, 'status_column'), still = String(g(r, pc) ?? '').trim();
       if (!isAct(now) && still) { clearInterval(w.t); watch = null; setTimeout(() => ask(r, still, now), 400); }
     }, 900);
@@ -23317,13 +23322,15 @@ html body #pageSummary .ovl-rz { position:absolute !important; right:3px !import
   }
   async function give(seat, r2, day) {
     BE.setPseudoDates({ from: day, to: day, prevOf: null });
-    try { await api('POST', '/api/bulk', { updates: [{ id: r2.id, values: { [pcol()]: seat } }], note: 'Pseudo name ' + seat + ' → ' + nmOf(r2) + ' from ' + day + ' (backfill)' }); }
+    const lc = window.tdLiveCol ? tdLiveCol() : null, vals = { [pcol()]: seat }; if (lc) { const [y, mo, dd] = day.split('-').map(Number); vals[lc] = Date.UTC(y, mo - 1, dd) / 86400000 + 25569; }   /* v3.128.0: their live date */
+    try { await api('POST', '/api/bulk', { updates: [{ id: r2.id, values: vals }], note: 'Pseudo name ' + seat + ' → ' + nmOf(r2) + ' from ' + day + ' (backfill)' + (lc ? '; live from ' + day : '') }); }
     finally { BE.setPseudoDates(null); }
   }
   function ask(r, seat, now) {
     if (!window.pdlg) return;
     const m = (psnMaster() || []).find(x => String(x.name).toLowerCase() === seat.toLowerCase()) || { name: seat };
-    const dIn = h('input', { class: 'input', type: 'date', value: today(), 'aria-label': 'From' });
+    let def0 = today(); try { const lv = state.schema && state.schema.left_column ? g(r, state.schema.left_column) : null; if (typeof lv === 'number' && isFinite(lv)) def0 = new Date((Math.floor(lv) - 25569) * 86400000).toISOString().slice(0, 10); } catch { }   /* v3.128.0: starts on their left date */
+    const dIn = h('input', { class: 'input', type: 'date', value: def0, 'aria-label': 'From' });
     const keep = h('button', { class: 'btn primary', type: 'button' }, '🔁 Keep the seat for a backfill'), rem = h('button', { class: 'btn danger', type: 'button' }, '🗑 Remove the seat');
     const later = h('button', { class: 'btn ghost', type: 'button', title: 'Decide later in Backups › Seat roster. The seat stays with them, but they are not billed while not Active.' }, 'Decide later');
     const d = pdlg('“' + seat + '” needs a decision', h('div', { class: 'sw-dlg' },
@@ -23518,5 +23525,79 @@ html body #pinnedHeader header.top #tsBtn, html body #pinnedHeader header.top #w
       () => { if (!quiet) toast('Location is blocked for this site. Allow it in the browser, or add your city by name.'); }, { timeout: 10000, maximumAge: 30 * 60000 }); }
 })();
 </script>
+<script>
+/* v3.128.0: status changes ask for their date: Left (or resigned, relieved…) → the left date; Active (billed) → the live date */
+(() => {
+  const LEFT = /^(left|resign(ed|ation)?|terminated|exited|absconded|separated|relieved)\b/i, ACT = /^\s*active\b/i;
+  const liveCol = () => { const c = (state.cols || []).find(c => /\blive\b/i.test(c.name) && (c.type === 'date' || /date|from|since/i.test(c.name))); return c ? c.name : null; };
+  window.tdLiveCol = liveCol;
+  const isoToday = () => { const n = window.tzNow ? tzNow() : new Date(); return n.getFullYear() + '-' + String(n.getMonth() + 1).padStart(2, '0') + '-' + String(n.getDate()).padStart(2, '0'); };
+  const labelOf = name => { const c = (state.cols || []).find(x => x.name === name); return String((c && c.label) || name || '').trim().toLowerCase(); };
+  const norm = t => String(t || '').replace(/\*/g, '').replace(/\s+/g, ' ').trim().toLowerCase();
+  const wrapFor = (d, name) => { if (!name) return null; const want = [labelOf(name), String(name).trim().toLowerCase()];
+    return [...d.querySelectorAll('.fgrid > *')].find(w => { const l = w.querySelector('label, .flabel'); if (!l) return false; const t = norm([...l.childNodes].filter(n => n.nodeType === 3 || (n.tagName && !/BUTTON/.test(n.tagName))).map(n => n.textContent).join('')); return want.includes(t); }); };
+  const inputOf = w => w && w.querySelector('input:not([type=hidden]), select, textarea');
+  const setDate = (w, iso) => { const i = inputOf(w); if (!i) return false; i.value = iso; i.dispatchEvent(new Event('input', { bubbles: true })); i.dispatchEvent(new Event('change', { bubbles: true }));
+    const sec = w.closest('details.emp-sec'); if (sec && sec.classList.contains('ep-ro')) { const b = sec.querySelector(':scope > summary .ep-edit'); if (b) { b.click(); b.click(); } } return true; };
+  function ask(title, text, def, onOk, extra) {
+    const dIn = h('input', { class: 'input', type: 'date', value: def || isoToday(), 'aria-label': title });
+    const ok = h('button', { class: 'btn primary', type: 'button' }, 'Use this date'), skip = h('button', { class: 'btn', type: 'button' }, 'Not now');
+    const d = pdlg(title, h('div', { style: 'min-width:min(440px,84vw)' }, h('p', { style: 'margin:0 0 10px' }, text), h('label', { class: 'psn-dl' }, h('small', {}, 'Date'), dIn), extra || null), [skip, ok]);
+    skip.onclick = () => d.close(); ok.onclick = () => { const v = dIn.value; if (!v) { toast('Pick a date first.', true); return; } d.close(); onOk(v); };
+    setTimeout(() => dIn.focus(), 40);
+  }
+  /* v3.128.0: who is missing a date: Left without a left date, billed (Active on a seat) without a live date */
+  const emptyV = v => v == null || v === '' || (typeof v === 'number' && !isFinite(v));
+  window.tdMissingDates = kind => { try { const sch = state.schema; if (!sch || !Array.isArray(state.rows)) return [];
+      if (kind === 'left') { const c = sch.left_column; if (!c) return []; return state.rows.filter(r => LEFT.test(String(gs(r, 'status_column') || '')) && emptyV(g(r, c))); }
+      const c = liveCol(); if (!c) return [];
+      return state.rows.filter(r => ACT.test(String(gs(r, 'status_column') || '')) && emptyV(g(r, c)) && (() => { const st = window.tdSeatOf ? tdSeatOf(r) : null; return st && st.billed != null ? st.billed : true; })()); } catch { return []; } };
+  window.tdFillDates = kind => {
+    const rows = tdMissingDates(kind), col = kind === 'left' ? (state.schema || {}).left_column : liveCol(); if (!col || !rows.length) { toast('Nothing to fill in.'); return; }
+    const lab = (state.cols.find(c => c.name === col) || {}).label || col, ins = new Map();
+    const list = h('div', { class: 'fd-list' }, ...rows.slice(0, 200).map(r => { const i = h('input', { class: 'input', type: 'date', 'aria-label': lab + ' for ' + (gs(r, 'name_column') || r.id) }); ins.set(r, i);
+      return h('div', { class: 'fd-row' }, h('div', {}, h('b', {}, gs(r, 'name_column') || String(r.id)), h('small', {}, [r.id, gs(r, 'status_column'), gs(r, 'client_column')].filter(Boolean).join(' · '))), i); }));
+    const all = h('input', { class: 'input', type: 'date', 'aria-label': 'Same date for everyone' });
+    const fill = h('button', { class: 'btn', type: 'button', onclick: () => { if (!all.value) { toast('Pick a date first.', true); return; } ins.forEach(i => { if (!i.value) i.value = all.value; }); } }, 'Fill the empty ones');
+    const save = h('button', { class: 'btn primary', type: 'button' }, 'Save dates'), cancel = h('button', { class: 'btn', type: 'button' }, 'Close');
+    const d = pdlg((kind === 'left' ? 'Left dates' : 'Live dates') + ' to add · ' + rows.length, h('div', { style: 'min-width:min(560px,88vw)' },
+      h('p', { class: 'set-hint', style: 'margin:0 0 10px' }, kind === 'left' ? 'These people are marked Left but have no ' + lab + '.' : 'These people are billed (Active on a seat) but have no ' + lab + '.'),
+      h('div', { class: 'fd-all' }, h('small', {}, 'Same date for several?'), all, fill), list), [cancel, save]);
+    cancel.onclick = () => d.close();
+    save.onclick = async () => { const ups = []; ins.forEach((i, r) => { if (i.value) { const [y, m, dd] = i.value.split('-').map(Number); ups.push({ id: r.id, values: { [col]: Date.UTC(y, m - 1, dd) / 86400000 + 25569 } }); } });
+      if (!ups.length) { toast('Fill in at least one date.', true); return; } save.disabled = true;
+      try { await api('POST', '/api/bulk', { updates: ups, note: lab + ' added for ' + ups.length + (ups.length === 1 ? ' person' : ' people') }); await loadData(true); d.close(); toast(lab + ' saved for ' + ups.length + (ups.length === 1 ? ' person.' : ' people.')); }
+      catch (e) { save.disabled = false; toast(e.message || String(e), true); } };
+  };
+  window.tdDatePrompts = row => {
+    const d = typeof drawerEl !== 'undefined' ? drawerEl : null; if (!d || d.dataset.dp) return; d.dataset.dp = '1';
+    const sch = state.schema || {}, sw0 = wrapFor(d, sch.status_column); const si0 = inputOf(sw0); if (!si0) return;
+    let prev = si0.value;
+    d.addEventListener('change', e => {   /* on the whole record: the form may redraw the Status field */
+      const sw = wrapFor(d, sch.status_column), si = inputOf(sw); if (!si || !(e.target === si || (sw && sw.contains(e.target)))) return;
+      const now = si.value, was = prev; prev = now; if (now === was) return;
+      const nm = (row && (gs(row, 'name_column') || row.id)) || 'This person';
+      if (LEFT.test(now) && !LEFT.test(was)) {
+        const lw = wrapFor(d, sch.left_column);
+        if (!lw) { toast('Add a Left date field in Settings › Fields to record when people leave.', true); return; }
+        const cur = inputOf(lw) && inputOf(lw).value;
+        ask('When did ' + nm + ' leave?', 'Status set to ' + now + '. This date goes into ' + (labelOf(sch.left_column) ? (state.cols.find(c => c.name === sch.left_column) || {}).label || sch.left_column : 'the left date') + '. Press Save changes afterwards.', cur || isoToday(), v => { setDate(lw, v); toast('Left date set to ' + v + '. Press Save changes to keep it.'); });
+      } else if (ACT.test(now) && !ACT.test(was)) {
+        const lc = liveCol(), lw = wrapFor(d, lc);
+        if (!lw) { ask('When does ' + nm + ' go live?', 'Active means billed. There is no Live date field yet, so this date can’t be kept: add a date field named “Live Date” in Settings › Fields and it will be filled in from now on.', isoToday(), () => { }, null); return; }
+        const cur = inputOf(lw) && inputOf(lw).value;
+        ask('When does ' + nm + ' go live?', 'Active means billed from this date. It goes into ' + ((state.cols.find(c => c.name === lc) || {}).label || lc) + '. Press Save changes afterwards.', cur || isoToday(), v => { setDate(lw, v); toast('Live date set to ' + v + '. Press Save changes to keep it.'); });
+      }
+    });
+  };
+})();
+</script>
+<style>
+.fd-all { display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:10px; } .fd-all small { color:var(--muted,#64748b); font-size:12px; } .fd-all .input { width:170px; }
+.fd-list { display:grid; gap:2px; max-height:52vh; overflow:auto; border:1px solid #e7e9f1; border-radius:12px; padding:4px; }
+.fd-row { display:grid; grid-template-columns:minmax(0,1fr) 170px; gap:10px; align-items:center; padding:7px 10px; border-radius:8px; } .fd-row:hover { background:var(--surface-2,#f6f7f9); }
+.fd-row .input { width:100% !important; min-width:0 !important; max-width:100% !important; box-sizing:border-box; } .fd-list { overflow-x:hidden; }
+.fd-row b { display:block; font-size:13.5px; } .fd-row small { display:block; font-size:11.5px; color:var(--muted,#64748b); }
+</style>
 </body>
 </html>
