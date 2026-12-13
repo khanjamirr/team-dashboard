@@ -15,7 +15,7 @@
 <meta name="apple-mobile-web-app-title" content="Blasters Deck">
 <meta name="application-name" content="Blasters Deck">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<title>Blasters Deck · 3.142.1</title>
+<title>Blasters Deck · 3.142.3</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
 :root {
@@ -11137,6 +11137,7 @@ function mountBackupReport(body) {
       SEAT = bkSeatData(BKR.month, BKR.client, BKR.sub, RG, BKR.names);
       const spanTxt = BKR.span === 'cycle' ? 'Month · ' + cycRange(BKR.month) : (BKR.span === 'week' ? 'Week · ' : 'Day · ') + bkRangeLabel(RG);
       body.querySelector('#bkrSheet').innerHTML = `<div class="bkg-title">${esc(gTitle)}</div><p class="sm muted" style="text-align:center;margin:-6px 0 10px">${esc(spanTxt)} · ${SEAT.rows.length} ${SEAT.rows.length === 1 ? 'seat' : 'seats'}</p><div class="bks-wrap">${bkSeatHTML(SEAT)}</div>${bkSeatLegend()}`;
+      body.querySelectorAll('[data-bks-vc]').forEach(el => { const go = () => bkSeatVacant(el.dataset.bksVc, el.dataset.iso, SEAT, draw); el.addEventListener('click', go); el.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } }); });
       body.querySelectorAll('[data-bks-k]').forEach(el => { const go = () => bkQuick(el, el.dataset.bksK, el.dataset.iso, draw); el.addEventListener('click', go); el.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } }); });
     }
     /* v3.141.2: the controls sit inside the report's own title row */
@@ -11513,12 +11514,12 @@ function bkCalPicture(C, title, names, html) {
   try { if (!window.ClipboardItem || !navigator.clipboard?.write) throw 0; navigator.clipboard.write([new ClipboardItem({ 'image/png': make })]).then(() => toast('Calendar copied as a picture: paste it into Outlook, Teams or a chat.'), dl); } catch { dl(); }
 }
 /* v3.142.0: Seat grid: one row per pseudo name (seat), one column per day, a short code in each cell */
-const BKS_CODES = [['P', 'Present'], ['BK', 'Backup'], ['AB', 'Absent, no backup'], ['HD', 'Half day'], ['H', 'Holiday'], ['WO', 'Week off'], ['NU', 'Backup not updated']];
-const BKS_COL = { P: ['#27500A', '#EAF3DE'], BK: ['#085041', '#E1F5EE'], AB: ['#791F1F', '#FCEBEB'], HD: ['#3C3489', '#EEEDFE'], H: ['#633806', '#FAEEDA'], WO: ['#6B7280', '#F1F2F5'], NU: ['#633806', '#FAC775'], '–': ['#9CA3AF', '#F7F7F8'], '!': ['#B42318', '#FFF4F2'] };
+const BKS_CODES = [['P', 'Present'], ['BK', 'Backup'], ['AB', 'Absent, no backup'], ['HD', 'Half day'], ['H', 'Holiday'], ['WO', 'Week off'], ['NU', 'Backup not updated'], ['VC', 'Vacant: nobody on this seat that day'], ['SR', 'Seat removed']];
+const BKS_COL = { P: ['#27500A', '#EAF3DE'], BK: ['#085041', '#E1F5EE'], AB: ['#791F1F', '#FCEBEB'], HD: ['#3C3489', '#EEEDFE'], H: ['#633806', '#FAEEDA'], WO: ['#6B7280', '#F1F2F5'], NU: ['#633806', '#FAC775'], SR: ['#6B7280', '#F7F7F8'], VC: ['#B42318', '#FFF4F2'] };
 function bkSeatCode(c) {
   if (!c) return '';
-  if (c.noTag) return '!';
-  if (c.cls === 'sr') return '–';
+  if (c.noTag) return 'VC';   /* v3.142.2: vacant seat (was “!”) */
+  if (c.cls === 'sr') return 'SR';
   if (c.t === 'H') return 'H';
   if (c.leave || /split/.test(c.x || '')) {
     if (/split/.test(c.x || '') || catOf(c.code) === 'half') return 'HD';
@@ -11531,9 +11532,30 @@ function bkSeatCode(c) {
 }
 function bkSeatData(cycle, client, sub, range, names) {
   const G = bkGridData(cycle, client, sub, range, true);
-  const rows = G.people.map(P => ({ label: names === 'real' ? (P.name || P.pseudo || '—') : (P.pseudo || P.name), other: names === 'real' ? (P.pseudo || '') : (P.name || ''), client: [P.client, P.sub].filter(Boolean).join(' › '), cells: P.cells.map(c => ({ v: bkSeatCode(c), key: c && c.key, iso: c && c.iso, leave: !!(c && c.leave), tip: c && c.title })) }));
+  const rows = G.people.map(P => ({ seat: P.pseudo || '', label: names === 'real' ? (P.name || P.pseudo || '—') : (P.pseudo || P.name), other: names === 'real' ? (P.pseudo || '') : (P.name || ''), client: [P.client, P.sub].filter(Boolean).join(' › '), cells: P.cells.map(c => ({ v: bkSeatCode(c), key: c && c.key, iso: c && c.iso, leave: !!(c && c.leave), tip: c && c.title })) }));
   rows.sort((a, b) => String(a.label).localeCompare(String(b.label), undefined, { sensitivity: 'base' }));
   return { days: G.days, rows };
+}
+/* v3.142.3: a vacant day (VC) offers the fix right there: put someone on the seat from a date, or correct the seat's dates */
+function bkSeatVacant(seat, iso, S, onDone) {
+  const row = S.rows.find(r => r.seat === seat), j0 = row ? row.cells.findIndex(c => c.iso === iso) : -1;
+  let a = j0, b = j0; if (row) { while (a > 0 && ['VC', 'WO', 'H'].includes(row.cells[a - 1].v)) a--; while (a < j0 && row.cells[a].v !== 'VC') a++; while (b < row.cells.length - 1 && ['VC', 'WO', 'H'].includes(row.cells[b + 1].v)) b++; while (b > j0 && row.cells[b].v !== 'VC') b--; }
+  const from = row && a >= 0 ? row.cells[a].iso : iso, to = row && b >= 0 ? row.cells[b].iso : iso, nVc = row ? row.cells.slice(a, b + 1).filter(c => c.v === 'VC').length : 1;
+  const m = (typeof psnMaster === 'function' ? psnMaster() || [] : []).find(x => String(x.name).toLowerCase() === seat.toLowerCase()) || { name: seat };
+  const canEd = !window.PERM || PERM.can('emp.edit');
+  const dIn = h('input', { class: 'input', type: 'date', value: from, 'aria-label': 'From' });
+  const put = h('button', { class: 'btn primary', type: 'button', disabled: !canEd || !window.tdSeatPick || null }, '👤 Put someone on this seat');
+  const fix = h('button', { class: 'btn', type: 'button', disabled: !window.psnHistory || null }, '🕘 Fix the seat dates');
+  const later = h('button', { class: 'btn ghost', type: 'button' }, 'Leave it vacant');
+  const d = pdlg('“' + seat + '” is vacant', h('div', { style: 'min-width:min(440px,86vw)' },
+    h('p', { style: 'margin:0 0 10px' }, 'Nobody held this seat ' + (from === to ? 'on ' + bkFmtD(from) : 'from ' + bkFmtD(from) + ' to ' + bkFmtD(to) + ' (' + nVc + ' working ' + (nVc === 1 ? 'day' : 'days') + ')') + ', so ' + (nVc === 1 ? 'that day is' : 'those days are') + ' not billed.'),
+    h('div', { style: 'display:grid;gap:10px' },
+      h('div', { style: 'display:flex;align-items:center;gap:10px;flex-wrap:wrap' }, put, h('label', { class: 'psn-dl', style: 'margin:0' }, h('small', {}, 'from'), dIn)),
+      h('small', { class: 'set-hint', style: 'margin:-4px 0 0' }, 'Pick an active person without a seat; they hold it from this date.'),
+      h('div', {}, fix), h('small', { class: 'set-hint', style: 'margin:-4px 0 0' }, 'Use this if someone did hold the seat but their start or end date is wrong.'))), [h('span', { class: 'grow' }), later]);
+  later.onclick = () => d.close();
+  put.onclick = () => { const day = dIn.value || from; d.close(); try { tdSeatPick(seat, m, day); } catch (e) { toast(e.message || String(e), true); } };
+  fix.onclick = () => { d.close(); try { psnHistory(seat, () => { window.__PSH = undefined; if (onDone) onDone(); }); } catch (e) { toast(e.message || String(e), true); } };
 }
 const bksDay = dt => (dt.getUTCDate()) + '/' + (dt.getUTCMonth() + 1);
 function bkSeatHTML(S, forCopy) {
@@ -11543,8 +11565,8 @@ function bkSeatHTML(S, forCopy) {
   const head = `<tr><th class="nm"${forCopy ? ` style="${bd}padding:4px 8px;background:#f1f3f7;text-align:left"` : ''}>Date</th>${S.days.map(dt => `<th class="${dt.getUTCDay() % 6 === 0 ? 'we' : ''}"${forCopy ? ` style="${bd}padding:4px 6px;background:#f1f3f7;text-align:center;font-weight:600"` : ''}>${bksDay(dt)}</th>`).join('')}</tr>`;
   const ed = !forCopy && canBackup();
   const body = S.rows.map(r => `<tr><th class="nm"${forCopy ? ` style="${bd}padding:4px 8px;text-align:left;white-space:nowrap;font-weight:600"` : ` title="${esc([r.other, r.client].filter(Boolean).join(' · '))}"`}>${esc(r.label)}</th>${r.cells.map(c => {
-    const act = ed && c.leave && c.key ? ` data-bks-k="${esc(c.key)}" data-iso="${c.iso}" role="button" tabindex="0"` : '';
-    return forCopy ? `<td style="${bd}padding:4px 6px;text-align:center;font-weight:600;${st(c.v)}">${esc(c.v)}</td>` : `<td class="c${act ? ' ed' : ''}" style="${st(c.v)}"${c.tip ? ` title="${esc(c.tip)}"` : ''}${act}>${esc(c.v)}</td>`; }).join('')}</tr>`).join('');
+    const act = ed && c.leave && c.key ? ` data-bks-k="${esc(c.key)}" data-iso="${c.iso}" role="button" tabindex="0"` : !forCopy && c.v === 'VC' && r.seat && c.iso ? ` data-bks-vc="${esc(r.seat)}" data-iso="${c.iso}" role="button" tabindex="0" title="Nobody on this seat: click to fix"` : '';
+    return forCopy ? `<td style="${bd}padding:4px 6px;text-align:center;font-weight:600;${st(c.v)}">${esc(c.v)}</td>` : `<td class="c${act ? ' ed' : ''}" style="${st(c.v)}"${c.tip && c.v !== 'VC' ? ` title="${esc(c.tip)}"` : ''}${act}>${esc(c.v)}</td>`; }).join('')}</tr>`).join('');
   return `<table class="bks"${forCopy ? ' style="border-collapse:collapse;font:12px Calibri,Segoe UI,Arial,sans-serif"' : ''}><thead>${head}</thead><tbody>${body}</tbody></table>`;
 }
 function bkSeatLegend(forCopy) {
@@ -11642,7 +11664,7 @@ const BKR137_CSS = `
 .bks thead th.we { color:#94a3b8; }
 .bks th.nm { position:sticky; left:0; z-index:1; background:var(--surface,#fff); text-align:left; padding:5px 12px; font-weight:650; min-width:150px; border-right:1px solid #d7dae3; }
 .bks thead th.nm { z-index:3; background:var(--surface-2,#f4f5f9); }
-.bks td.c { font-weight:700; font-size:11.5px; } .bks td.ed { cursor:pointer; } .bks td.ed:hover { outline:2px solid #534ab7; outline-offset:-2px; }
+.bks td.c { font-weight:700; font-size:11.5px; } .bks td.ed, .bks td[data-bks-vc] { cursor:pointer; } .bks td[data-bks-vc]:hover { outline:2px solid #b42318; outline-offset:-2px; } .bks td.ed:hover { outline:2px solid #534ab7; outline-offset:-2px; }
 .bks-leg { display:flex; flex-wrap:wrap; gap:8px 16px; margin-top:10px; font-size:12px; color:var(--ink-2,#475569); }
 :root[data-theme="dark"] .bks-wrap { border-color:#2a2f3a; } :root[data-theme="dark"] .bks th.nm { background:#151821; }
 
@@ -13000,7 +13022,7 @@ async function poll() {
 }
 
 /* ============================== filtering ============================== */
-const APP = { title: "Blasters Deck", version: "3.142.1", released: "2026-12-12" };
+const APP = { title: "Blasters Deck", version: "3.142.3", released: "2026-12-12" };
 const BASE_DIMS = { status: "status_column", desig: "designation_column", client: "client_column", mode: "mode_column" };
 const STANDARD_STATUSES = ["Active", "Manager", "OJT", "Bench", "New", "Projected", "Left", "Moved"];
 const TILE_ORDER = ["Active", "Manager", "OJT", "Bench", "New", "Projected"];
@@ -21749,6 +21771,8 @@ window.bdSearch = (() => {
 /* v3.96.0: "What's new" once per person after each update (remembered in the database); again from More or the bell */
 window.bdWhatsNew = (() => {
   const NOTES = [
+    { v: '3.142.3', items: [['👤', 'Fix a vacant seat from the grid', 'Click a VC cell in the Seat grid: it says which days the seat was empty and offers Put someone on this seat (from a date you pick, active people without a seat are listed) or Fix the seat dates.']] },
+    { v: '3.142.2', items: [['🪑', 'Vacant seats in the Seat grid', 'A day when nobody held the seat in Seat roster now shows VC (vacant) instead of !, and a removed seat shows SR. Both are in the legend.']] },
     { v: '3.142.1', items: [['🕘', 'Summary is now History', 'In Backups › Backup report the Summary view is called History.']] },
     { v: '3.142.0', items: [['🪑', 'Seat grid', 'A new Seat grid view in the Backup report: one row per pseudo name (seat), one column per day, and a code in each cell: P present, BK backup, AB absent with no backup, HD half day, H holiday, WO week off, NU backup not updated. Click an AB or NU cell to set the backup. Copy / download gives it as a table, a picture or an Excel file with the month and year.']] },
     { v: '3.141.3', items: [['🖼', 'Whole calendar in the picture', 'Copy as picture no longer cuts off the right side: the picture is made as wide as the whole calendar, then trimmed to fit.']] },
