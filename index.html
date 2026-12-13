@@ -15,7 +15,7 @@
 <meta name="apple-mobile-web-app-title" content="Blasters Deck">
 <meta name="application-name" content="Blasters Deck">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<title>Blasters Deck · 3.142.3</title>
+<title>Blasters Deck · 3.142.4</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
 :root {
@@ -11514,21 +11514,20 @@ function bkCalPicture(C, title, names, html) {
   try { if (!window.ClipboardItem || !navigator.clipboard?.write) throw 0; navigator.clipboard.write([new ClipboardItem({ 'image/png': make })]).then(() => toast('Calendar copied as a picture: paste it into Outlook, Teams or a chat.'), dl); } catch { dl(); }
 }
 /* v3.142.0: Seat grid: one row per pseudo name (seat), one column per day, a short code in each cell */
-const BKS_CODES = [['P', 'Present'], ['BK', 'Backup'], ['AB', 'Absent, no backup'], ['HD', 'Half day'], ['H', 'Holiday'], ['WO', 'Week off'], ['NU', 'Backup not updated'], ['VC', 'Vacant: nobody on this seat that day'], ['SR', 'Seat removed']];
+const BKS_CODES = [['P', 'Present'], ['AB', 'Absent'], ['H', 'Holiday'], ['WO', 'Week off'], ['BK', 'Backup'], ['VC', 'Vacant: nobody on this seat'], ['SR', 'Seat removed']];   /* v3.142.4: only P, AB, H, WO and BK (plus the two seat marks) */
 const BKS_COL = { P: ['#27500A', '#EAF3DE'], BK: ['#085041', '#E1F5EE'], AB: ['#791F1F', '#FCEBEB'], HD: ['#3C3489', '#EEEDFE'], H: ['#633806', '#FAEEDA'], WO: ['#6B7280', '#F1F2F5'], NU: ['#633806', '#FAC775'], SR: ['#6B7280', '#F7F7F8'], VC: ['#B42318', '#FFF4F2'] };
 function bkSeatCode(c) {
   if (!c) return '';
   if (c.noTag) return 'VC';   /* v3.142.2: vacant seat (was “!”) */
   if (c.cls === 'sr') return 'SR';
   if (c.t === 'H') return 'H';
-  if (c.leave || /split/.test(c.x || '')) {
-    if (/split/.test(c.x || '') || catOf(c.code) === 'half') return 'HD';
-    const b = bkGet(c.key, c.iso);
-    if (bkLive(b)) return 'P'; if (b && b.half) return 'HD'; if (bkYes(b)) return 'BK'; if (b) return 'AB'; return 'NU';
+  if (c.leave || /split/.test(c.x || '')) {   /* half days too: covered = BK, team cover = P, anything else = AB */
+    const b = c.key ? bkGet(c.key, c.iso) : null;
+    if (/split/.test(c.x || '')) return c.bill > 0 ? (b && bkLive(b) ? 'P' : 'BK') : 'AB';
+    if (bkLive(b)) return 'P'; if (bkYes(b)) return 'BK'; return 'AB';
   }
   if (c.cls === 'l') return 'WO';
-  if (c.cls === 'x') return c.t || '';
-  return 'P';
+  return 'P';   /* present, late, remote, rejected leave (RJ) and any other code count as present */
 }
 function bkSeatData(cycle, client, sub, range, names) {
   const G = bkGridData(cycle, client, sub, range, true);
@@ -13022,7 +13021,7 @@ async function poll() {
 }
 
 /* ============================== filtering ============================== */
-const APP = { title: "Blasters Deck", version: "3.142.3", released: "2026-12-12" };
+const APP = { title: "Blasters Deck", version: "3.142.4", released: "2026-12-12" };
 const BASE_DIMS = { status: "status_column", desig: "designation_column", client: "client_column", mode: "mode_column" };
 const STANDARD_STATUSES = ["Active", "Manager", "OJT", "Bench", "New", "Projected", "Left", "Moved"];
 const TILE_ORDER = ["Active", "Manager", "OJT", "Bench", "New", "Projected"];
@@ -21771,6 +21770,7 @@ window.bdSearch = (() => {
 /* v3.96.0: "What's new" once per person after each update (remembered in the database); again from More or the bell */
 window.bdWhatsNew = (() => {
   const NOTES = [
+    { v: '3.142.4', items: [['🔤', 'Seat grid: five codes', 'The Seat grid now uses only P, AB, H, WO and BK. Half days show BK when covered and AB when not; a leave with no backup decision shows AB; RJ and any other code show P. VC (vacant) and SR (seat removed) stay as seat marks.']] },
     { v: '3.142.3', items: [['👤', 'Fix a vacant seat from the grid', 'Click a VC cell in the Seat grid: it says which days the seat was empty and offers Put someone on this seat (from a date you pick, active people without a seat are listed) or Fix the seat dates.']] },
     { v: '3.142.2', items: [['🪑', 'Vacant seats in the Seat grid', 'A day when nobody held the seat in Seat roster now shows VC (vacant) instead of !, and a removed seat shows SR. Both are in the legend.']] },
     { v: '3.142.1', items: [['🕘', 'Summary is now History', 'In Backups › Backup report the Summary view is called History.']] },
