@@ -15,7 +15,7 @@
 <meta name="apple-mobile-web-app-title" content="Blasters Deck">
 <meta name="application-name" content="Blasters Deck">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<title>Blasters Deck · 3.132.0</title>
+<title>Blasters Deck · 3.133.0</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
 :root {
@@ -12571,7 +12571,7 @@ async function poll() {
 }
 
 /* ============================== filtering ============================== */
-const APP = { title: "Blasters Deck", version: "3.132.0", released: "2026-12-12" };
+const APP = { title: "Blasters Deck", version: "3.133.0", released: "2026-12-12" };
 const BASE_DIMS = { status: "status_column", desig: "designation_column", client: "client_column", mode: "mode_column" };
 const STANDARD_STATUSES = ["Active", "Manager", "OJT", "Bench", "New", "Projected", "Left", "Moved"];
 const TILE_ORDER = ["Active", "Manager", "OJT", "Bench", "New", "Projected"];
@@ -15361,7 +15361,7 @@ window.tdSeatOf = row => { try { const L = psnMaster(), pc = pseudoCol(); if (!L
 const psnSaveMaster = (list, text) => (window.PERM && PERM.online() && !PERM.isAdmin?.() && !PERM.isSuper() ? window.saveSharedSetting : window.saveTeamSetting)("pseudo_names", list.slice().sort((a, b) => (a.client || "").localeCompare(b.client || "") || a.name.localeCompare(b.name)), { name: "Pseudo names", text });
 const psnToday = () => { const d = new Date(); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); };
 const psnDay = t => { const s = String(t || ""); return /^\d{4}-\d{2}-\d{2}/.test(s) ? s.slice(0, 10) : ""; };
-const psnNice = t => { const d = psnDay(t); if (!d) return String(t || "").replace(/^\(|\)$/g, "") || "—"; return new Date(d + "T00:00:00").toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" }); };
+const psnNice = t => { const d = psnDay(t); if (!d) return String(t || "").replace(/^\(|\)$/g, "") || "—"; return new Date(d + "T00:00:00Z").toLocaleDateString(undefined, { timeZone: "UTC", day: "numeric", month: "short", year: "numeric" }); };   /* v3.133.0: read as a calendar date, so it never shows the day before */
 /* a small window above whatever is open (the employee card or the pseudo names panel) */
 function psnModal(title, body, foot) {
   const v = h("div", { class: "pdlg-veil psn-veil", role: "presentation" });
@@ -15447,9 +15447,19 @@ async function openPseudoNames(focusId, host) {   /* v3.81.0: host = draw inside
     if (tab === "history") {
       if (!hist) { listBox.replaceChildren(h("p", { class: "hint" }, "Loading the history…")); return; }
       const rows = hist.filter(x => hit(x.pseudo, x.name, x.key)).sort((a, b) => String(psnDay(b.from) || b.from || "").localeCompare(String(psnDay(a.from) || a.from || "")));
+      /* v3.133.0: removed seats, newest first, each with Bring back */
+      const gone = (psnMaster() || []).filter(x => x.active === false && hit(x.name, x.client, x.sub)).sort((a, b) => String(b.removed || "").localeCompare(String(a.removed || "")));
+      const lastOf = sn => hist.filter(x => x.pseudo && x.pseudo.toLowerCase() === sn.toLowerCase()).sort((a, b) => String(psnDay(b.to) || "9999").localeCompare(String(psnDay(a.to) || "9999")))[0];
+      const goneBox = gone.length ? h("div", { class: "psn-gone" }, h("h4", {}, "Removed seats", h("small", {}, " · " + gone.length)),
+        h("table", { class: "psn-tbl" }, h("thead", {}, h("tr", {}, ...["Seat", "Client", "Removed on", "Last with", ""].map(t => h("th", {}, t)))),
+          h("tbody", {}, ...gone.slice(0, 200).map(x => { const l = lastOf(x.name);
+            return h("tr", {}, h("td", {}, h("b", {}, x.name)), h("td", {}, [x.client, x.sub].filter(Boolean).join(" › ") || "—"), h("td", {}, x.removed ? psnNice(x.removed) : "—"),
+              h("td", {}, l && l.name ? l.name : h("span", { class: "hint" }, "nobody")),
+              h("td", { class: "act" }, admin ? h("button", { class: "psn-tb pri", type: "button", onclick: () => bringBack(x, l) }, "↶ Bring back") : null)); })))) : null;
       listBox.replaceChildren(rows.length ? h("table", { class: "psn-tbl" }, h("thead", {}, h("tr", {}, ...["Pseudo name", "Recruiter", "From", "To", "Set by"].map(t => h("th", {}, t)))),
         h("tbody", {}, ...rows.slice(0, 500).map(x => h("tr", {}, h("td", {}, h("b", {}, x.pseudo), " ", iBtn(x.pseudo)), h("td", {}, x.name || "—", x.key ? h("small", {}, " · " + x.key) : null),
           h("td", {}, x.from ? psnNice(x.from) : h("span", { class: "hint" }, "before history")), h("td", {}, x.to ? psnNice(x.to) : h("span", { class: "psn-now" }, "Current")), h("td", {}, x.by || "—", x.note ? h("small", { class: "psn-n" }, x.note) : null))))) : h("p", { class: "hint" }, q ? "Nobody has used a pseudo name matching “" + q + "”." : "No history yet."));
+      if (goneBox) listBox.prepend(goneBox);
       return;
     }
     const master = psnMaster(), cur = holders();
@@ -15917,6 +15927,25 @@ async function openPseudoNames(focusId, host) {   /* v3.81.0: host = draw inside
       yes.disabled = true; if (s.r && !(await untag(s, day))) { yes.disabled = false; return; }
       try { await psnSaveMaster((psnMaster() || master).map(x => x.name === s.name ? { ...x, active: false, removed: day } : x), "Seat “" + s.name + "” removed on " + day); d.close(); editMeta = editing = null; toast("Seat “" + s.name + "” removed from " + psnNice(day) + "."); drawList(); }
       catch (e) { toast(e.message, true); yes.disabled = false; } };
+  }
+  /* v3.133.0: bring a removed seat back: active again from a date, and (if you like) back to the person who had it */
+  function bringBack(x, last) {
+    const pcN = pseudoCol(), back = last && last.key ? state.rows.find(r => String(r.id) === String(last.key)) : null;
+    const free = back && /^\s*active\b/i.test(String(gs(back, "status_column") || "")) && !String(g(back, pcN) ?? "").trim();
+    const dIn = h("input", { class: "input", type: "date", value: x.removed || psnToday(), "aria-label": "Back from" });
+    const give = back ? h("input", { type: "checkbox", checked: !!free, disabled: !free }) : null;
+    const ok = h("button", { class: "btn primary", type: "button" }, "Bring it back"), no = h("button", { class: "btn", type: "button" }, "Cancel");
+    const d = window.pdlg("Bring back “" + x.name + "”", h("div", { style: "min-width:min(440px,84vw)" },
+      h("p", { class: "set-hint", style: "margin:0 0 10px" }, "Removed on " + (x.removed ? psnNice(x.removed) : "—") + ". It becomes an active seat again" + (x.client ? " for " + x.client + (x.sub ? " › " + x.sub : "") : "") + "."),
+      h("label", { class: "psn-dl" }, h("small", {}, "Back from"), dIn),
+      back ? h("label", { class: "chk-line", style: "margin-top:10px" }, give, h("span", {}, free ? "Give it back to " + nm(back) : nm(back) + " can’t have it back (" + (String(g(back, pcN) ?? "").trim() ? "has “" + String(g(back, pcN)).trim() + "” now" : "not Active") + "). It comes back vacant.")) : h("p", { class: "hint", style: "margin:10px 0 0" }, "It comes back vacant: give it to someone with Tag.")), [no, ok]);
+    no.onclick = () => d.close();
+    ok.onclick = async () => { const day = dIn.value || psnToday(); ok.disabled = true;
+      try {
+        await psnSaveMaster((psnMaster() || []).map(y => y.name === x.name ? { ...y, active: true, removed: "" } : y), "Seat “" + x.name + "” brought back from " + day);
+        if (give && give.checked && free) { BE.setPseudoDates({ from: day, to: day, prevOf: null }); try { await api("POST", "/api/bulk", { updates: [{ id: back.id, values: { [pcN]: x.name } }], note: "Pseudo name " + x.name + " → " + nm(back) + " from " + day + " (seat brought back)" }); } finally { BE.setPseudoDates(null); } await loadData(true); }
+        d.close(); toast("“" + x.name + "” is back" + (give && give.checked && free ? " with " + nm(back) : ", vacant") + " from " + psnNice(day) + "."); await reloadHist(); drawList();
+      } catch (e) { ok.disabled = false; toast(e.message || String(e), true); } };
   }
   async function restoreSeat(s) {
     try { await psnSaveMaster((psnMaster() || []).map(x => x.name === s.name ? { ...x, active: true, removed: "" } : x), "Seat “" + s.name + "” restored"); toast("Seat “" + s.name + "” is back."); drawList(); } catch (e) { toast(e.message, true); }
@@ -21266,6 +21295,7 @@ window.bdSearch = (() => {
 /* v3.96.0: "What's new" once per person after each update (remembered in the database); again from More or the bell */
 window.bdWhatsNew = (() => {
   const NOTES = [
+    { v: '3.133.0', items: [['↶', 'Bring a removed seat back', 'Seat roster › History lists removed seats at the top. Bring back makes the seat active again from a date you pick, and can give it back to the person who had it (if they are Active and have no other seat). Otherwise it comes back vacant.'], ['📅', 'Seat dates fixed', 'Seat roster no longer shows some dates one day early.']] },
     { v: '3.132.0', items: [['✉️', 'Who is out email opens in Outlook classic', 'Email now gives a ready-to-send draft: subject, greeting, the table and your signature. Open it from the downloads bar and it opens in Outlook classic as a new email. Paste your signature once in the Email box; it is saved to your account, as are To and Cc (no longer in the browser). Copy and open email is still there as a backup.'], ['🧭', 'A calmer Change box in Seat roster', 'One line saying who has the seat, a short three-way switch (Someone else, New name, Make vacant), the list, the date, and Only fix the dates as a link.']] },
     { v: '3.131.1', items: [['✉️', 'Email subject date as MM/DD/YYYY', 'The Who is out email now has a subject like “Attendance Update – 12/12/2026”.']] },
     { v: '3.131.0', items: [['▸', 'Menus three levels deep', 'Menu items with their own sections open a submenu to the right: Backups › Seat roster (Seat roster, History) and Backup report (Calendar, Summary, Revenue); Planner › Board, List (whose tasks) and Report; Activities › Activities (Cards, List); Settings › Fields, People & access and Action center. The matching switch buttons inside those pages are gone.']] },
@@ -23797,6 +23827,8 @@ html body #pinnedHeader header.top #tsBtn, html body #pinnedHeader header.top #w
 .cd-dlg .cd-opt { padding:7px 10px !important; } .cd-dlg .cd-opt .cd-av { width:28px !important; height:28px !important; font-size:11px !important; }
 .cd-dlg .cd-sum { background:#f6f5ff; border:1px solid #e4e1fb; border-radius:12px; padding:10px 12px; }
 .cd-fix { font-size:12.5px; }
+.psn-gone { margin:0 0 16px; padding:12px 14px; border:1px solid #f3d9d9; background:#fffafa; border-radius:14px; } .psn-gone h4 { margin:0 0 8px; font-size:13px; } .psn-gone h4 small { color:var(--muted,#64748b); font-weight:500; }
+:root[data-theme="dark"] .psn-gone { background:#2a1717; border-color:#4a2626; }
 :root[data-theme="dark"] .cd-seg2 { background:#1d2130; } :root[data-theme="dark"] .cd-seg2 button.on { background:#2a2f3a; color:#f1f2f6; }
 </style>
 </body>
