@@ -15,7 +15,7 @@
 <meta name="apple-mobile-web-app-title" content="Blasters Deck">
 <meta name="application-name" content="Blasters Deck">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<title>Blasters Deck · 3.136.0</title>
+<title>Blasters Deck · 3.138.0</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
 :root {
@@ -10644,6 +10644,55 @@ function openBackupBox(pKey, iso, onDone, opts = {}) {
     if (b.id === 'bk-clear-yes') { try { await write(null); } catch (err) { $('#bk-err', m).textContent = err.message; } }
   });
 }
+/* v3.137.0: edit a backup right where it is: a small pop-up by the name, three choices and the backup person; More options opens the full box */
+function bkQuick(anchor, pKey, iso, onDone) {
+  if (!canBackup()) { toast('Your passcode can’t set backups.'); return; }
+  if (!bkActive(pKey)) { const p0 = D(true).people.get(pKey); toast((p0 ? p0.name.trim() : 'This person') + ' is not on a live (Active) seat, so no backup is needed.'); return; }
+  const cur = bkGet(pKey, iso);
+  if (cur && (cur.other || cur.part || cur.half)) { openBackupBox(pKey, iso, onDone); return; }   /* split or half-covered days need the full box */
+  const root = anchor.getRootNode(), host = root && root.host ? root : document.body;
+  host.querySelectorAll('.bkq').forEach(x => x.remove());
+  const p = D(true).people.get(pKey), name = p ? p.name.trim() : pKey, nmMode = bkNameMode();
+  let team = []; try { team = bkTeam(pKey, iso); } catch { }
+  let kind = !cur ? '' : cur.live ? 'live' : cur.no ? 'no' : 'yes';
+  const dt = new Date(iso + 'T00:00:00Z'), dTxt = dt.toLocaleDateString('en-US', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
+  const lid = 'bkq-l-' + Math.random().toString(36).slice(2, 8);
+  const pop = document.createElement('div'); pop.className = 'bkq'; pop.setAttribute('role', 'dialog'); pop.setAttribute('aria-label', 'Backup for ' + name);
+  pop.innerHTML = `<div class="bkq-h"><b>${esc(name)}</b><small>${esc(dTxt)}</small><button type="button" class="x" aria-label="Close">×</button></div>
+    <div class="bkq-o" role="group" aria-label="Backup"><button type="button" data-k="yes" class="yes"><i>✓</i>Provided</button><button type="button" data-k="no" class="no"><i>✕</i>Not provided</button><button type="button" data-k="live" class="live"><i>●</i>Seat live</button></div>
+    <div class="bkq-nm" hidden><label for="${lid}i">Who covered?${nmMode === 'required' ? ' (required)' : ' (optional)'}</label><input id="${lid}i" list="${lid}" autocomplete="off" placeholder="Type or pick a name" value="${esc(cur && cur.b ? cur.b : '')}"><datalist id="${lid}">${team.map(t => `<option value="${esc(t.name)}"></option>`).join('')}</datalist></div>
+    <p class="bkq-e" role="alert"></p>
+    <div class="bkq-f">${cur ? '<button type="button" class="rm">Clear</button>' : ''}<button type="button" class="lk">More options…</button><span class="grow"></span><button type="button" class="go" disabled>Save</button></div>`;
+  host.append(pop);
+  const $q = s => pop.querySelector(s), nmBox = $q('.bkq-nm'), inp = $q('.bkq-nm input'), go = $q('.go'), err = $q('.bkq-e');
+  const place = () => { const r = anchor.getBoundingClientRect(), w = pop.offsetWidth, h = pop.offsetHeight; let x = Math.min(Math.max(8, r.left), innerWidth - w - 8), y = r.bottom + 6; if (y + h > innerHeight - 8) y = Math.max(8, r.top - h - 6); pop.style.left = x + 'px'; pop.style.top = y + 'px'; };
+  const close = () => { pop.remove(); document.removeEventListener('mousedown', out, true); window.removeEventListener('scroll', follow, true); window.removeEventListener('resize', follow); };
+  const follow = () => { if (!anchor.isConnected) close(); else place(); };
+  const out = e => { if (!e.composedPath().includes(pop)) close(); };
+  const paint = () => { pop.querySelectorAll('.bkq-o button').forEach(b => { b.classList.toggle('on', b.dataset.k === kind); b.setAttribute('aria-pressed', String(b.dataset.k === kind)); }); nmBox.hidden = !(kind === 'yes' || kind === 'live') || (kind === 'yes' && nmMode === 'off'); go.disabled = !kind; place(); };
+  const clean = s => String(s || '').replace(/[;:+]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 60);
+  const save = async v => {
+    go.disabled = true; err.textContent = '';
+    try { const ok = await bkSave(pKey, name, [iso], v); if (ok === false) throw new Error('Not saved.'); close(); if (!v) toast('Backup cleared for ' + name + '.'); if (onDone) onDone(); }
+    catch (e) { err.textContent = 'Couldn’t save: ' + (e.message || e); go.disabled = false; }
+  };
+  const submit = () => {
+    if (!kind) return; const by = BE.userName(), at = new Date().toISOString();
+    if (kind === 'no') return save({ no: true, b: '', by, at });
+    const v = clean(inp.value), hit = v ? team.find(t => t.name.toLowerCase() === v.toLowerCase()) : null;
+    if (kind === 'live') return save({ live: true, b: hit ? hit.name : v, by, at });
+    if (!v && nmMode === 'required') { err.textContent = 'Pick who is covering, or choose Not provided.'; inp.focus(); return; }
+    return save(v ? { b: hit ? hit.name : v, ...(hit && hit.id ? { id: hit.id } : {}), by, at } : { b: '', yes: true, by, at });
+  };
+  pop.querySelectorAll('.bkq-o button').forEach(b => b.addEventListener('click', () => { kind = b.dataset.k; paint(); if (kind === 'no' || (kind === 'yes' && nmMode === 'off')) submit(); else setTimeout(() => inp.focus(), 20); }));
+  go.addEventListener('click', submit);
+  inp.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); submit(); } });
+  pop.addEventListener('keydown', e => { if (e.key === 'Escape') { e.stopPropagation(); close(); try { anchor.focus(); } catch { } } });
+  $q('.x').addEventListener('click', close);
+  $q('.lk').addEventListener('click', () => { close(); openBackupBox(pKey, iso, onDone); });
+  $q('.rm')?.addEventListener('click', () => save(null));
+  paint(); setTimeout(() => { document.addEventListener('mousedown', out, true); window.addEventListener('scroll', follow, true); window.addEventListener('resize', follow); (pop.querySelector('.bkq-o button.on') || pop.querySelector('.bkq-o button')).focus(); }, 0);
+}
 /* v3.34.0: approving leave in the Request Center needs a backup decision first (admins; active employees only) */
 function bkWrite(pKey, which, val) {
   const need = f => { if (!attFieldNames().some(n => n.toLowerCase() === f.toLowerCase()) && !(S.newFields || []).some(n => n.toLowerCase() === f.toLowerCase())) (S.newFields || (S.newFields = [])).push(f); };
@@ -10819,7 +10868,7 @@ function bkDueStart() { if (BKDUE.timer) return; setInterval(() => { try { laDue
   BKDUE.timer = setInterval(() => { try { bkDueCheck(); } catch (e) { console.error(e); } }, 15000); setTimeout(() => { try { bkDueCheck(); } catch { } }, 4000); }
 
 /* ---------- v3.29.0: backup report by pay cycle: "Oct 2026" = 26 Sep – 25 Oct 2026 (the month the cycle ends in) ---------- */
-const BKR = { month: null, client: 'all', sub: 'all', status: 'all', desig: 'all', ms: { client: [], sub: [], status: [], desig: [] }, q: '', view: 'cal', late: 'off', names: 'real', yn: 'all', span: 'cycle', week: 0, day: '' };
+const BKR = { month: null, client: 'all', sub: 'all', status: 'all', desig: 'all', ms: { client: [], sub: [], status: [], desig: [] }, q: '', view: 'cal', late: 'off', names: 'pseudo', yn: 'all', span: 'cycle', week: 0, day: '' };
 /* v3.30.2: look at the whole cycle, one week (Mon–Sun, cut to the cycle) or one day */
 function bkWeeks(cycle) {
   const { start, end } = cycParts(cycle), out = []; let a = new Date(start);
@@ -10968,13 +11017,20 @@ function mountBackupReport(body) {
     /* v3.51.1: the views as tabs on their own row, so switching between Calendar and the Billing grid is one obvious click */
     body.innerHTML = `<div class="bkr-views" role="tablist" aria-label="Report view">${[['cal', 'Calendar', 'Absenteeism and backups, week by week'], ['report', 'Summary', 'Totals, charts and the day-by-day list'], ...(isRevAdmin() ? [['rev', 'Revenue', 'Seat rates and the estimated revenue for the month (admins only)']] : [])].map(([v, l, t]) => `<button type="button" role="tab" data-bkr-t="view" data-v="${v}" aria-selected="${BKR.view === v}" title="${t}">${l}</button>`).join('')}</div>
       <div class="bkr-fbar" role="group" aria-label="Filter the report">${msel('client', 'Client', 'All clients', allClients)}${subs.length ? msel('sub', 'Sub client', 'All sub clients', subs) : ''}${(BKR.fc && BKR.fc.length) || (BKR.fs && BKR.fs.length) ? `<button type="button" class="linkbtn sm" data-bkr-fclear>Clear</button>` : ''}<span class="sm muted bkr-fhint">${esc(cycLabel(BKR.month))}</span></div>
-      <div class="bkr-bar"><label>Cycle <select data-bkr="month">${cycles.map(m => `<option value="${m}"${m === BKR.month ? ' selected' : ''}>${esc(cycLabel(m))}</option>`).join('')}</select></label>
-        ${BKR.view === 'rev' ? '' : `<label>Show ${tg('span', [['cycle', 'Whole cycle'], ['week', 'Week'], ['day', 'Day']])}</label>`}
-        ${BKR.span === 'week' && BKR.view !== 'rev' ? `<select data-bkr-week aria-label="Week">${WK.map((w, k) => `<option value="${k}"${k === Math.min(BKR.week, WK.length - 1) ? ' selected' : ''}>Week ${k + 1} · ${bkShortD(w.from)}${w.to !== w.from ? ' – ' + bkShortD(w.to) : ''}</option>`).join('')}</select>` : ''}
-        ${BKR.span === 'day' && BKR.view !== 'rev' ? `<span class="bkr-day"><button type="button" class="btn mini" data-bkr-step="-1" aria-label="Previous day">‹</button><input type="date" data-bkr-day value="${RG.from}" min="${isoDate(cycParts(BKR.month).start)}" max="${isoDate(cycParts(BKR.month).end)}" aria-label="Day"><button type="button" class="btn mini" data-bkr-step="1" aria-label="Next day">›</button></span>` : ''}
-        ${BKR.view === 'cal' ? `<label>Late comings ${tg('late', [['off', 'Hide'], ['on', 'Show']])}</label>` : ''}
-        ${BKR.view !== 'report' ? '' : `<label>Backup provided ${tg('yn', [['all', 'All'], ['yes', 'Yes'], ['no', 'No']])}</label>`}${pc ? `<button type="button" class="btn mini names1" data-bkr-t="names" data-v="${BKR.names === 'pseudo' ? 'real' : 'pseudo'}" aria-pressed="${BKR.names === 'pseudo'}" title="Switch between real and pseudo names">${BKR.names === 'pseudo' ? 'Pseudo names ⇄' : 'Real names ⇄'}</button>` : ''}
-        <span class="grow"></span><button class="btn primary" data-bkr-copy title="Copies the summary and every leave day with its backup, ready to paste into Excel, Outlook or Teams">${typeof ic === 'function' ? ic('copy') + ' ' : ''}Copy to clipboard</button><button class="btn" data-bkr-print>Print</button></div>
+      <div class="bkr-bar bkr-tb">
+        <div class="bkr-grp"><small>Cycle</small><div class="bkr-cycn"><button type="button" class="bkr-ar" data-bkr-cyc="-1" aria-label="Previous cycle" title="Previous cycle">‹</button><select data-bkr="month" aria-label="Cycle">${cycles.map(m => `<option value="${m}"${m === BKR.month ? ' selected' : ''}>${esc(cycLabel(m))}</option>`).join('')}</select><button type="button" class="bkr-ar" data-bkr-cyc="1" aria-label="Next cycle" title="Next cycle">›</button></div></div>
+        ${BKR.view === 'rev' ? '' : `<div class="bkr-grp"><small>Show</small><div class="bkr-row">${tg('span', [['cycle', 'Whole cycle'], ['week', 'Week'], ['day', 'Day']])}
+        ${BKR.span === 'week' ? `<select data-bkr-week aria-label="Week">${WK.map((w, k) => `<option value="${k}"${k === Math.min(BKR.week, WK.length - 1) ? ' selected' : ''}>Week ${k + 1} · ${bkShortD(w.from)}${w.to !== w.from ? ' – ' + bkShortD(w.to) : ''}</option>`).join('')}</select>` : ''}
+        ${BKR.span === 'day' ? `<span class="bkr-day"><button type="button" class="btn mini" data-bkr-step="-1" aria-label="Previous day">‹</button><input type="date" data-bkr-day value="${RG.from}" min="${isoDate(cycParts(BKR.month).start)}" max="${isoDate(cycParts(BKR.month).end)}" aria-label="Day"><button type="button" class="btn mini" data-bkr-step="1" aria-label="Next day">›</button></span>` : ''}</div></div>`}
+        ${pc ? `<div class="bkr-grp"><small>Names</small>${tg('names', [['pseudo', 'Pseudo'], ['real', 'Real']])}</div>` : ''}
+        ${BKR.view === 'cal' ? `<div class="bkr-grp"><small>Late comings</small>${tg('late', [['off', 'Hide'], ['on', 'Show']])}</div>` : ''}
+        ${BKR.view !== 'report' ? '' : `<div class="bkr-grp"><small>Backup provided</small>${tg('yn', [['all', 'All'], ['yes', 'Yes'], ['no', 'No']])}</div>`}
+        <span class="grow"></span>
+        <div class="bkr-exp"><button type="button" class="btn primary bkr-expb" data-bkr-exp aria-haspopup="menu" aria-expanded="false">${typeof ic === 'function' ? ic('copy') + ' ' : ''}Copy / download ▾</button>
+          <div class="bkr-menu" role="menu" hidden>
+            <button type="button" role="menuitem" data-bkr-copy><b>📋 Copy as table</b><small>Paste into Excel, Outlook or Teams</small></button>
+            ${BKR.view === 'cal' ? `<button type="button" role="menuitem" data-bkr-pic><b>🖼 Copy as picture</b><small>Paste the calendar as an image</small></button><button type="button" role="menuitem" data-bkr-xls><b>📊 Download Excel</b><small>This calendar only, with the month and year</small></button>` : ''}
+          </div></div></div>
       <p class="sm muted bkr-cyc">Each cycle runs from the 26th to the 25th and is named after the month it ends in.</p>
       <div class="bkr-sheet" id="bkrSheet">
       <div class="bkr-title"><h3>Leave cover report · ${esc(monthLabel(BKR.month))}</h3><p>${BKR.span === 'cycle' ? esc(cycRange(BKR.month)) : '<b>' + (BKR.span === 'week' ? 'Week ' + (Math.min(BKR.week, WK.length - 1) + 1) + ': ' : '') + esc(bkRangeLabel(RG)) + '</b> (cycle ' + esc(cycRange(BKR.month)) + ')'} · ${clientView ? esc(BKR.client) + ' · ' : 'All clients · '}${BKR.yn !== 'all' ? 'Backup provided: ' + (BKR.yn === 'yes' ? 'Yes' : 'No') + ' · ' : ''}${pl(T.people)} on leave · ${dl(T.days)} of leave · <b>${T.cov}%</b> covered</p></div>
@@ -11025,9 +11081,9 @@ function mountBackupReport(body) {
       const n = CAL.count, out = n.bDays + n.nDays + n.uDays, cov = out ? Math.round(n.bDays / out * 100) : 100;
       const spanTxt = BKR.span === 'cycle' ? 'Month · ' + cycRange(BKR.month) : (BKR.span === 'week' ? 'Week · ' : 'Day · ') + bkRangeLabel(RG);
       body.querySelector('#bkrSheet').innerHTML = `<div class="bkg-title">${esc(gTitle)}</div><p class="sm muted" style="text-align:center;margin:-6px 0 10px">${esc(spanTxt)}</p>
-        <div class="bkr-tiles bkcal-tiles">${tile('a', dl(out), 'Absent (leave days)', pl(n.pOut))}${tile('b', dl(n.bDays), 'Backup Provided', pl(n.pB))}${tile('n', dl(n.nDays), 'Backup Not Provided', pl(n.pN))}${n.uDays ? tile('u', dl(n.uDays), 'Not updated yet', pl(n.pU) + ' · click a name to set it') : ''}${tile('c', cov + '%', 'Covered by a backup', n.live ? n.live + ' seat shown live, not counted' : 'of absent days')}${BKR.late === 'on' ? tile('t', String(n.late), 'Late comings', pl(n.pL)) : ''}</div>
+        ${bkCovCard(cycles, n, out, cov)}
         <div class="bkcal-wrap">${bkCalHTML(CAL, BKR.names)}</div>`;
-      body.querySelectorAll('[data-bkcal-k]').forEach(el => { const go = () => openBackupBox(el.dataset.bkcalK, el.dataset.iso, draw); el.addEventListener('click', go); el.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } }); });
+      body.querySelectorAll('[data-bkcal-k]').forEach(el => { const go = () => bkQuick(el, el.dataset.bkcalK, el.dataset.iso, draw); el.addEventListener('click', go); el.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } }); });
     }
     { const qi = body.querySelector('[data-bkr-q]'); let tmr; if (qi) qi.addEventListener('input', () => { clearTimeout(tmr); tmr = setTimeout(() => { BKR.q = qi.value.trim(); draw(); const n = body.querySelector('[data-bkr-q]'); if (n) { n.focus(); n.setSelectionRange(n.value.length, n.value.length); } }, 300); }); }
     body.querySelector('[data-bkr-reset]')?.addEventListener('click', () => { BKR.ms = { client: [], sub: [], status: [], desig: [] }; bkSync(); BKR.q = ''; draw(); });
@@ -11037,7 +11093,15 @@ function mountBackupReport(body) {
     body.querySelectorAll('[data-bkr-step]').forEach(b => b.addEventListener('click', () => { const t = new Date(RG.from + 'T00:00:00Z'); BKR.day = isoDate(new Date(t.getTime() + (+b.dataset.bkrStep) * 86400000)); draw(); }));
     body.querySelectorAll('[data-bkr-ed]').forEach(b => b.addEventListener('click', () => openBackupBox(b.dataset.bkrEd, b.dataset.iso, draw)));
     body.querySelector('[data-bkr-copy]').onclick = () => REV ? REV.copy() : CAL ? bkCalCopy(CAL, gTitle, BKR.names) : G ? bkGridCopy(G, gTitle, BKR.names) : bkCopy(BKR.month, BKR.client, BKR.names, BKR.yn, RG);
-    body.querySelector('[data-bkr-print]').onclick = () => { const w = window.open('', '_blank'); if (!w) { toast('Allow pop-ups to print.'); return; } w.document.write(`<!doctype html><meta charset="utf-8"><title>Leave cover report</title><style>@page{size:landscape;margin:10mm}body{font:13px system-ui,Segoe UI,sans-serif;color:#1f2937;margin:12px;-webkit-print-color-adjust:exact;print-color-adjust:exact}${BKR_CSS}.bkr-ed{display:none}.bkg-wrap{overflow:visible;border:0}.bkg{font-size:10px}.bkg-c{min-width:18px;height:18px;font-size:9px}</style>` + document.querySelector('#bkrSheet').outerHTML); w.document.close(); w.focus(); w.print(); };
+    { const eb = body.querySelector('[data-bkr-exp]'), mn = body.querySelector('.bkr-menu');   /* v3.137.0: one Copy / download menu */
+      const shut = () => { mn.hidden = true; eb.setAttribute('aria-expanded', 'false'); document.removeEventListener('mousedown', out, true); };
+      const out = e => { if (!e.composedPath().includes(eb.parentElement)) shut(); };
+      eb.addEventListener('click', () => { if (!mn.hidden) { shut(); return; } mn.hidden = false; eb.setAttribute('aria-expanded', 'true'); document.addEventListener('mousedown', out, true); });
+      mn.addEventListener('click', e => { if (e.target.closest('button')) shut(); });
+      mn.addEventListener('keydown', e => { if (e.key === 'Escape') { shut(); eb.focus(); } });
+      body.querySelector('[data-bkr-pic]')?.addEventListener('click', () => CAL && bkCalPicture(CAL, gTitle, BKR.names));
+      body.querySelector('[data-bkr-xls]')?.addEventListener('click', () => CAL && bkCalExcel(CAL, gTitle, BKR.names));
+      body.querySelectorAll('[data-bkr-cyc]').forEach(b2 => b2.addEventListener('click', () => { const so = [...cycles].sort((x, y) => x - y), k = so.indexOf(BKR.month) + (+b2.dataset.bkrCyc); if (k < 0 || k >= so.length) { toast(+b2.dataset.bkrCyc < 0 ? 'This is the first cycle.' : 'This is the latest cycle.'); return; } BKR.month = so[k]; draw(); })); }
   };
   draw();
 }
@@ -11267,16 +11331,16 @@ function bkCalData(cycle, client, sub, range, withLate) {
             if (spc) {   /* v3.71.0: split day: each half counted on its own */
               const hv = Object.values(spc.halves); if (!hv.some(k => k === 'backup' || k === 'none')) { count.live++; continue; }
               pp.pOut.add(key); for (const k of hv) { if (k === 'backup') { count.bDays += .5; pp.pB.add(key); } else if (k === 'none') { count.nDays += .5; pp.pN.add(key); } }
-              st = hv.includes('none') ? 'none' : 'backup'; label = bkSplitText(b, spc).replace(/ · /, ' — ');
+              st = hv.includes('none') ? 'none' : 'backup'; { const KW2 = { backup: 'Backup Provided', none: 'Backup Not Provided', live: 'Seat shown live' }, ab = [1, 2].map(k => spc.halves[k]).filter(k => k !== 'worked'); label = ab.length === 1 ? 'Half Day — ' + KW2[ab[0]] : [...new Set(ab)].map(k => KW2[k]).join(' · ') + ' (½ day each)'; }   /* v3.136.1: just “Half Day”, no 1st / 2nd half */
               count[st]++; entries.push({ key, iso, name: r.name.trim(), pseudo: bkPseudoAt(r, iso), st, label, leave: true, set: true, remark: bkRemark(key, iso) }); continue;
             }
             if (bkLive(b)) { count.live++; continue; }
             const dd = c === 'half' ? 0.5 : 1; pp.pOut.add(key);
             /* v3.52.2: say plainly whether a backup was provided: Provided, Not Provided, or Not updated (nobody recorded it yet) */
-            const hd = c === 'half' ? ' (½ day leave)' : '';
-            if (bkYes(b)) { st = 'backup'; label = 'Backup Provided' + (b.half && c !== 'half' ? ' (½ day)' : hd); if (b.half && c !== 'half') { count.bDays += dd / 2; count.nDays += dd / 2; pp.pN.add(key); } else count.bDays += dd; pp.pB.add(key); }
-            else if (b) { st = 'none'; label = 'Backup Not Provided' + hd; count.nDays += dd; pp.pN.add(key); }
-            else { st = 'unset'; label = 'Not updated' + hd; count.uDays += dd; pp.pU.add(key); }
+            const hd = '';   /* v3.136.1: half days read “Half Day — …” */
+            if (bkYes(b)) { st = 'backup'; label = (c === 'half' || b.half ? 'Half Day — ' : '') + 'Backup Provided'; if (b.half && c !== 'half') { count.bDays += dd / 2; count.nDays += dd / 2; pp.pN.add(key); } else count.bDays += dd; pp.pB.add(key); }
+            else if (b) { st = 'none'; label = (c === 'half' ? 'Half Day — ' : '') + 'Backup Not Provided'; count.nDays += dd; pp.pN.add(key); }
+            else { st = 'unset'; label = (c === 'half' ? 'Half Day — ' : '') + 'Not updated'; count.uDays += dd; pp.pU.add(key); }
           }
           if (!st) continue;
           count[st]++;
@@ -11289,9 +11353,33 @@ function bkCalData(cycle, client, sub, range, withLate) {
     if (days.some(x => x.inRange)) weeks.push(days);
   }
   for (const [k, v] of Object.entries(pp)) count[k] = v.size;
-  return { weeks, count, month: monthName(cycle) };
+  return { weeks, count, month: monthName(cycle) + ' ' + Engine.serialToDate(cycle).getUTCFullYear() };
 }
 const monthName = ms => ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'][Engine.serialToDate(ms).getUTCMonth()];
+/* v3.137.0: one card for the calendar: the cover rate, how it moved since the last cycle, and the last 6 cycles */
+const bkCovMemo = new WeakMap();
+function bkCovOf(m) {
+  const d = D(true); let mp = bkCovMemo.get(d); if (!mp) bkCovMemo.set(d, mp = new Map());
+  const k = m + '|' + BKR.client + '|' + BKR.sub + '|' + (BKR.fc || []).join(',') + '|' + (BKR.fs || []).join(','); if (mp.has(k)) return mp.get(k);
+  const n = bkCalData(m, BKR.client, BKR.sub, null, false).count, out = n.bDays + n.nDays + n.uDays, v = { pct: out ? Math.round(n.bDays / out * 100) : null, out };
+  mp.set(k, v); return v;
+}
+function bkCovCard(cycles, n, out, cov) {
+  const mo = m => MONTHS[Engine.serialToDate(m).getUTCMonth()];
+  const so = [...cycles].sort((a, b) => a - b), ix = Math.max(0, so.indexOf(BKR.month));
+  let hist = []; try { hist = so.slice(Math.max(0, ix - 5), ix + 1).map(m => ({ m, ...bkCovOf(m) })); } catch (e) { console.warn(e); }
+  const cur = hist[hist.length - 1], prev = hist.length > 1 ? hist[hist.length - 2] : null;
+  const whole = BKR.span === 'cycle', main = whole && cur && cur.pct != null ? cur.pct : cov;
+  const delta = prev && prev.pct != null && cur && cur.pct != null ? cur.pct - prev.pct : null;
+  const dTxt = delta == null ? '' : `<span class="bkcv-d ${delta > 0 ? 'up' : delta < 0 ? 'down' : ''}">${delta > 0 ? '▲ ' : delta < 0 ? '▼ ' : ''}${delta === 0 ? 'Same as' : Math.abs(delta) + ' pts vs'} ${esc(mo(prev.m))}</span>`;
+  const vs = hist.map(x => x.pct).filter(x => x != null), lo = Math.max(0, Math.min(...vs, 100) - 8), hi = Math.min(100, Math.max(...vs, 0) + 8), sp = Math.max(1, hi - lo);
+  const W = 260, H = 60, pts = hist.map((x, i) => x.pct == null ? null : [hist.length === 1 ? W / 2 : 10 + i * (W - 20) / (hist.length - 1), 6 + (hi - x.pct) / sp * (H - 12), x]);
+  const line = pts.filter(Boolean).map((p, i) => (i ? 'L' : 'M') + p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join(' ');
+  const svg = hist.length ? `<svg class="bkcv-sp" viewBox="0 -10 ${W} ${H + 26}" width="${W}" height="${H + 26}" role="img" aria-label="Cover rate, last ${hist.length} cycles"><path d="${line}" class="l"/>${pts.map((p, i) => p ? `<circle cx="${p[0]}" cy="${p[1]}" r="${i === hist.length - 1 ? 4.5 : 3}" class="${i === hist.length - 1 ? 'now' : ''}"><title>${esc(mo(p[2].m))}: ${p[2].pct}% covered</title></circle><text x="${p[0]}" y="${p[1] - 8}" text-anchor="middle" class="v">${p[2].pct}%</text>` : '').join('')}${hist.map((x, i) => `<text x="${hist.length === 1 ? W / 2 : 10 + i * (W - 20) / (hist.length - 1)}" y="${H + 13}" text-anchor="middle">${esc(mo(x.m))}${x.pct == null ? '' : ''}</text>`).join('')}</svg>` : '';
+  const f = x => fmt(x) + ' day' + (x === 1 ? '' : 's');
+  const facts = [n.nDays ? `<span class="n">${f(n.nDays)} not provided · ${n.pN || 0}${n.pN === 1 ? ' person' : ' people'}</span>` : '', n.uDays ? `<span class="u">${f(n.uDays)} not updated yet</span>` : '', n.live ? `<span>${n.live} seat shown live (not counted)</span>` : '', BKR.late === 'on' ? `<span class="t">${n.late} late comings</span>` : ''].filter(Boolean).join('');
+  return `<div class="bkcv"><div class="bkcv-main"><small>Cover rate${whole ? '' : ' · ' + esc(BKR.span === 'week' ? 'this week' : 'this day')}</small><div class="bkcv-n"><b class="${main >= 90 ? 'ok' : main >= 75 ? 'mid' : 'bad'}">${main}%</b>${whole ? dTxt : ''}</div><p>${f(n.bDays)} of ${f(out)} on leave covered by a backup</p>${facts ? `<div class="bkcv-f">${facts}</div>` : ''}</div>${svg ? `<div class="bkcv-tr"><small>Last ${hist.length} ${hist.length === 1 ? 'cycle' : 'cycles'}</small>${svg}</div>` : ''}</div>`;
+}
 function bkCalHTML(C, names, forCopy) {
   const nm = e => names === 'pseudo' ? e.pseudo : e.name, ed = !forCopy && canBackup();
   /* v3.69.0: each day lists names A–Z, by the name shown (real or pseudo) */
@@ -11338,6 +11426,58 @@ async function bkCalCopy(C, title, names) {
   try { if (window.ClipboardItem && navigator.clipboard?.write) await navigator.clipboard.write([new ClipboardItem({ 'text/plain': new Blob([lines.join('\n')], { type: 'text/plain' }), 'text/html': new Blob([html], { type: 'text/html' }) })]); else await navigator.clipboard.writeText(lines.join('\n')); toast('Calendar copied: paste into Excel, Outlook or Teams.'); }
   catch { toast('The browser blocked copying.'); }
 }
+/* v3.137.0: the calendar as a picture (copied, or downloaded if the browser won't copy images) and as an Excel file of its own */
+const bkFileName = t => String(t || 'Leave cover').replace(/[\\/:*?"<>|]+/g, '-').replace(/\s+/g, ' ').trim().slice(0, 120);
+function bkCalPicture(C, title, names) {
+  const make = (async () => {
+    const box = document.createElement('div'); box.style.cssText = 'position:fixed;left:-100000px;top:0;';
+    box.innerHTML = `<div style="background:#fff;padding:18px;display:inline-block;font:12px Calibri,Segoe UI,Arial,sans-serif;color:#111827"><p style="font:bold 16px Calibri,Segoe UI,Arial,sans-serif;margin:0 0 12px;text-align:center">${esc(title)}</p>${bkCalHTML(C, names, true)}</div>`;
+    document.body.append(box); const el = box.firstElementChild, w = Math.ceil(el.scrollWidth) + 2, hh = Math.ceil(el.scrollHeight) + 2;
+    const xml = new XMLSerializer().serializeToString(el); box.remove();
+    const img = new Image(); img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${hh}"><foreignObject x="0" y="0" width="${w}" height="${hh}">${xml}</foreignObject></svg>`);
+    await img.decode();
+    const sc = 2, cv = document.createElement('canvas'); cv.width = w * sc; cv.height = hh * sc; const cx = cv.getContext('2d'); cx.fillStyle = '#fff'; cx.fillRect(0, 0, cv.width, cv.height); cx.scale(sc, sc); cx.drawImage(img, 0, 0);
+    return await new Promise((res, rej) => cv.toBlob(b => b ? res(b) : rej(new Error('The picture could not be made.')), 'image/png'));
+  })();
+  const dl = async () => { try { const b = await make, a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = bkFileName(title) + '.png'; document.body.append(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500); toast('This browser doesn’t allow copying pictures, so the picture was downloaded instead.'); } catch (e) { toast('Couldn’t make the picture: ' + (e.message || e), true); } };
+  try { if (!window.ClipboardItem || !navigator.clipboard?.write) throw 0; navigator.clipboard.write([new ClipboardItem({ 'image/png': make })]).then(() => toast('Calendar copied as a picture: paste it into Outlook, Teams or a chat.'), dl); } catch { dl(); }
+}
+async function bkCalExcel(C, title, names) {
+  try {
+    const nm = e => names === 'pseudo' ? e.pseudo : e.name;
+    for (const wk of C.weeks) for (const x of wk) x.entries.sort((a, b) => nm(a).localeCompare(nm(b), undefined, { sensitivity: 'base' }));
+    const L = n => { let s = ''; n++; while (n) { const m = (n - 1) % 26; s = String.fromCharCode(65 + m) + s; n = Math.floor((n - 1) / 26); } return s; };
+    const X = t => String(t ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    const nd = Math.max(1, ...C.weeks.map(wk => wk.length)), lastCol = nd * 2;
+    const rows = [], merges = [], put = (r, c, v, s) => { (rows[r] = rows[r] || [])[c] = { v, s }; };
+    const ST = { backup: 5, none: 6, unset: 7, late: 8 };
+    put(0, 0, title, 1); merges.push(`A1:${L(lastCol)}1`);
+    put(1, 0, 'Leave cover calendar · ' + C.month + (names === 'pseudo' ? ' · pseudo names' : ''), 2); merges.push(`A2:${L(lastCol)}2`);
+    let r = 3, first = true; const top = r;
+    for (const wk of C.weeks) {
+      const n = Math.max(3, ...wk.map(x => x.entries.length));
+      wk.forEach((x, k) => { const lab = x.inRange ? x.dt.getUTCDate() + ' ' + MONTHS[x.dt.getUTCMonth()] + ' ' + x.dt.getUTCFullYear() : ''; if (x.inRange) first = false; put(r, 1 + k * 2, lab, x.inRange ? 3 : 10); put(r, 2 + k * 2, '', x.inRange ? 3 : 10); merges.push(`${L(1 + k * 2)}${r + 1}:${L(2 + k * 2)}${r + 1}`); });
+      for (let i = 0; i < n; i++) wk.forEach((x, k) => { const e = x.entries[i]; put(r + 1 + i, 1 + k * 2, e ? nm(e) : '', x.inRange ? 4 : 10); put(r + 1 + i, 2 + k * 2, e ? e.label : '', e ? ST[e.st] || 4 : x.inRange ? 4 : 10); });
+      r += 1 + n;
+    }
+    put(top, 0, C.month, 9); for (let i = top + 1; i < r; i++) put(i, 0, '', 9); merges.push(`A${top + 1}:A${r}`);
+    const sheet = `<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheetViews><sheetView workbookViewId="0" showGridLines="0"/></sheetViews><cols><col min="1" max="1" width="16" customWidth="1"/>${Array.from({ length: nd }, (_, k) => `<col min="${2 + k * 2}" max="${2 + k * 2}" width="20" customWidth="1"/><col min="${3 + k * 2}" max="${3 + k * 2}" width="26" customWidth="1"/>`).join('')}</cols><sheetData>${rows.map((rw, ri) => rw ? `<row r="${ri + 1}"${ri === 0 ? ' ht="22" customHeight="1"' : ''}>${rw.map((c, ci) => c ? `<c r="${L(ci)}${ri + 1}" s="${c.s}"${c.v !== '' ? ` t="inlineStr"><is><t xml:space="preserve">${X(c.v)}</t></is></c>` : '/>'}` : '').join('')}</row>` : '').join('')}</sheetData><mergeCells count="${merges.length}">${merges.map(m => `<mergeCell ref="${m}"/>`).join('')}</mergeCells><pageSetup orientation="landscape" fitToWidth="1" fitToHeight="0"/></worksheet>`;
+    const font = (o = '') => `<font>${o}<sz val="11"/><name val="Calibri"/></font>`;
+    const styles = `<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><fonts count="7">${font()}${font('<b/>')}<font><b/><sz val="14"/><name val="Calibri"/></font>${font('<color rgb="FF1B7F3B"/>')}${font('<color rgb="FFC62828"/>')}${font('<color rgb="FF6B7280"/>')}${font('<color rgb="FFA15C00"/>')}</fonts><fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FFF3F4F6"/><bgColor indexed="64"/></patternFill></fill></fills><borders count="2"><border><left/><right/><top/><bottom/><diagonal/></border><border><left style="thin"><color rgb="FF000000"/></left><right style="thin"><color rgb="FF000000"/></right><top style="thin"><color rgb="FFD0D4DA"/></top><bottom style="thin"><color rgb="FFD0D4DA"/></bottom><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="11"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="2" fillId="0" borderId="0" xfId="0" applyFont="1" applyAlignment="1"><alignment horizontal="center"/></xf><xf numFmtId="0" fontId="5" fillId="0" borderId="0" xfId="0" applyFont="1" applyAlignment="1"><alignment horizontal="center"/></xf><xf numFmtId="0" fontId="1" fillId="2" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center"/></xf><xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0" applyBorder="1"/><xf numFmtId="0" fontId="3" fillId="0" borderId="1" xfId="0" applyFont="1" applyBorder="1"/><xf numFmtId="0" fontId="4" fillId="0" borderId="1" xfId="0" applyFont="1" applyBorder="1"/><xf numFmtId="0" fontId="5" fillId="0" borderId="1" xfId="0" applyFont="1" applyBorder="1"/><xf numFmtId="0" fontId="6" fillId="0" borderId="1" xfId="0" applyFont="1" applyBorder="1"/><xf numFmtId="0" fontId="1" fillId="2" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center" wrapText="1"/></xf><xf numFmtId="0" fontId="0" fillId="2" borderId="1" xfId="0" applyFill="1" applyBorder="1"/></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`;
+    const sheetName = X(String(C.month).slice(0, 31));
+    const parts = {
+      '[Content_Types].xml': `<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>`,
+      '_rels/.rels': `<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>`,
+      'xl/workbook.xml': `<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="${sheetName}" sheetId="1" r:id="rId1"/></sheets></workbook>`,
+      'xl/_rels/workbook.xml.rels': `<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>`,
+      'xl/styles.xml': styles, 'xl/worksheets/sheet1.xml': sheet };
+    const zip = new BE._internals.Zip(), enc = new TextEncoder(), hd = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n';
+    for (const [n, x] of Object.entries(parts)) await zip.set(n, enc.encode(hd + x));
+    const blob = new Blob([await zip.build().arrayBuffer()], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = bkFileName(title) + ' - Leave cover calendar.xlsx'; document.body.append(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
+    toast('Excel file downloaded: ' + C.month + '.');
+  } catch (e) { toast('Couldn’t make the Excel file: ' + (e.message || e), true); }
+}
 const BKCAL_CSS = `.rev-tools{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:4px 0 10px}.rev-tools label{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;color:#475569}.rev-tools input{height:30px;border:1px solid #cbd5e1;border-radius:6px;padding:0 8px;font:inherit}.rev-tbl{border-collapse:collapse;width:100%;font-size:12.5px}.rev-tbl th,.rev-tbl td{padding:5px 8px;border-bottom:1px solid #e5e9f0;text-align:left;white-space:nowrap}.rev-tbl thead th{background:#f3f6fa;font-weight:700;color:#334155;position:sticky;top:0}.rev-tbl .n{text-align:right;font-variant-numeric:tabular-nums}.rev-tbl td.ded{color:#c62828}.rev-tbl td.est{color:#0b1f3a}.rev-tbl tr.vac td{color:#94a3b8}.rev-in{display:inline-flex;align-items:center;gap:4px;color:#64748b}.rev-in input{width:110px;height:28px;border:1px solid #cbd5e1;border-radius:6px;padding:0 6px;font:inherit;text-align:right}.rev-in input:focus{outline:2px solid #1652c9;border-color:#1652c9}.bkr-t.a{--tc:#0b1f3a}.bkr-t.c{--tc:#1652c9}.bkr-t.t{--tc:#c98a00}.bkcal-cnt{display:inline-flex;gap:3px;margin-left:8px;vertical-align:1px}.bkcal-cnt i{font-style:normal;font-size:10.5px;font-weight:700;color:#fff;border-radius:8px;padding:0 6px;line-height:16px}.bkcal-cnt i.n{background:#c62828}.bkcal-cnt i.u{background:#9ca3af}.bkr-t.u{--tc:#9ca3af}.bkcal-cnt i.b{background:#1b7f3b}.bkcal-tiles{grid-template-columns:repeat(auto-fit,minmax(150px,1fr)) !important}.bkcal-wrap{overflow:auto}.bkcal{border-collapse:collapse;font-size:12.5px;min-width:100%;background:#fff;color:#1f2937}.bkcal td,.bkcal th{border-left:1px solid #1f2937;border-right:1px solid #1f2937}.bkcal .mon{border:1px solid #1f2937;font-weight:700;padding:6px 14px;text-align:center;vertical-align:middle;background:#f7f8fa}.bkcal tr.dh th{border:1px solid #1f2937;padding:4px;font-weight:650;text-align:center;background:#f7f8fa}.bkcal th.out,.bkcal td.out{background:#f3f4f6}.bkcal td{padding:3px 8px;height:22px;border-bottom:1px solid #e3e6ec;white-space:nowrap}.bkcal td.n{min-width:96px;border-left:2px solid #1f2937 !important;border-right:1px solid #e3e6ec !important}.bkcal td.s{min-width:70px;font-weight:600;border-right:2px solid #1f2937 !important;border-left:0 !important}.bkcal tr.dh th{border:2px solid #1f2937 !important}.bkcal .mon{border:2px solid #1f2937 !important}.bkcal tr:has(+ tr.dh) td,.bkcal tbody > tr:last-child td{border-bottom:2px solid #1f2937 !important}.bkcal tr:has(+ tr.dh) td,.bkcal tbody > tr:last-child td{border-bottom:1px solid #1f2937}.bkcal td.s.backup{color:#1b7f3b}.bkcal td.s.none{color:#c62828}.bkcal td.s.late{color:#a15c00}.bkcal td.s.unset{color:#6b7280;font-style:italic;font-weight:500}.bkcal.fx{table-layout:fixed;width:100%;min-width:900px}.bkcal.fx col.bkc-m{width:92px}.bkcal.fx col.bkc-n,.bkcal.fx col.bkc-s{width:calc((100% - 92px) / var(--nd) / 2)}.bkcal.fx td.n,.bkcal.fx td.s{min-width:0;white-space:normal;overflow-wrap:anywhere;line-height:1.3;vertical-align:top;padding-top:4px;padding-bottom:4px}.bkcal.fx .mon{white-space:normal;padding:6px 8px}.bkcal td.ed{cursor:pointer}.bkcal td.ed:hover,.bkcal td.ed:hover+td{background:#eef3fb}`;
 function bkCharts(R, clientView) {
   const byDate = new Map(); for (const x of R.items) { const o = byDate.get(x.iso) || { p: 0, n: 0 }; const pv = x.st === 'backup' ? (x.half ? x.days / 2 : x.days) : x.st === 'live' ? x.days : 0; o.p += pv; o.n += x.days - pv; byDate.set(x.iso, o); }
@@ -11347,7 +11487,50 @@ function bkCharts(R, clientView) {
   return `<div class="bkc ${clientView ? 'one' : ''}">${cl}<div class="bkc-panel"><h5>Day by day <em><i class="p"></i>Provided <i class="n"></i>Not provided</em></h5><div class="bkc-cols">${cols}</div></div></div>`;
 }
 const BKG_CSS = `.bkg-c.split{position:relative}.bkg-c.split::after{position:absolute;top:-5px;right:-6px;font-size:8.5px;font-weight:800;line-height:1;padding:1px 3px;border-radius:5px;background:#fff3dc;color:#9a5b00;border:1px solid #f3dcae}.bkg-c.absf::after{content:'A'}.bkg-c.abs1::after{content:'A1'}.bkg-c.abs2::after{content:'A2'}.bkg-title{text-align:center;font-weight:700;font-size:15px;margin:4px 0 10px}.bkg-legend{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:6px 14px;font-size:12.5px;margin:0 0 10px}.bkg-legend>span{display:inline-flex;align-items:center;gap:5px}.bkg-wrap{overflow:auto;border:1px solid #e3e6ec;border-radius:10px}.bkg{border-collapse:collapse;font-size:12.5px;min-width:100%}.bkg th,.bkg td{padding:4px 3px;text-align:center;border-bottom:1px solid #eef0f4}.bkg thead th{font-size:11.5px;vertical-align:bottom;background:#f7f8fa;position:sticky;top:0}.bkg thead th .wd{display:block;writing-mode:vertical-rl;transform:rotate(180deg);margin:0 auto 4px;font-weight:700}.bkg thead th b{display:block}.bkg .nm{text-align:left;white-space:nowrap;padding:4px 10px;position:sticky;left:0;background:#fff}.bkg thead .nm{background:#f7f8fa;z-index:2}.bkg-c{display:inline-flex;align-items:center;justify-content:center;min-width:24px;height:22px;padding:0 3px;font-size:11px;font-weight:700;border:1px solid transparent;border-radius:2px;box-sizing:border-box}.bkg-c.p{background:#c6f7c6;border-color:#4caf50;color:#1d3d1d}.bkg-c.hd{background:#ffff66;border-color:#c9b600;color:#333}.bkg-c.h{background:#1ee3ef;border-color:#0aa;color:#023}.bkg-c.br{background:#8bc34a;border-color:#5b8f22;color:#fff}.bkg-c.sr{background:#111;border-color:#111;color:#fff}.bkg-c.err{background:#fde2e1;border-color:#d93025;color:#b3261e;font-weight:800}.bkg-c.l{background:#ff8a8a;border-color:#e06666}.bkg-c.x{background:#eee;border-color:#bbb;color:#333}.bkg-c.ed{cursor:pointer}.bkg-m{font-size:10.5px;color:#667;border:1px solid #d9dde5;border-radius:8px;padding:0 5px;margin-left:4px;cursor:help}.bkg-c.ed:hover{outline:2px solid #334;outline-offset:1px}`;
-const BKR_CSS = BKG_CSS + BKCAL_CSS + `.bkr-fbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;margin:0 0 12px}.bkr-fbar .bkr-fhint{margin-left:auto}.bkr-scope{align-self:center;max-width:420px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.bkms{position:relative;display:inline-block}.bkms-btn{display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 10px;border:1px solid var(--border,#dfe3ea);border-radius:10px;background:var(--surface,#fff);color:var(--ink,#1a2233);font:inherit;font-size:13px;cursor:pointer;max-width:240px}.bkms-btn small{color:var(--ink-2,#5b6478);font-size:11.5px;font-weight:600}.bkms-btn b{font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.bkms-btn i{font-style:normal;color:var(--ink-2,#5b6478);font-size:11px}.bkms-btn.on{border-color:var(--accent,#2563eb);background:color-mix(in srgb,var(--accent,#2563eb) 7%,var(--surface,#fff))}.bkms-pop{position:absolute;z-index:60;top:calc(100% + 6px);left:0;width:260px;background:var(--surface,#fff);border:1px solid var(--border,#dfe3ea);border-radius:12px;box-shadow:0 12px 32px rgba(20,30,50,.16);padding:10px;display:flex;flex-direction:column;gap:8px}.bkms-pop[hidden]{display:none}.bkms-q{width:100%}.bkms-acts{display:flex;justify-content:space-between}.bkms-list{max-height:260px;overflow:auto;display:flex;flex-direction:column}.bkms-o{display:flex;align-items:center;gap:8px;padding:6px 6px;border-radius:8px;cursor:pointer;font-size:13px}.bkms-o:hover{background:var(--surface-2,#f3f5f9)}.bkms-o[hidden]{display:none}.bkms-foot{display:flex;align-items:center;gap:6px;border-top:1px solid var(--border,#e6e9ef);padding-top:8px}.bkms-foot span{flex:1}`+`.bkc{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:12px;margin:0 0 14px}.bkc.one{grid-template-columns:1fr}.bkc-panel{border:1px solid #e3e6ec;border-radius:12px;padding:10px 12px}.bkc-panel h5{margin:0 0 8px;font-size:12px;display:flex;gap:10px;align-items:center}.bkc-panel h5 em{font-style:normal;font-weight:500;color:#667;font-size:11px;display:inline-flex;gap:4px;align-items:center;margin-left:auto}.bkc-panel h5 em i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-left:6px}.bkc .p{background:#22a05a}.bkc .n{background:#e34948}.bkc-row{display:grid;grid-template-columns:minmax(0,90px) 1fr 38px;gap:8px;align-items:center;font-size:12px;padding:3px 0}.bkc-row span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.bkc-row b{text-align:right}.bkc-bar{display:flex;height:12px;border-radius:6px;overflow:hidden;background:#eef0f4}.bkc-cols{display:flex;align-items:flex-end;gap:4px;height:130px;padding-top:4px;overflow-x:auto}.bkc-col{flex:1 0 22px;max-width:40px;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center}.bkc-stack{width:70%;display:flex;flex-direction:column;border-radius:4px 4px 0 0;overflow:hidden;min-height:3px}.bkc-stack i{display:block;min-height:0}.bkc-col span{font-size:10.5px;line-height:1.1;margin-top:3px;text-align:center;color:#556}.bkc-col small{display:block;font-size:9px;color:#889}@media (max-width:800px){.bkc{grid-template-columns:1fr}}.bkr-title h3{margin:0 0 2px;font-size:17px}.bkr-title p{margin:0 0 12px;color:#556;font-size:12.5px}.bkr-tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:10px}.bkr-tiles.two{grid-template-columns:repeat(2,minmax(0,1fr))}.bkr-t{border:1px solid #e3e6ec;border-radius:12px;padding:10px 14px;display:flex;flex-direction:column;border-top:3px solid var(--tc)}.bkr-t b{font-size:22px}.bkr-t span{font-weight:650;font-size:12.5px}.bkr-t em{font-style:normal;font-size:12px;color:#667}.bkr-t.b{--tc:#22a05a}.bkr-t.l{--tc:#3b6cf6}.bkr-t.n{--tc:#e34948}.bkr-bar2{display:flex;height:10px;border-radius:6px;overflow:hidden;background:#eef0f4;margin:0 0 16px}.bkr-bar2 .b{background:#22a05a}.bkr-bar2 .l{background:#3b6cf6}.bkr-bar2 .n{background:#e34948}h4{margin:16px 0 6px;font-size:13px}.bkr-tbl{width:100%;border-collapse:collapse;font-size:12.5px}.bkr-tbl th{text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:.04em;color:#667;border-bottom:1px solid #e3e6ec;padding:6px 8px}.bkr-tbl td{padding:6px 8px;border-bottom:1px solid #eef0f4}.bkr-tbl td.bad{color:#c63b3a;font-weight:650}.bkr-st{display:inline-block;padding:1px 8px;border-radius:999px;font-size:11.5px;font-weight:600}.bkr-st.backup{background:#e3f4ea;color:#1c7a45}.bkr-st.live{background:#e6edfe;color:#3558c8}.bkr-st.none{background:#fde8e8;color:#c63b3a}.bk-yn{font-style:normal;font-size:10.5px;font-weight:700;padding:1px 7px;border-radius:6px}.bk-yn.y{background:#e3f4ea;color:#1c7a45}.bk-yn.n{background:#fde8e8;color:#c63b3a}.bk-yn.l{background:#e6edfe;color:#3558c8}`;
+const BKR137_CSS = `
+/* v3.137.0: a friendlier backup report toolbar */
+.bkr-bar.bkr-tb { align-items:flex-end; gap:12px 18px; background:var(--surface,#fff); border:1px solid #e7e9f1; border-radius:14px; padding:12px 14px; }
+.bkr-grp { display:flex; flex-direction:column; gap:5px; } .bkr-grp > small { font-size:10.5px; font-weight:700; letter-spacing:.05em; text-transform:uppercase; color:var(--muted,#64748b); }
+.bkr-row { display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+.bkr-cycn { display:inline-flex; align-items:center; border:1px solid #e3e5ec; border-radius:10px; overflow:hidden; background:var(--surface,#fff); height:34px; }
+.bkr-cycn select { border:0 !important; height:32px !important; background:transparent; font-weight:600; padding:0 6px; box-shadow:none !important; }
+.bkr-ar { appearance:none; border:0; background:transparent; width:30px; height:32px; font-size:17px; color:var(--ink-2,#475569); cursor:pointer; } .bkr-ar:hover { background:var(--surface-2,#f3f4f7); color:#3c3489; }
+.bkr-tb .att-toggle button { height:30px; }
+.bkr-exp { position:relative; } .bkr-expb { height:36px; }
+.bkr-menu { position:absolute; right:0; top:calc(100% + 6px); z-index:30; min-width:270px; background:var(--surface,#fff); border:1px solid #e3e5ec; border-radius:12px; box-shadow:0 12px 32px rgba(16,24,40,.16); padding:6px; display:grid; gap:2px; }
+.bkr-menu[hidden] { display:none; }
+.bkr-menu button { appearance:none; border:0; background:transparent; text-align:left; font:inherit; padding:9px 10px; border-radius:8px; cursor:pointer; color:var(--ink,#111827); }
+.bkr-menu button:hover, .bkr-menu button:focus-visible { background:#f3f2ff; outline:none; }
+.bkr-menu b { display:block; font-size:13.5px; font-weight:650; } .bkr-menu small { display:block; font-size:11.5px; color:var(--muted,#64748b); margin-top:1px; padding-left:24px; }
+:root[data-theme="dark"] .bkr-bar.bkr-tb, :root[data-theme="dark"] .bkr-menu, :root[data-theme="dark"] .bkr-cycn { border-color:#2a2f3a; }
+@media (max-width:700px) { .bkr-bar.bkr-tb .grow { display:none; } .bkr-exp { width:100%; } .bkr-expb { width:100%; } .bkr-menu { left:0; right:0; } }
+
+.bkcv { display:flex; flex-wrap:wrap; align-items:center; gap:18px 28px; background:var(--surface,#fff); border:1px solid #e7e9f1; border-radius:16px; padding:16px 20px; margin:0 0 14px; }
+.bkcv small { display:block; font-size:10.5px; font-weight:700; letter-spacing:.05em; text-transform:uppercase; color:var(--muted,#64748b); }
+.bkcv-main { flex:1 1 320px; min-width:0; }
+.bkcv-n { display:flex; align-items:baseline; gap:12px; flex-wrap:wrap; margin-top:2px; }
+.bkcv-n b { font-size:40px; font-weight:800; letter-spacing:-.03em; line-height:1.05; } .bkcv-n b.ok { color:#16794a; } .bkcv-n b.mid { color:#a35f0a; } .bkcv-n b.bad { color:#b42318; }
+.bkcv-d { font-size:12.5px; font-weight:700; border-radius:999px; padding:3px 10px; background:#f1f2f5; color:#475569; } .bkcv-d.up { background:#eaf6ef; color:#16794a; } .bkcv-d.down { background:#fcecec; color:#b42318; }
+.bkcv-main p { margin:4px 0 0; font-size:13px; color:var(--ink-2,#475569); }
+.bkcv-f { display:flex; flex-wrap:wrap; gap:6px; margin-top:10px; } .bkcv-f span { font-size:12px; font-weight:600; border-radius:8px; padding:3px 9px; background:#f3f4f7; color:#475569; }
+.bkcv-f .n { background:#fcecec; color:#a32d2d; } .bkcv-f .u { background:#fdf4e6; color:#8a5300; } .bkcv-f .t { background:#faeeda; color:#633806; }
+.bkcv-tr { flex:none; } .bkcv-sp { display:block; margin-top:4px; overflow:visible; }
+.bkcv-sp .l { fill:none; stroke:#534ab7; stroke-width:2.5; stroke-linejoin:round; stroke-linecap:round; } .bkcv-sp .g { stroke:#e7e9f1; stroke-dasharray:3 3; }
+.bkcv-sp circle { fill:#fff; stroke:#534ab7; stroke-width:2; } .bkcv-sp circle.now { fill:#534ab7; } .bkcv-sp text { font-size:10.5px; fill:#64748b; font-family:inherit; } .bkcv-sp text.v { font-size:9.5px; font-weight:700; fill:#3c3489; }
+/* v3.137.0: edit a backup in place */
+.bkq { position:fixed; z-index:9999; width:300px; background:var(--surface,#fff); color:var(--ink,#111827); border:1px solid #e3e5ec; border-radius:14px; box-shadow:0 16px 40px rgba(16,24,40,.22); padding:12px; font:13px system-ui,-apple-system,Segoe UI,sans-serif; }
+.bkq-h { display:flex; align-items:baseline; gap:8px; margin:0 0 10px; } .bkq-h b { font-size:14px; } .bkq-h small { color:#64748b; font-size:12px; } .bkq-h .x { margin-left:auto; appearance:none; border:0; background:none; font-size:18px; color:#94a3b8; cursor:pointer; line-height:1; }
+.bkq-o { display:grid; grid-template-columns:repeat(3,1fr); gap:6px; }
+.bkq-o button { appearance:none; font:inherit; font-size:12px; font-weight:650; border:1px solid #e3e5ec; background:#fff; border-radius:10px; padding:8px 4px; cursor:pointer; display:flex; flex-direction:column; align-items:center; gap:3px; color:#374151; }
+.bkq-o button i { font-style:normal; font-size:15px; } .bkq-o button:hover { border-color:#b9b5ef; }
+.bkq-o button.on.yes { background:#eaf6ef; border-color:#22a05a; color:#16794a; } .bkq-o button.on.no { background:#fcecec; border-color:#e34948; color:#a32d2d; } .bkq-o button.on.live { background:#eaf0fe; border-color:#3b6cf6; color:#1e4bb8; }
+.bkq-nm { margin-top:10px; } .bkq-nm label { display:block; font-size:11.5px; font-weight:650; color:#64748b; margin-bottom:4px; } .bkq-nm input { width:100%; box-sizing:border-box; height:34px; border:1px solid #d7dae3; border-radius:9px; padding:0 10px; font:inherit; }
+.bkq-f { display:flex; align-items:center; gap:8px; margin-top:12px; } .bkq-f .grow { flex:1; }
+.bkq-f button { appearance:none; font:inherit; font-size:12.5px; font-weight:650; border-radius:9px; padding:7px 12px; cursor:pointer; border:1px solid #e3e5ec; background:#fff; color:#374151; }
+.bkq-f .go { background:#534ab7; border-color:#534ab7; color:#fff; } .bkq-f .go:disabled { opacity:.5; cursor:default; } .bkq-f .lk { border:0; background:none; color:#2563eb; padding:7px 4px; } .bkq-f .rm { border:0; background:none; color:#b42318; padding:7px 4px; }
+.bkq-e { color:#b42318; font-size:12px; margin:8px 0 0; min-height:0; }
+`;
+const BKR_CSS = BKG_CSS + BKCAL_CSS + BKR137_CSS + `.bkr-fbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;margin:0 0 12px}.bkr-fbar .bkr-fhint{margin-left:auto}.bkr-scope{align-self:center;max-width:420px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.bkms{position:relative;display:inline-block}.bkms-btn{display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 10px;border:1px solid var(--border,#dfe3ea);border-radius:10px;background:var(--surface,#fff);color:var(--ink,#1a2233);font:inherit;font-size:13px;cursor:pointer;max-width:240px}.bkms-btn small{color:var(--ink-2,#5b6478);font-size:11.5px;font-weight:600}.bkms-btn b{font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.bkms-btn i{font-style:normal;color:var(--ink-2,#5b6478);font-size:11px}.bkms-btn.on{border-color:var(--accent,#2563eb);background:color-mix(in srgb,var(--accent,#2563eb) 7%,var(--surface,#fff))}.bkms-pop{position:absolute;z-index:60;top:calc(100% + 6px);left:0;width:260px;background:var(--surface,#fff);border:1px solid var(--border,#dfe3ea);border-radius:12px;box-shadow:0 12px 32px rgba(20,30,50,.16);padding:10px;display:flex;flex-direction:column;gap:8px}.bkms-pop[hidden]{display:none}.bkms-q{width:100%}.bkms-acts{display:flex;justify-content:space-between}.bkms-list{max-height:260px;overflow:auto;display:flex;flex-direction:column}.bkms-o{display:flex;align-items:center;gap:8px;padding:6px 6px;border-radius:8px;cursor:pointer;font-size:13px}.bkms-o:hover{background:var(--surface-2,#f3f5f9)}.bkms-o[hidden]{display:none}.bkms-foot{display:flex;align-items:center;gap:6px;border-top:1px solid var(--border,#e6e9ef);padding-top:8px}.bkms-foot span{flex:1}`+`.bkc{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:12px;margin:0 0 14px}.bkc.one{grid-template-columns:1fr}.bkc-panel{border:1px solid #e3e6ec;border-radius:12px;padding:10px 12px}.bkc-panel h5{margin:0 0 8px;font-size:12px;display:flex;gap:10px;align-items:center}.bkc-panel h5 em{font-style:normal;font-weight:500;color:#667;font-size:11px;display:inline-flex;gap:4px;align-items:center;margin-left:auto}.bkc-panel h5 em i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-left:6px}.bkc .p{background:#22a05a}.bkc .n{background:#e34948}.bkc-row{display:grid;grid-template-columns:minmax(0,90px) 1fr 38px;gap:8px;align-items:center;font-size:12px;padding:3px 0}.bkc-row span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.bkc-row b{text-align:right}.bkc-bar{display:flex;height:12px;border-radius:6px;overflow:hidden;background:#eef0f4}.bkc-cols{display:flex;align-items:flex-end;gap:4px;height:130px;padding-top:4px;overflow-x:auto}.bkc-col{flex:1 0 22px;max-width:40px;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center}.bkc-stack{width:70%;display:flex;flex-direction:column;border-radius:4px 4px 0 0;overflow:hidden;min-height:3px}.bkc-stack i{display:block;min-height:0}.bkc-col span{font-size:10.5px;line-height:1.1;margin-top:3px;text-align:center;color:#556}.bkc-col small{display:block;font-size:9px;color:#889}@media (max-width:800px){.bkc{grid-template-columns:1fr}}.bkr-title h3{margin:0 0 2px;font-size:17px}.bkr-title p{margin:0 0 12px;color:#556;font-size:12.5px}.bkr-tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:10px}.bkr-tiles.two{grid-template-columns:repeat(2,minmax(0,1fr))}.bkr-t{border:1px solid #e3e6ec;border-radius:12px;padding:10px 14px;display:flex;flex-direction:column;border-top:3px solid var(--tc)}.bkr-t b{font-size:22px}.bkr-t span{font-weight:650;font-size:12.5px}.bkr-t em{font-style:normal;font-size:12px;color:#667}.bkr-t.b{--tc:#22a05a}.bkr-t.l{--tc:#3b6cf6}.bkr-t.n{--tc:#e34948}.bkr-bar2{display:flex;height:10px;border-radius:6px;overflow:hidden;background:#eef0f4;margin:0 0 16px}.bkr-bar2 .b{background:#22a05a}.bkr-bar2 .l{background:#3b6cf6}.bkr-bar2 .n{background:#e34948}h4{margin:16px 0 6px;font-size:13px}.bkr-tbl{width:100%;border-collapse:collapse;font-size:12.5px}.bkr-tbl th{text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:.04em;color:#667;border-bottom:1px solid #e3e6ec;padding:6px 8px}.bkr-tbl td{padding:6px 8px;border-bottom:1px solid #eef0f4}.bkr-tbl td.bad{color:#c63b3a;font-weight:650}.bkr-st{display:inline-block;padding:1px 8px;border-radius:999px;font-size:11.5px;font-weight:600}.bkr-st.backup{background:#e3f4ea;color:#1c7a45}.bkr-st.live{background:#e6edfe;color:#3558c8}.bkr-st.none{background:#fde8e8;color:#c63b3a}.bk-yn{font-style:normal;font-size:10.5px;font-weight:700;padding:1px 7px;border-radius:6px}.bk-yn.y{background:#e3f4ea;color:#1c7a45}.bk-yn.n{background:#fde8e8;color:#c63b3a}.bk-yn.l{background:#e6edfe;color:#3558c8}`;
 /* ---------- v3.56.0: new Overview (Concept A layout, Concept F look). One "Who is out" card for Today / This week /
    This month (the 26th–25th cycle), each person with their leave code and backup status, plus a Mon–Fri week bar chart.
    The headline tiles on top read ATT.overviewStats(). ---------- */
@@ -12633,7 +12816,7 @@ async function poll() {
 }
 
 /* ============================== filtering ============================== */
-const APP = { title: "Blasters Deck", version: "3.136.0", released: "2026-12-12" };
+const APP = { title: "Blasters Deck", version: "3.138.0", released: "2026-12-12" };
 const BASE_DIMS = { status: "status_column", desig: "designation_column", client: "client_column", mode: "mode_column" };
 const STANDARD_STATUSES = ["Active", "Manager", "OJT", "Bench", "New", "Projected", "Left", "Moved"];
 const TILE_ORDER = ["Active", "Manager", "OJT", "Bench", "New", "Projected"];
@@ -21382,6 +21565,9 @@ window.bdSearch = (() => {
 /* v3.96.0: "What's new" once per person after each update (remembered in the database); again from More or the bell */
 window.bdWhatsNew = (() => {
   const NOTES = [
+    { v: '3.138.0', items: [['📈', 'Cover rate card', 'Above the backup calendar, one card replaces the five tiles: the cover rate, how it moved since the last cycle (▲ / ▼ points), the last 6 cycles as a small line, and short notes for days not provided, not updated and seats shown live.'], ['✎', 'Edit a backup where it is', 'Click a name or status in the calendar: a small pop-up opens right there with Provided, Not provided and Seat live, and who covered. Not provided saves in one click; Enter saves the rest. More options… opens the full box (half days, remarks); split days open it straight away.']] },
+    { v: '3.137.0', items: [['🧭', 'A clearer Backup report toolbar', 'Cycle with ‹ › arrows, Show (whole cycle, week or day), Names (Pseudo or Real) and Late comings, each with a small label. Pseudo names are the default. Print is gone; one Copy / download menu holds the rest.'], ['🖼', 'Calendar as a picture or Excel', 'Copy / download › Copy as picture puts the calendar on the clipboard (or downloads it as a PNG where copying images is blocked). Download Excel saves just this calendar, with the month and year in the title, sheet name and every date.'], ['📅', 'Month and year', 'The calendar shows the month with its year, for example December 2026.']] },
+    { v: '3.136.1', items: [['½', 'Half days read simply', 'In the backup calendar a half day now reads Half Day — Backup Provided (or Not Provided), without 1st half / 2nd half.']] },
     { v: '3.136.0', items: [['🗓', 'Month by month fits the page', 'In a profile the month-by-month attendance now fits the width: no sideways scrolling and no inner scroll box.'], ['✎', 'Edit, then Save: one step', 'In Details each section has Edit; it then shows Cancel and Save. Save keeps the change straight away (no Done, no second Save at the bottom). Ctrl+Enter saves, Esc cancels.'], ['🗂', 'Tidier sections', 'Details are grouped as Personal, Contact, Address & commute, Job, Joining, Exit, Equipment and Notes, shown side by side. The super admin can move any field to another section in Settings › Fields & drop-downs.'], ['➕', 'A cleaner Add employee', 'The essentials (ID, name, status, designation, client, joining date, phone) come first in one card; everything else sits in small optional sections. The header fills in as you type and says what is still needed.'], ['🪪', 'New employee ID', 'Change gives someone a new ID; the old one moves to Previous Emp IDs, and attendance, seat history and the activity log still find them by it. People whose ID starts with A and who joined over a year ago show New ID due in their profile and in My tasks.']] },
     { v: '3.135.0', items: [['％', 'Percentages everywhere', 'Attendance: each person shows Present % · Leave % (and Late %) for the month under their name, and a bottom row shows each day’s present %. The Overview band shows Out, Half day and Late with their % of people tracked; Late comings shows its %. In a profile every card has its % of working days (weekends, holidays and untracked days left out; half days count half).']] },
     { v: '3.134.0', items: [['🗓', 'Past days keep their real history', 'The Backup report calendar, the billing grid and Who is out now show the pseudo name each person had on THAT day, and count a day as a live seat only if they held one that day. Changing a status or a seat today no longer rewrites earlier days.'], ['⋯', 'Seat roster rows fit', 'Each seat shows its main action (Tag or Change) and a ⋯ menu with Edit seat, Sub client, Seat history and Remove seat, so rows are never cut off.'], ['📱', 'Seat roster on phones', 'On iPhone (Safari) and Android (Chrome) the seats become easy-to-tap rows, the add form stacks, and the Change box fits the screen.']] },
