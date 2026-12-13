@@ -15,7 +15,7 @@
 <meta name="apple-mobile-web-app-title" content="Blasters Deck">
 <meta name="application-name" content="Blasters Deck">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<title>Blasters Deck · 3.122.1</title>
+<title>Blasters Deck · 3.124.1</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
 :root {
@@ -10624,7 +10624,7 @@ function bkSave(pKey, name, which, val) {
 function bkActive(pKey) {
   /* v3.60.0: one lookup table per roster version (this is asked for every leave day on screen) */
   /* the lookup lives for one task only, so a status changed a moment ago is always seen */
-  try { if (!hasRoster()) return true; if (!bkActive.set) { bkActive.set = new Set(rosterRows().filter(r => /^\s*active\b/i.test(String(gs(r, 'status_column'))) && !goneKind(r))   /* v3.103.0: 'Active + Resign' (serving notice) is still a live seat */.map(r => personKey(gs(r, 'name_column')))); setTimeout(() => { bkActive.set = null; }, 0); } return bkActive.set.has(pKey); } catch { return true; }
+  try { if (!hasRoster()) return true; if (!bkActive.set) { bkActive.set = new Set(rosterRows().filter(r => /^\s*active\b/i.test(String(gs(r, 'status_column'))) && !goneKind(r) && (!window.tdSeatOf || tdSeatOf(r).billed !== false))   /* v3.123.0: with Seat roster in use, only people holding a live seat there are active and billed */   /* v3.103.0: 'Active + Resign' (serving notice) is still a live seat */.map(r => personKey(gs(r, 'name_column')))); setTimeout(() => { bkActive.set = null; }, 0); } return bkActive.set.has(pKey); } catch { return true; }
 }
 const bkRequired = pKey => canBackup() && (window.PERM && PERM.online()) && bkActive(pKey);
 /* ask for the backup, then run approve(); the backup is written once the approval has gone through */
@@ -11306,42 +11306,53 @@ function tdDayCheck() {
 setInterval(tdDayCheck, 30000);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) tdDayCheck(); });
 window.addEventListener('focus', () => tdDayCheck());
-/* v3.121.0: one person's attendance for the employee profile: calendar year and month totals by type, upcoming, lates, recent days, backups */
+/* v3.121.0 / v3.123.0: one person's attendance for the employee profile. Each date counts once, even when the person has two
+   rows for a month (moved client, renamed): a recorded code wins over a blank. */
 function personInfo(name) {
   if (S.status !== 'ready' || !S.ctx) return null;
   const d = D(true), k = personKey(name), p = d.people.get(k); if (!p) return { found: false };
-  const yr = TODAY.getUTCFullYear(), mo = TODAY.getUTCMonth(), W = u => (u === 'HD1' || u === 'HD2') ? 0.5 : 1;
-  const z = () => ({ total: 0, AL: 0, CL: 0, SL: 0, UL: 0, AB: 0, HD: 0, late: 0, LA: 0, RJ: 0, lateMin: 0, lateN: 0 });
-  const y = z(), m = z(), byMonth = Array(12).fill(0), upcoming = [], recent = [], items = [];
-  const grid = [];
-  let todayCode = null, todayImplied = false;
+  const yr = TODAY.getUTCFullYear(), mo = TODAY.getUTCMonth(), TT = TODAY.getTime(), W = u => (u === 'HD1' || u === 'HD2') ? 0.5 : 1;
+  const days = new Map();   /* iso -> { u, shown, implied, dt, ms, i, name } */
   for (const r of p.rows) {
     const md = Engine.serialToDate(r.month), dim = Engine.daysInMonth(md.getUTCFullYear(), md.getUTCMonth());
-    const gRow = { label: MONTHS[md.getUTCMonth()] + ' ' + md.getUTCFullYear(), ms: r.month, dim, days: [], leave: 0, late: 0, present: 0 }; grid.push(gRow);
     for (let i = 0; i < dim; i++) {
-      const dt = dateOf(r.month, i), t = dt.getTime(), v = r.days[i], u = v == null || v === '' ? '' : up(v).trim(), c = u ? catOf(u) : null, iso = isoDate(dt);
-      if (t === TODAY.getTime()) { todayCode = u || (trackedOn(r, i) ? impliedCode(r.month, i) : null); todayImplied = !u; }
-      if (t <= TODAY.getTime() && TODAY.getTime() - t < 14 * 86400000) recent.push({ iso, v: u || (trackedOn(r, i) ? impliedCode(r.month, i) : '·'), implied: !u });
-      { const tr = trackedOn(r, i), shown = u || (tr ? impliedCode(r.month, i) : ''); gRow.days.push({ v: shown, implied: !u, cat: shown ? catOf(shown) : null, wd: dt.getUTCDay(), today: t === TODAY.getTime() });
-        if (u && LEAVE_CATS.has(c)) gRow.leave += W(u); if (c === 'late') gRow.late++; if (shown === 'P' || c === 'late' || c === 'remote') gRow.present++; }
-      if (!u) continue;
-      const inY = dt.getUTCFullYear() === yr, inM = inY && dt.getUTCMonth() === mo, lv = LEAVE_CATS.has(c);
-      let lm = 0; if (c === 'late') { try { const tt = window.tdTimeOf ? tdTimeOf(r.name, iso, 'late') : null; lm = tt && tt.minutes > 0 ? tt.minutes : 0; } catch { } }
-      for (const [o, on] of [[y, inY], [m, inM]]) { if (!on) continue; if (lv) o.total += W(u); if (o[u] != null && u !== 'late') o[u] += 1; if (c === 'half') o.HD += 1; if (c === 'late') { o.late += 1; if (lm) { o.lateMin += lm; o.lateN += 1; } } }
-      if (inY && lv) byMonth[dt.getUTCMonth()] += W(u);
-      if ((lv || u === 'LA') && t > TODAY.getTime()) upcoming.push({ iso, v: u, label: labelOf(u) });
-      if (lv || c === 'late' || u === 'LA' || u === 'RJ') {
-        let bk = ''; if (lv) { try { bk = bkText(bkGet(k, iso)); } catch { } }
-        let rm = null; try { rm = window.tdRemarkOf ? tdRemarkOf(r.name, iso) : null; } catch { }
-        items.push({ iso, v: u, label: labelOf(u), cat: c, bk, remark: rm && rm.text ? rm.text : '', by: rm && rm.by ? rm.by : '', lateMin: lm, future: t > TODAY.getTime() });
-      }
+      const dt = dateOf(r.month, i), iso = isoDate(dt), v = r.days[i], u = v == null || v === '' ? '' : up(v).trim();
+      const tr = trackedOn(r, i), shown = u || (tr ? impliedCode(r.month, i) : '');
+      const cur = days.get(iso);
+      if (!cur || (!cur.u && u) || (!cur.shown && shown)) days.set(iso, { u, shown, implied: !u, dt, ms: r.month, i, name: r.name });
     }
   }
-  grid.sort((a, b) => b.ms - a.ms);
-  upcoming.sort((a, b) => a.iso.localeCompare(b.iso)); recent.sort((a, b) => a.iso.localeCompare(b.iso)); items.sort((a, b) => b.iso.localeCompare(a.iso));
+  const z = () => ({ total: 0, AL: 0, CL: 0, SL: 0, UL: 0, AB: 0, HD: 0, late: 0, LA: 0, RJ: 0, lateMin: 0, lateN: 0, present: 0 });
+  const y = z(), m = z(), byMonth = Array(12).fill(0), upcoming = [], recent = [], items = [], gm = new Map();
+  const qn = Math.floor(mo / 3), q = { n: qn + 1, from: MONTHS[qn * 3], to: MONTHS[qn * 3 + 2], UL: 0, AB: 0, unpl: 0, total: 0, dates: [] };
+  let todayCode = null, todayImplied = false;
+  for (const [iso, x] of [...days.entries()].sort((a, b) => a[0].localeCompare(b[0]))) {
+    const { u, shown, dt } = x, t = dt.getTime(), c = u ? catOf(u) : null, sc = shown ? catOf(shown) : null;
+    let g = gm.get(x.ms); if (!g) { const md = Engine.serialToDate(x.ms); g = { label: MONTHS[md.getUTCMonth()] + ' ' + md.getUTCFullYear(), ms: x.ms, y: md.getUTCFullYear(), mo: md.getUTCMonth(), dim: Engine.daysInMonth(md.getUTCFullYear(), md.getUTCMonth()), days: [], leave: 0, late: 0, present: 0 }; gm.set(x.ms, g); }
+    g.days[x.i] = { v: shown, implied: !u, cat: sc, wd: dt.getUTCDay(), today: t === TT, future: t > TT };
+    if (u && LEAVE_CATS.has(c)) g.leave += W(u); if (c === 'late') g.late++; if (t <= TT && (shown === 'P' || c === 'late' || c === 'remote')) g.present++;
+    if (t === TT) { todayCode = shown || null; todayImplied = !u; }
+    if (t <= TT && TT - t < 14 * 86400000) recent.push({ iso, v: shown || '·', implied: !u });
+    const inY = dt.getUTCFullYear() === yr, inM = inY && dt.getUTCMonth() === mo;
+    if (t <= TT && (shown === 'P' || c === 'late' || c === 'remote')) { if (inY) y.present++; if (inM) m.present++; }
+    if (!u) continue;
+    const lv = LEAVE_CATS.has(c);
+    let lm = 0; if (c === 'late') { try { const tt = window.tdTimeOf ? tdTimeOf(x.name, iso, 'late') : null; lm = tt && tt.minutes > 0 ? tt.minutes : 0; } catch { } }
+    for (const [o, on] of [[y, inY], [m, inM]]) { if (!on) continue; if (lv) o.total += W(u); if (o[u] != null && u !== 'late' && u !== 'present') o[u] += 1; if (c === 'half') o.HD += 1; if (c === 'late') { o.late += 1; if (lm) { o.lateMin += lm; o.lateN += 1; } } }
+    if (inY && lv) byMonth[dt.getUTCMonth()] += W(u);
+    if (inY && Math.floor(dt.getUTCMonth() / 3) === qn && t <= TT) { if (lv) q.total += W(u); if (c === 'unplanned') { q.unpl++; if (u === 'UL') q.UL++; else q.AB++; q.dates.push(iso); } }
+    if ((lv || u === 'LA') && t > TT) upcoming.push({ iso, v: u, label: labelOf(u) });
+    if (lv || c === 'late' || u === 'LA' || u === 'RJ') {
+      let bk = ''; if (lv) { try { bk = bkText(bkGet(k, iso)); } catch { } }
+      let rm = null; try { rm = window.tdRemarkOf ? tdRemarkOf(x.name, iso) : null; } catch { }
+      items.push({ iso, v: u, label: labelOf(u), cat: c, bk, remark: rm && rm.text ? rm.text : '', by: rm && rm.by ? rm.by : '', lateMin: lm, future: t > TT });
+    }
+  }
+  const grid = [...gm.values()].sort((a, b) => b.ms - a.ms);
+  items.sort((a, b) => b.iso.localeCompare(a.iso));
   let pseudo = ''; try { pseudo = bkPseudo(p.latest); if (pseudo === p.latest.name.trim()) pseudo = ''; } catch { }
   let pending = 0; try { pending = pendingApplications().filter(x => personKey(x.r.name) === k).length; } catch { }
-  return { found: true, key: k, name: p.name, ids: [...p.ids], client: p.latest.client || '', year: yr, month: MONTHS[mo], y, m, byMonth, upcoming, recent, items, todayCode, todayImplied, todayLabel: todayCode ? labelOf(todayCode) : '', pending, pseudo, grid, first: monthLabel(p.rows[0].month), months: p.rows.length };
+  return { found: true, key: k, name: p.name, ids: [...p.ids], client: p.latest.client || '', year: yr, month: MONTHS[mo], y, m, byMonth, upcoming, recent, items, todayCode, todayImplied, todayLabel: todayCode ? labelOf(todayCode) : '', pending, pseudo, grid, q, first: monthLabel(p.rows[0].month), months: grid.length };
 }
 const ovDay = () => { if (OVP.d && /^\d{4}-\d\d-\d\d$/.test(OVP.d)) { const t = new Date(OVP.d + 'T00:00:00Z'); if (!isNaN(t)) return t; } return TODAY; };
 const ovRange = p => {
@@ -12544,7 +12555,7 @@ async function poll() {
 }
 
 /* ============================== filtering ============================== */
-const APP = { title: "Blasters Deck", version: "3.122.1", released: "2026-12-12" };
+const APP = { title: "Blasters Deck", version: "3.124.1", released: "2026-12-12" };
 const BASE_DIMS = { status: "status_column", desig: "designation_column", client: "client_column", mode: "mode_column" };
 const STANDARD_STATUSES = ["Active", "Manager", "OJT", "Bench", "New", "Projected", "Left", "Moved"];
 const TILE_ORDER = ["Active", "Manager", "OJT", "Bench", "New", "Projected"];
@@ -15306,6 +15317,12 @@ const psnStatus = r => { const s = gs(r, "status_column").toLowerCase().replace(
 const psnEligible = r => ["active", "resign", "ojt"].includes(psnStatus(r));
 const psnPick = r => !!String(gs(r, 'name_column') || '').trim();   /* v3.108.3: any employee can be picked for a pseudo name (live seats are listed first) */
 const psnMaster = () => { const L = (window.TD_SETTINGS || {}).pseudo_names; if (!Array.isArray(L)) return null;
+/* v3.123.0: the seat a person holds in Seat roster: { pseudo, client, sub, billed }. billed = holds a seat that is still active.
+   With no Seat roster list yet, everyone keeps today's behaviour (billed: null = unknown). */
+window.tdSeatOf = row => { try { const L = psnMaster(), pc = pseudoCol(); if (!L || !pc || !row) return { pseudo: '', billed: null };
+  const v = String(g(row, pc) ?? '').trim(); if (!v) return { pseudo: '', billed: false };
+  const m = L.find(x => String(x.name || '').trim().toLowerCase() === v.toLowerCase());
+  return { pseudo: v, client: m && m.client || '', sub: m && (m.sub || m.subclient) || '', added: m && m.added || '', billed: !!m && m.active !== false && !m.removed }; } catch { return { pseudo: '', billed: null }; } };
   const seen = new Set(); return L.map(x => typeof x === "string" ? { name: x.trim(), client: "", active: true } : { name: String((x && x.name) || "").trim(), client: String((x && x.client) || "").trim(), sub: String((x && x.sub) || "").trim(), active: !(x && x.active === false), added: psnDay(x && x.added), removed: psnDay(x && x.removed) })
     .filter(x => x.name && !seen.has(x.name.toLowerCase()) && seen.add(x.name.toLowerCase())); };
 const psnSaveMaster = (list, text) => (window.PERM && PERM.online() && !PERM.isAdmin?.() && !PERM.isSuper() ? window.saveSharedSetting : window.saveTeamSetting)("pseudo_names", list.slice().sort((a, b) => (a.client || "").localeCompare(b.client || "") || a.name.localeCompare(b.name)), { name: "Pseudo names", text });
@@ -15883,6 +15900,7 @@ function openDrawer(row) {
         if (c.name === pseudoCol() && psnMaster()) {   /* v3.68.0: pseudo names are given in the Pseudo names panel (dates and history kept there) */
           f.get = () => (base ? base.v[state.idx[c.name]] : null);
           f.wrap.querySelectorAll("input,select,textarea").forEach(el => { el.disabled = true; el.title = "Pseudo names are given in the Pseudo names panel"; });
+          f.wrap.hidden = true; f.wrap.style.display = "none";   /* v3.123.0: set in Backups › Seat roster; shown in the profile header */
           if (!isNew) { const lab = f.wrap.querySelector("label"); if (lab) { const cur = base && S(base.v[state.idx[c.name]]).trim(); if (cur) lab.append(h("button", { type: "button", class: "psn-i", title: "History of " + cur, onclick: e => { e.preventDefault(); e.stopPropagation(); psnHistory(cur); } }, "i")); lab.append(h("button", { type: "button", class: "dt-ask-f", onclick: e => { e.preventDefault(); e.stopPropagation(); const id = base.id; closeDrawer(); setTimeout(() => openPseudoNames(id), 0); } }, cur ? "Change" : "Give one")); } }
         }
         if (PHONE.locked(c.name, base && base.id)) { f.get = () => (base ? base.v[state.idx[c.name]] : null); f.wrap.querySelectorAll("input,select,textarea").forEach(el => { el.disabled = true; el.dataset.locked = "1"; el.value = ""; el.placeholder = isNew ? "🔒 Filled in by an admin" : "🔒 Private"; el.title = "Private detail: only admins see it. Ask for it in the notification center; once approved it shows for 15 minutes."; });
@@ -21180,6 +21198,10 @@ window.bdSearch = (() => {
 /* v3.96.0: "What's new" once per person after each update (remembered in the database); again from More or the bell */
 window.bdWhatsNew = (() => {
   const NOTES = [
+    { v: '3.124.1', items: [['🔹', 'Smaller attendance cards', 'The leave-type cards in the profile’s Attendance tab are compact now, about five to a row.']] },
+    { v: '3.124.0', items: [['📉', 'Unplanned leaves this quarter', 'Each profile’s Attendance tab has an Unplanned · Q card: UL and AB days this calendar quarter so far, with the last one (hover for every date). It turns amber at 1 and red at 2 or more, and Needs attention on the Overview flags 2 or more in a quarter.']] },
+    { v: '3.123.1', items: [['🧩', 'Leaves & backups in one tab', 'In the profile, Leaves and Seat and backups are one tab: the seat and backup counts on top, then every leave with its backup. A new No backup filter shows leave days still missing one.']] },
+    { v: '3.123.0', items: [['🧭', 'A clearer profile Overview', 'Made for managers: today’s status (and when they are back), this month at a glance, the month as a calendar, what needs attention (pending leave, missing backups, lates, unplanned leave), coming up (leave, birthday, work anniversary) and the latest remarks. Details already in the header are no longer repeated.'], ['🪑', 'Seat roster decides active and billed', 'When Seat roster is in use, only people picked for a seat there count as active and billed: they are the ones asked for backups and listed under pseudo names. The profile shows Billed or No client seat. The pseudo name field is gone from Details (Seat roster sets it).'], ['🛠', 'Each day counts once', 'People with two attendance rows for a month (for example after a client move) no longer get days counted twice in the profile.']] },
     { v: '3.122.1', items: [['🪑', 'Pseudo names is now Seat roster', 'On the Backups page and in its menu, Pseudo names is called Seat roster. Everywhere else (Who is out, the profile, reports) still says pseudo name.']] },
     { v: '3.122.0', items: [['▾', 'Menus with drop-downs', 'Attendance, Action center, Reports, Backups and Activities open their sections from the top menu (hover or click the ▾). The section buttons inside those pages are gone, so there is more room. The tab shows the section you are on.'], ['👥', 'Employees is now People', 'The Employees page is called People, and it opens the merged profile. People is no longer part of the Attendance menu.'], ['🗓', 'Month by month in the profile', 'Under the attendance cards, the profile shows every month as in the attendance sheet: one row a month, newest first, with leave and late totals.']] },
     { v: '3.121.0', items: [['🪪', 'One employee profile', 'Click any name (Employees, search, Who is out, Late comings, the attendance grid, reports) and one profile opens with tabs: Overview, Details, Attendance, Leaves, Seat and backups, and Activity.'], ['📊', 'Attendance in the profile', 'Total leaves this calendar year and this month (every type, half days as 0.5), then Unplanned, Sick, Casual, Approved, Half days, Upcoming, Late comings and Pending, plus leave days by month.'], ['🧹', 'People merged in', 'Attendance › People is no longer a separate tab: its details live in the profile. Full history (all months) is one click away from the Attendance tab.']] },
@@ -22760,6 +22782,51 @@ html body #pageSummary .ovl-rz { position:absolute !important; right:3px !import
 .ep-grid .ep-c { min-width:24px; padding:1px 3px; font-size:10.5px; }
 .ep-grid th.t, .ep-grid td.t { font-weight:750; color:var(--ink,#111827); padding:4px 8px; border-left:1px solid #f0f1f5; }
 :root[data-theme="dark"] .ep-gwrap { border-color:#2a2f3a; } :root[data-theme="dark"] .ep-grid thead th, :root[data-theme="dark"] .ep-grid th.m { background:#151821; } :root[data-theme="dark"] .ep-grid td.wk { background:#1a1d27; }
+.ep-st { display:flex; align-items:center; gap:14px; padding:14px 16px; border-radius:16px; border:1px solid #e7e9f1; background:var(--surface,#fff); }
+.ep-st-ic { font-size:24px; line-height:1; } .ep-st-t b { display:block; font-size:16.5px; font-weight:800; letter-spacing:-.01em; } .ep-st-t small { display:block; font-size:12.5px; color:var(--muted,#64748b); margin-top:2px; }
+.ep-st .grow { flex:1; }
+.ep-seatrow { display:grid; grid-template-columns:minmax(0,1.6fr) repeat(4,minmax(0,1fr)); gap:10px; margin-bottom:14px; } .ep-k.warn b { color:#a35f0a; }
+.ep-row.ep-sm { grid-template-columns:repeat(5, minmax(0, 1fr)); gap:8px; } @media (max-width:900px) { .ep-row.ep-sm { grid-template-columns:repeat(3, minmax(0, 1fr)); } } @media (max-width:560px) { .ep-row.ep-sm { grid-template-columns:repeat(2, minmax(0, 1fr)); } }
+.ep-row.ep-sm .ep-k { padding:8px 10px; border-radius:12px; }
+.ep-row.ep-sm .ep-k small { font-size:11px; gap:4px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; display:block; }
+.ep-row.ep-sm .ep-k b { font-size:18px; margin-top:1px; }
+.ep-row.ep-sm .ep-k em { font-size:10.5px; margin-top:1px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; } .ep-k.bad { background:#fdf0f0; border-color:#f3c9c9; } .ep-k.bad b { color:#a32d2d; }
+@media (max-width:820px) { .ep-seatrow { grid-template-columns:repeat(2,minmax(0,1fr)); } .ep-seatrow > :first-child { grid-column:1 / -1; } }
+.ep-seat { font-size:12px; font-weight:600; border-radius:999px; padding:5px 11px; white-space:nowrap; } .ep-seat.on { background:#eeedfe; color:#3c3489; } .ep-seat.off { background:#f3f4f6; color:#6b7280; border:1px dashed #d1d5db; }
+.ep-st.ok { background:#eaf6ef; border-color:#c8ead6; } .ep-st.ok b { color:#0f5132; }
+.ep-st.off { background:#f3f4f7; border-color:#e3e5ec; }
+.ep-st.warn { background:#fdf4e6; border-color:#f4ddb4; } .ep-st.warn b { color:#7a4a05; }
+.ep-st.bad { background:#fcecec; border-color:#f3c9c9; } .ep-st.bad b { color:#8a1f1f; }
+.ep-st.app { background:#fbeef4; border-color:#f1cfdd; } .ep-st.app b { color:#72243e; }
+.ep-2c { display:grid; grid-template-columns:minmax(0,1.15fr) minmax(0,1fr); gap:12px; margin-top:12px; align-items:start; }
+.ep-cal, .ep-box { background:var(--surface,#fff); border:1px solid #e7e9f1; border-radius:14px; padding:12px 14px; }
+.ep-side { display:grid; gap:12px; }
+.ep-cal-h { display:flex; align-items:center; margin-bottom:8px; } .ep-cal-h b { font-size:14px; } .ep-cal-h .grow { flex:1; }
+.ep-cal-g { display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); gap:4px; }
+.ep-cal-g .dh { font-size:10.5px; font-weight:700; color:var(--muted,#64748b); text-align:center; padding-bottom:2px; }
+.ep-cal-g .dd { position:relative; aspect-ratio:1.15; border-radius:8px; background:#f6f7f9; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:1px; min-height:38px; }
+.ep-cal-g .dd i { font-style:normal; font-size:10px; color:var(--muted,#64748b); position:absolute; top:3px; left:5px; }
+.ep-cal-g .dd em { font-style:normal; font-size:11px; font-weight:800; margin-top:6px; }
+.ep-cal-g .dd.present { background:#eaf3de; } .ep-cal-g .dd.present em { color:#27500a; }
+.ep-cal-g .dd.approved { background:#e6f1fb; } .ep-cal-g .dd.approved em { color:#0c447c; }
+.ep-cal-g .dd.sick { background:#e1f5ee; } .ep-cal-g .dd.sick em { color:#085041; }
+.ep-cal-g .dd.unplanned { background:#fcebeb; } .ep-cal-g .dd.unplanned em { color:#791f1f; }
+.ep-cal-g .dd.half { background:#eeedfe; } .ep-cal-g .dd.half em { color:#3c3489; }
+.ep-cal-g .dd.late { background:#faeeda; } .ep-cal-g .dd.late em { color:#633806; }
+.ep-cal-g .dd.applied { background:#fbeaf0; } .ep-cal-g .dd.applied em { color:#72243e; }
+.ep-cal-g .dd.off { background:repeating-linear-gradient(45deg,#f6f7f9 0 5px,#eef0f3 5px 7px); } .ep-cal-g .dd.off em { color:#9ca3af; font-weight:700; }
+.ep-cal-g .dd.fut:not(.approved):not(.sick):not(.unplanned):not(.half):not(.applied) { background:transparent; border:1px dashed #e3e5ec; }
+.ep-cal-g .dd.tdy { box-shadow:0 0 0 2px #534ab7; }
+.ep-leg { display:flex; flex-wrap:wrap; gap:6px 12px; margin-top:10px; font-size:11.5px; color:var(--muted,#64748b); } .ep-leg span { display:inline-flex; align-items:center; gap:5px; } .ep-leg .ep-c { min-width:12px; height:12px; padding:0; border-radius:4px; }
+.ep-box h6 { margin:0 0 8px; font-size:11px; font-weight:700; letter-spacing:.04em; text-transform:uppercase; color:var(--muted,#64748b); }
+.ep-flags { display:grid; gap:6px; }
+.ep-flag { appearance:none; display:flex; align-items:center; gap:10px; width:100%; text-align:left; font:inherit; font-size:13px; border:1px solid #f1e3c4; background:#fffaf0; border-radius:10px; padding:8px 10px; cursor:pointer; color:var(--ink,#111827); }
+.ep-flag:hover { border-color:#e7c98a; } .ep-flag span:nth-child(2) { flex:1; } .ep-flag i { font-style:normal; color:var(--muted,#64748b); font-size:16px; }
+.ep-ok { margin:0; font-size:13px; color:var(--muted,#64748b); }
+.ep-mini { display:grid; gap:6px; } .ep-mini div { display:flex; gap:10px; font-size:13px; } .ep-mini b { min-width:92px; font-weight:700; }
+.ep-rm { display:grid; gap:8px; } .ep-rm p { margin:0; font-size:13px; } .ep-rm small { color:var(--muted,#64748b); font-size:11.5px; }
+:root[data-theme="dark"] .ep-st, :root[data-theme="dark"] .ep-cal, :root[data-theme="dark"] .ep-box { border-color:#2a2f3a; } :root[data-theme="dark"] .ep-cal-g .dd { background:#1d2130; } :root[data-theme="dark"] .ep-flag { background:#2a2110; border-color:#4a3a1a; }
+@media (max-width:820px) { .ep-2c { grid-template-columns:1fr; } .ep-st { flex-wrap:wrap; } }
 </style>
 <script>
 /* v3.121.0: the employee record becomes the one employee profile. Any name (Employees, search, Who is out, the attendance grid, reports) opens it. */
@@ -22786,7 +22853,7 @@ html body #pageSummary .ovl-rz { position:absolute !important; right:3px !import
     const d = typeof drawerEl !== 'undefined' ? drawerEl : null; if (!d || !d.classList.contains('emp2') || d.querySelector('.ep-tabs')) return;
     const head = d.querySelector('.emp2-head'); if (!head) return;
     const info = window.ATT && ATT.personInfo ? ATT.personInfo(nameOf(row)) : null;
-    const TABS = [['overview', 'Overview'], ['details', 'Details'], ['attendance', 'Attendance'], ['leaves', 'Leaves', info && info.found ? info.items.filter(x => x.cat !== 'late').length : 0], ['seat', 'Seat and backups'], ['activity', 'Activity']];
+    const TABS = [['overview', 'Overview'], ['details', 'Details'], ['attendance', 'Attendance'], ['leaves', 'Leaves & backups', info && info.found ? info.items.filter(x => x.cat !== 'late').length : 0], ['activity', 'Activity']];
     const pane = el('div', { class: 'body ep-pane', role: 'tabpanel' });
     const bar = el('nav', { class: 'ep-tabs', role: 'tablist', 'aria-label': 'Employee profile' }, ...TABS.map(([k, l, n]) => el('button', { type: 'button', role: 'tab', 'data-t': k, onclick: () => show(k) }, l, n ? el('span', { class: 'ep-n' }, String(n)) : null)));
     head.after(bar); d.append(pane);
@@ -22798,44 +22865,74 @@ html body #pageSummary .ovl-rz { position:absolute !important; right:3px !import
       let node; try { node = ({ overview, attendance, leaves, seat, activity })[k](row, inf); } catch (e) { console.error(e); node = el('p', { class: 'ep-empty' }, 'This part couldn’t be shown: ' + (e.message || e)); }
       pane.replaceChildren(node); pane.scrollTop = 0;
     }
-    show(TABS.some(t => t[0] === tab) ? tab : 'overview');
+    show(TABS.some(t => t[0] === tab) ? tab : tab === 'seat' ? 'leaves' : 'overview');
   }
   const noAtt = (inf) => el('p', { class: 'ep-empty' }, !inf ? 'Attendance is still loading, or the attendance workbook isn’t connected.' : 'No attendance rows for this person yet. Check that the name matches the attendance sheet.');
   const card = (cls, ic, label, n, sub) => el('div', { class: 'ep-k ' + (cls || '') }, el('small', {}, ic, ' ', label), el('b', {}, n), sub ? el('em', {}, sub) : null);
   const canRec = () => !window.PERM || PERM.can('att.record') || PERM.can('att.grid');
-  /* Overview */
+  const seatPill = row => { const st = window.tdSeatOf ? tdSeatOf(row) : null; if (!st || st.billed == null) return null;
+    return st.billed ? el('span', { class: 'ep-seat on', title: 'Holds this seat in Backups › Seat roster, so the client is billed' }, '🪑 ', el('b', {}, st.pseudo), st.client ? ' · ' + st.client : '', ' · Billed')
+      : el('span', { class: 'ep-seat off', title: 'Not picked for a seat in Backups › Seat roster: not active for billing, and no backup is asked for' }, '🪑 No client seat · Not billed'); };
+  /* Overview (v3.123.0): built for managers: what is going on today, this month at a glance, the month calendar, and what needs attention.
+     Who the person is (ID, tenure, joined, birthday, pseudo name, phone) is already in the header, so it isn't repeated here. */
   function overview(row, inf) {
-    const out = el('div', {});
-    const acts = el('div', { class: 'ep-acts' },
-      inf && inf.found && canRec() && ATT.recordFor ? el('button', { type: 'button', class: 'btn', onclick: () => { closeDrawer(); setTimeout(() => ATT.recordFor(inf.name), 50); } }, '＋ Record attendance') : null,
-      el('button', { type: 'button', class: 'btn', onclick: () => drawerEl.querySelector('.ep-tabs [data-t="details"]').click() }, '✏️ Details'));
-    out.append(acts);
-    if (inf && inf.found) {
-      const tc = inf.todayCode, cat = CATC[tc] || '';
-      out.append(el('div', { class: 'ep-row', style: 'grid-template-columns:repeat(4,minmax(0,1fr))' },
-        card('big', '📅', 'Today', tc ? (tc === 'P' && inf.todayImplied ? 'Present' : tc) : '–', tc ? inf.todayLabel : 'Not tracked today'),
-        card('', '🗓', 'Leaves in ' + inf.year, num(inf.y.total), num(inf.m.total) + ' in ' + inf.month),
-        card('', '⏰', 'Late comings', String(inf.y.late), inf.m.late + ' in ' + inf.month + (inf.y.lateN ? ' · avg ' + dur(Math.round(inf.y.lateMin / inf.y.lateN)) : '')),
-        card('', '⏳', 'Pending', String(inf.pending), inf.upcoming.length ? inf.upcoming.length + ' upcoming' : 'no upcoming leave')));
-      void cat;
+    const out = el('div', { class: 'ep-ov' });
+    if (!inf || !inf.found) { out.append(noAtt(inf)); return out; }
+    const flat = inf.grid.slice().sort((a, b) => a.ms - b.ms).flatMap(g => g.days.map((d, i) => d ? { ...d, iso: g.y + '-' + String(g.mo + 1).padStart(2, '0') + '-' + String(i + 1).padStart(2, '0') } : null)).filter(Boolean);
+    const LEAVE = new Set(['approved', 'sick', 'unplanned', 'half']);
+    const back = (() => { const i = flat.findIndex(d => d.today); if (i < 0) return null; for (let j = i + 1; j < flat.length; j++) { const d = flat[j]; if (d.v && !LEAVE.has(d.cat) && d.cat !== 'off' && d.cat !== 'applied') return d.iso; } return null; })();
+    /* 1. today */
+    const tc = inf.todayCode, cat = tc ? (CATC[tc] || '') : '';
+    const T = !tc ? ['⚪', 'Not tracked today', '', 'none']
+      : tc === 'P' ? ['🟢', 'Present today', '', 'ok'] : tc === 'R' ? ['🏠', 'Working remotely today', '', 'ok']
+      : cat === 'off' ? [tc === 'H' ? '🎉' : '🌴', tc === 'H' ? 'Holiday today' : 'Week off today', '', 'off']
+      : cat === 'late' ? ['⏰', 'Came in late today', '', 'warn']
+      : cat === 'applied' ? ['📝', 'Leave applied for today (waiting for approval)', '', 'app']
+      : cat === 'half' ? ['◐', inf.todayLabel + ' today', '', 'warn']
+      : ['🏖', 'On ' + inf.todayLabel.toLowerCase() + ' today', '', cat === 'unplanned' ? 'bad' : 'warn'];
+    const sub = (cat === 'off' || LEAVE.has(cat) || cat === 'applied') && back ? 'Back ' + dShort(back) : (() => { const l = inf.items.find(x => LEAVE.has(x.cat) && !x.future); return l ? 'Last leave ' + dShort(l.iso) + ' · ' + l.v : 'No leave recorded yet'; })();
+    out.append(el('div', { class: 'ep-st ' + T[3] }, el('span', { class: 'ep-st-ic', 'aria-hidden': 'true' }, T[0]), el('div', { class: 'ep-st-t' }, el('b', {}, T[1]), el('small', {}, sub)),
+      el('span', { class: 'grow' }), seatPill(row),
+      canRec() && ATT.recordFor ? el('button', { type: 'button', class: 'btn primary', onclick: () => { closeDrawer(); setTimeout(() => ATT.recordFor(inf.name), 50); } }, '＋ Record attendance') : null));
+    /* 2. this month */
+    const curG = inf.grid.find(g => g.days.some(d => d && d.today)) || inf.grid[0];
+    const work = curG ? curG.days.filter(d => d && !d.future && d.v && d.cat !== 'off').length : 0;
+    out.append(el('div', { class: 'ep-h' }, 'This month · ' + inf.month), el('div', { class: 'ep-row', style: 'grid-template-columns:repeat(4,minmax(0,1fr))' },
+      card('', '✅', 'Present', String(inf.m.present), 'of ' + work + ' working days so far'),
+      card('', '🗓', 'Leave days', num(inf.m.total), num(inf.y.total) + ' this year'),
+      card('', '⏰', 'Late comings', String(inf.m.late), inf.y.late + ' this year' + (inf.y.lateN ? ' · avg ' + dur(Math.round(inf.y.lateMin / inf.y.lateN)) : '')),
+      card('', '⏳', 'Pending', String(inf.pending), inf.pending === 1 ? 'application to approve' : 'applications to approve')));
+    /* 3. calendar | attention, coming up, remarks */
+    const cal = el('div', { class: 'ep-cal' });
+    if (curG) {
+      const first = new Date(Date.UTC(curG.y, curG.mo, 1)).getUTCDay();
+      cal.append(el('div', { class: 'ep-cal-h' }, el('b', {}, MON[curG.mo] + ' ' + curG.y), el('span', { class: 'grow' }), el('button', { type: 'button', class: 'linkbtn', onclick: () => drawerEl.querySelector('.ep-tabs [data-t="attendance"]').click() }, 'All months →')));
+      const gr = el('div', { class: 'ep-cal-g' }, ...['S', 'M', 'T', 'W', 'T', 'F', 'S'].map(x => el('span', { class: 'dh' }, x)));
+      for (let i = 0; i < first; i++) gr.append(el('span', { class: 'pad' }));
+      for (let i = 0; i < curG.dim; i++) { const d = curG.days[i] || {};
+        gr.append(el('span', { class: 'dd ' + (CATC[d.v] || '') + (d.today ? ' tdy' : '') + (d.future ? ' fut' : '') + (d.cat === 'off' ? ' off' : ''), title: (i + 1) + ' ' + MON[curG.mo] + ': ' + (d.v ? (d.implied && d.v === 'P' ? 'Present (blank)' : d.v + ' · ' + (window.ATT ? '' : '')) : 'not tracked') }, el('i', {}, String(i + 1)), el('em', {}, d.v && !(d.future && d.implied) ? d.v : ''))); }
+      cal.append(gr, el('div', { class: 'ep-leg' }, ...[['present', 'Present'], ['approved', 'Approved / casual'], ['sick', 'Sick'], ['unplanned', 'Unplanned'], ['half', 'Half day'], ['late', 'Late']].map(([c, l]) => el('span', {}, el('i', { class: 'ep-c ' + c }, ''), l))));
     }
-    const kv = el('div', { class: 'ep-kv' });
-    const add = (k, v) => { if (v == null || v === '') return; kv.append(el('span', {}, k), el('span', {}, v)); };
-    add('Emp ID', String(row.id));
-    add('Pseudo name', inf && inf.pseudo ? inf.pseudo : null);
-    add('Designation', gs(row, 'designation_column'));
-    add('Client', [gs(row, 'client_column'), gs(row, 'subclient_column')].filter(Boolean).join(' › '));
-    add('Status', gs(row, 'status_column'));
-    { const dj = val(row, 'doj_column'); if (dj) add('Joined', (typeof fmtDate === 'function' ? fmtDate(dj) : String(dj)) + (typeof tenureText === 'function' && tenureText(row) ? ' · ' + tenureText(row) : '')); }
-    { const pc = state.schema && state.schema.phone_column; if (pc) add('Phone', window.PHONE && PHONE.locked(pc, row.id) ? '🔒 Private (admins and people they allow)' : (g(row, pc) || '—')); }
-    out.append(el('div', { class: 'ep-h' }, 'Key details'), kv);
-    if (inf && inf.found) {
-      out.append(el('div', { class: 'ep-h' }, 'Last 14 days'), el('div', { class: 'ep-days' }, ...inf.recent.map(x => el('span', { class: 'ep-d', title: dShort(x.iso) + (x.implied ? ' · blank counts as ' + x.v : '') }, el('span', {}, dShort(x.iso).split(' ').slice(0, 2).join(' ')), code(x.v)))));
-      const up = inf.upcoming.slice(0, 4);
-      if (up.length) out.append(el('div', { class: 'ep-h' }, 'Coming up'), el('div', { class: 'ep-list' }, ...up.map(x => el('div', { class: 'ep-li fut' }, el('span', {}, dShort(x.iso)), code(x.v), el('span', {}, x.label), el('span', { class: 'r' }, '')))));
-      const rm = inf.items.find(x => x.remark);
-      if (rm) out.append(el('div', { class: 'ep-h' }, 'Latest remark'), el('div', { class: 'ep-kv', style: 'grid-template-columns:1fr' }, el('span', { style: 'color:inherit' }, '“' + rm.remark + '”', el('small', { style: 'display:block;color:var(--muted,#64748b);margin-top:3px' }, (rm.by ? rm.by + ' · ' : '') + dShort(rm.iso) + ' · ' + rm.v))));
-    } else out.append(noAtt(inf));
+    const side = el('div', { class: 'ep-side' });
+    /* needs attention */
+    const flags = [];
+    if (inf.pending) flags.push(['⏳', inf.pending + (inf.pending === 1 ? ' leave application' : ' leave applications') + ' waiting for approval', 'leaves']);
+    const noBk = inf.items.filter(x => x.future && LEAVE.has(x.cat) && !x.bk);
+    if (noBk.length) flags.push(['🛡', 'Backup not set for ' + noBk.slice(-3).reverse().map(x => dShort(x.iso)).join(', ') + (noBk.length > 3 ? ' and more' : ''), 'leaves']);
+    if (inf.m.late >= 3) flags.push(['⏰', inf.m.late + ' late comings this month', 'leaves']); else if (inf.y.late >= 8) flags.push(['⏰', inf.y.late + ' late comings this year', 'leaves']);
+    { const Q = inf.q || { unpl: 0 }, unpl = inf.y.UL + inf.y.AB; if (Q.unpl >= 2) flags.push(['📉', Q.unpl + ' unplanned leaves this quarter (Q' + Q.n + ')', 'attendance']); else if (unpl >= 3) flags.push(['⚠️', unpl + ' unplanned leaves this year', 'attendance']); }
+    const rjN = inf.items.filter(x => x.v === 'RJ' && !x.future && Date.parse(x.iso) > Date.now() - 60 * 86400000).length; if (rjN) flags.push(['🚫', rjN + ' rejected leave ' + (rjN === 1 ? 'request' : 'requests') + ' in the last 60 days', 'leaves']);
+    side.append(el('div', { class: 'ep-box' }, el('h6', {}, 'Needs attention'), flags.length ? el('div', { class: 'ep-flags' }, ...flags.map(([ic, t, tab]) => el('button', { type: 'button', class: 'ep-flag', onclick: () => drawerEl.querySelector('.ep-tabs [data-t="' + tab + '"]').click() }, el('span', { 'aria-hidden': 'true' }, ic), el('span', {}, t), el('i', { 'aria-hidden': 'true' }, '›')))) : el('p', { class: 'ep-ok' }, '🎉 Nothing needs attention.')));
+    /* coming up: leave, birthday, work anniversary (next 45 days) */
+    const up = inf.upcoming.slice(0, 3).map(x => [dShort(x.iso), x.v + ' · ' + x.label, x.iso]);
+    const soon = (serial, what) => { if (typeof serial !== 'number' || !isFinite(serial)) return; const d0 = new Date((serial - 25569) * 86400000), now = new Date(), t0 = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
+      for (const yy of [now.getFullYear(), now.getFullYear() + 1]) { const t = Date.UTC(yy, d0.getUTCMonth(), d0.getUTCDate()); if (t >= t0 && t - t0 <= 45 * 86400000) { const iso = new Date(t).toISOString().slice(0, 10); up.push([t === t0 ? 'Today' : dShort(iso), what(yy - d0.getUTCFullYear()), iso]); break; } } };
+    try { const sc = state.schema || {}; if (sc.dob_column && !(window.PHONE && PHONE.locked(sc.dob_column, row.id))) soon(g(row, sc.dob_column), () => '🎂 Birthday'); if (sc.doj_column) soon(g(row, sc.doj_column), n => n > 0 ? '🎉 ' + n + (n === 1 ? ' year' : ' years') + ' with the team' : null); } catch { }
+    const upL = up.filter(x => x[1]).sort((a, b) => a[2].localeCompare(b[2])).slice(0, 5);
+    side.append(el('div', { class: 'ep-box' }, el('h6', {}, 'Coming up'), upL.length ? el('div', { class: 'ep-mini' }, ...upL.map(([d, t]) => el('div', {}, el('b', {}, d), el('span', {}, t)))) : el('p', { class: 'ep-ok' }, 'Nothing in the next 45 days.')));
+    const rms = inf.items.filter(x => x.remark).slice(0, 3);
+    if (rms.length) side.append(el('div', { class: 'ep-box' }, el('h6', {}, 'Latest remarks'), el('div', { class: 'ep-rm' }, ...rms.map(x => el('div', {}, el('p', {}, '“' + x.remark + '”'), el('small', {}, [x.by, dShort(x.iso), x.v].filter(Boolean).join(' · ')))))));
+    out.append(el('div', { class: 'ep-2c' }, cal, side));
     return out;
   }
   /* Attendance: the year and month totals, each leave type, upcoming and lates; the month chart */
@@ -22851,8 +22948,9 @@ html body #pageSummary .ovl-rz { position:absolute !important; right:3px !import
       ATT.openPeople ? el('button', { type: 'button', class: 'btn', onclick: () => { closeDrawer(); setView('attendance'); setTimeout(() => ATT.openPeople(inf.name), 80); } }, '📈 Full history (all months)') : null));
     out.append(el('div', { class: 'ep-row', style: 'grid-template-columns:repeat(2,minmax(0,1fr))' }, big1, big2));
     const nx = inf.upcoming[0];
-    out.append(el('div', { class: 'ep-row', style: 'grid-template-columns:repeat(4,minmax(0,1fr))' },
-      card('', '⚠️', 'Unplanned', String(y.UL + y.AB), 'UL, AB · ' + (m.UL + m.AB) + ' this month'),
+    out.append(el('div', { class: 'ep-row ep-sm' },
+      (() => { const Q = inf.q || { n: '', unpl: 0, dates: [] }, c = card(Q.unpl >= 2 ? 'bad' : Q.unpl ? 'warn' : '', '📉', 'Unplanned · Q' + Q.n + ' ' + inf.year, String(Q.unpl), (Q.from ? Q.from + '–' + Q.to : '') + (Q.unpl ? ' · UL ' + Q.UL + ', AB ' + Q.AB + ' · last ' + dShort(Q.dates[Q.dates.length - 1]) : ' · none this quarter')); c.title = Q.dates.length ? 'Unplanned days this quarter: ' + Q.dates.map(dShort).join(', ') : 'No unplanned leave this quarter'; return c; })(),
+      card('', '⚠️', 'Unplanned · ' + inf.year, String(y.UL + y.AB), 'UL, AB · ' + (m.UL + m.AB) + ' this month'),
       card('', '🤒', 'Sick', String(y.SL), 'SL · ' + m.SL + ' this month'),
       card('', '☕', 'Casual', String(y.CL), 'CL · ' + m.CL + ' this month'),
       card('', '✅', 'Approved', String(y.AL), 'AL · ' + m.AL + ' this month'),
@@ -22873,10 +22971,18 @@ html body #pageSummary .ovl-rz { position:absolute !important; right:3px !import
   /* Leaves: every leave, late, application and rejection, with backup and remark */
   function leaves(row, inf) {
     if (!inf || !inf.found) return noAtt(inf);
-    const out = el('div', {}), F = [['all', 'All'], ['leave', 'Leaves'], ['up', 'Upcoming'], ['late', 'Late comings'], ['app', 'Applications']];
+    const out = el('div', {}), F = [['all', 'All'], ['leave', 'Leaves'], ['up', 'Upcoming'], ['nobk', 'No backup'], ['late', 'Late comings'], ['app', 'Applications']];
+    /* v3.123.1: seat and backups merged in: the seat, then backup counts for their leave days */
+    { const st = window.tdSeatOf ? tdSeatOf(row) : null, ps = (st && st.pseudo) || (inf.pseudo || '');
+      const LV = ['approved', 'sick', 'unplanned', 'half'], bks = inf.items.filter(x => LV.includes(x.cat));
+      const given = bks.filter(x => x.bk && !/^No\b|^Seat shown live/i.test(x.bk)).length, none = bks.filter(x => /^No\b/i.test(x.bk)).length, live = bks.filter(x => /^Seat shown live/i.test(x.bk)).length, unset = bks.filter(x => !x.bk && !x.future).length;
+      const seatTxt = ps ? [ps, st && st.client].filter(Boolean).join(' · ') + (st && st.billed === true ? ' · Billed' : st && st.billed === false ? ' · Not billed' : '') : 'No client seat';
+      out.append(el('div', { class: 'ep-seatrow' }, el('div', { class: 'ep-k' }, el('small', {}, '🪑 Seat'), el('b', { style: 'font-size:16px' }, seatTxt), ps && window.psnHistory ? el('button', { type: 'button', class: 'linkbtn', style: 'margin-top:4px', onclick: () => psnHistory(ps) }, 'Seat history →') : el('em', {}, 'Set in Backups › Seat roster')),
+        card('', '🛡', 'Backup provided', String(given)), card('', '🚫', 'Not provided', String(none)), card('', '🟢', 'Seat shown live', String(live)), card(unset ? 'warn' : '', '❔', 'Backup not set', String(unset))));
+    }
     let f = 'all'; const list = el('div', { class: 'ep-list' });
     const chips = el('div', { class: 'ep-chips' }, ...F.map(([k, l]) => el('button', { type: 'button', 'data-f': k, onclick: () => { f = k; draw(); } }, l)));
-    const pass = x => f === 'all' ? true : f === 'leave' ? ['approved', 'sick', 'unplanned', 'half'].includes(x.cat) : f === 'up' ? x.future : f === 'late' ? x.cat === 'late' : (x.v === 'LA' || x.v === 'RJ');
+    const pass = x => f === 'all' ? true : f === 'leave' ? ['approved', 'sick', 'unplanned', 'half'].includes(x.cat) : f === 'up' ? x.future : f === 'nobk' ? (['approved', 'sick', 'unplanned', 'half'].includes(x.cat) && !x.bk) : f === 'late' ? x.cat === 'late' : (x.v === 'LA' || x.v === 'RJ');
     function draw() {
       chips.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.f === f));
       const xs = inf.items.filter(pass);
