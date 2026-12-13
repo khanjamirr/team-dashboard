@@ -15,7 +15,7 @@
 <meta name="apple-mobile-web-app-title" content="Blasters Deck">
 <meta name="application-name" content="Blasters Deck">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<title>Blasters Deck · 3.126.0</title>
+<title>Blasters Deck · 3.127.0</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
 :root {
@@ -12555,7 +12555,7 @@ async function poll() {
 }
 
 /* ============================== filtering ============================== */
-const APP = { title: "Blasters Deck", version: "3.126.0", released: "2026-12-12" };
+const APP = { title: "Blasters Deck", version: "3.127.0", released: "2026-12-12" };
 const BASE_DIMS = { status: "status_column", desig: "designation_column", client: "client_column", mode: "mode_column" };
 const STANDARD_STATUSES = ["Active", "Manager", "OJT", "Bench", "New", "Projected", "Left", "Moved"];
 const TILE_ORDER = ["Active", "Manager", "OJT", "Bench", "New", "Projected"];
@@ -13918,7 +13918,7 @@ function renderGlance() {
   const nNeed = needs.reduce((a, x) => a + x[0], 0);
   const redraw = () => { renderGlance(); ATT.renderCard($("#cardAttendance")); };
   const isToday = !st || st.isToday, dayIso = attOk && ATT.ovDate ? ATT.ovDate() : "";
-  const seg = attOk ? h("div", { class: "att-seg ovx-period", role: "group", "aria-label": "Period" }, ...[["today", isToday ? "Today" : "Day"], ["week", isToday ? "This week" : "Week"], ["month", isToday ? "This month" : "Month"]].map(([v, l]) => h("button", { type: "button", "aria-pressed": String(per === v), onclick: () => { ATT.ovPeriod(v); redraw(); } }, l))) : null;
+  const seg = attOk ? h("div", { class: "att-seg ovx-period", role: "group", "aria-label": "Period" }, ...[["today", "Day"], ["week", "Week"], ["month", "Month"]].map(([v, l]) => h("button", { type: "button", "aria-pressed": String(per === v), onclick: () => { ATT.ovPeriod(v); redraw(); } }, l))) : null;
   /* v3.56.1: pick any date to see the Overview as it was (or will be) on that day */
   const step = n => { const t = new Date(dayIso + "T00:00:00Z"); t.setUTCDate(t.getUTCDate() + n); ATT.ovDate(t.toISOString().slice(0, 10)); redraw(); };
   const dateIn = attOk ? h("input", { type: "date", class: "input ovx-date", value: dayIso, "aria-label": "Show the Overview for this date", onchange: e => { if (e.target.value) { ATT.ovDate(e.target.value); redraw(); } } }) : null;
@@ -13931,7 +13931,18 @@ function renderGlance() {
     const bIso = window.ATT && ATT.ovDate ? ATT.ovDate() : "", bDt = bIso ? new Date(bIso + "T00:00:00Z") : null, bWk = !!bDt && bDt.getUTCDay() % 6 === 0;
     const dsB = attOk && ATT.decisionStats ? (() => { try { return ATT.decisionStats(); } catch { return null; } })() : null;
     const pct = !bWk && dsB && dsB.tracked ? (dsB.pct ?? 0) : null;
-    const ring = h("div", { class: "ovb-ring" + (bWk ? " wk" : ""), style: "--p:" + (bWk ? 100 : pct == null ? 0 : pct), title: bWk ? "Weekend off" : pct == null ? "Attendance not taken yet" : pct + "% present" }, h("span", {}, bWk ? "Wknd" : pct == null ? "–" : pct + "%"));
+    /* v3.127.0: activity rings: outer = present, middle = on leave, inner = late (share of people tracked) */
+    const ring = (() => {
+      const box = h("div", { class: "ovb-rings" + (bWk ? " wk" : pct == null ? " na" : "") });
+      const T = st && st.tracked ? st.tracked : 0, lv = T ? Math.min(1, ((st.full || 0) + (st.half || 0) * 0.5) / T) : 0, lt = T ? Math.min(1, (st.late || 0) / T) : 0, pr = pct == null ? 0 : Math.max(0, Math.min(1, pct / 100));
+      const R = [[40, pr, '#639922', '#eaf3de'], [30, lv, '#e24b4a', '#fcebeb'], [20, lt, '#ef9f27', '#faeeda']];
+      const arc = (r, f, c, bg) => { const L = 2 * Math.PI * r, v = bWk || pct == null ? 0 : f > 0 ? Math.max(f, 0.03) : 0;
+        return `<circle cx="46" cy="46" r="${r}" fill="none" stroke="${bWk ? '#cdeee0' : pct == null ? '#e5e7eb' : bg}" stroke-width="8"/>` + (v ? `<circle class="arc" cx="46" cy="46" r="${r}" fill="none" stroke="${c}" stroke-width="8" stroke-linecap="round" stroke-dasharray="${(v * L).toFixed(1)} ${L.toFixed(1)}" transform="rotate(-90 46 46)"/>` : ''); };
+      const mid = bWk ? '<text x="46" y="53" text-anchor="middle" font-size="19">🌴</text>' : pct == null ? '<text x="46" y="51" text-anchor="middle" font-size="14" font-weight="700" fill="#9ca3af">–</text>' : `<text x="46" y="50.5" text-anchor="middle" font-size="13" font-weight="800" fill="currentColor">${Math.round(pct)}%</text>`;
+      box.innerHTML = `<svg viewBox="0 0 92 92" width="84" height="84" aria-hidden="true">${R.map(x => arc(...x)).join('')}${mid}</svg>`;
+      box.title = bWk ? 'Weekend: nobody is expected in' : pct == null ? 'Attendance not taken yet' : `Present ${Math.round(pct)}% · On leave ${Math.round(lv * 100)}% · Late ${Math.round(lt * 100)}% (of ${T} tracked)`;
+      box.setAttribute('role', 'img'); box.setAttribute('aria-label', box.title);
+      return box; })();
     const nxt = bDt ? new Date(bDt.getTime() + (bDt.getUTCDay() === 6 ? 2 : bDt.getUTCDay() === 0 ? 1 : 0) * 86400000) : null;
     let point = "";
     if (bWk) point = "It's the weekend. Back " + DOW_LONG[nxt.getUTCDay()] + " " + nxt.getUTCDate() + " " + MON_LONG[nxt.getUTCMonth()] + ".";
@@ -13944,9 +13955,9 @@ function renderGlance() {
     const stat = (n, l, cls) => h("div", { class: "ovb-st" + (cls ? " " + cls : "") }, h("b", {}, String(n)), h("small", {}, l));
     const tdy = (() => { const n = window.tzNow ? tzNow() : new Date(); return DOW_LONG[n.getDay()].slice(0, 3) + ' ' + n.getDate() + ' ' + MON_LONG[n.getMonth()].slice(0, 3); })();
     const todayStat = h("div", { class: "ovb-st today", title: "Today, US Eastern time" }, h("b", {}, tdy), h("small", {}, "Today · ET"));
-    const stats = bWk ? [stat(DOW_LONG[nxt.getUTCDay()].slice(0, 3) + " " + nxt.getUTCDate(), "Back on"), stat(st ? st.tracked : "–", "Tracked")]
-      : st && st.tracked ? [stat(st.full, "Out", st.full ? "red" : ""), stat(st.half, "Half day", st.half ? "amber" : ""), stat(st.late, "Late", st.late ? "blue" : ""), stat(st.tracked, "Tracked")]
-      : [stat(st ? st.tracked : "–", "Tracked")];
+    const stats = bWk ? []   /* v3.126.1: no Back on / Tracked */
+      : st && st.tracked ? [stat(st.full, "Out", st.full ? "red" : ""), stat(st.half, "Half day", st.half ? "amber" : ""), stat(st.late, "Late", st.late ? "blue" : "")]
+      : [];
     const btn = h("div", { class: "ovb-stats" }, todayStat, ...stats);
     return h("div", { class: "ovx-band" + (bWk ? " wk" : ""), role: "region", "aria-label": "Today" }, ring,
       h("div", { class: "ovb-txt" }, h("h2", {}, (hr < 12 ? "Good morning" : hr < 17 ? "Good afternoon" : "Good evening") + (first ? ", " + first : "")), h("p", { class: "ovb-point" }, point), h("p", { class: "ovb-sub" }, subBits.join(" · "))),
@@ -16851,8 +16862,11 @@ function drawNotifications() {
   const inbox = h('div', { class: 'ib-box nf-inbox' }); if (window.drawAccessInbox) drawAccessInbox(inbox);
   const types = Object.keys(NF_TYPES).filter(t => notificationItems.some(it => it.type === t));
   if (nfFilter !== 'all' && nfFilter !== 'unread' && !types.includes(nfFilter)) nfFilter = 'all';
-  const chips = h('div', { class: 'nf-chips' }, ...[['all', 'All'], ['unread', 'Unread' + (unread ? ' · ' + unread : '')], ...types.map(t => [t, NF_TYPES[t][1]])].map(([v, l]) =>
-    h('button', { type: 'button', class: 'nf-chip' + (nfFilter === v ? ' on' : ''), onclick: () => { nfFilter = v; nfShow = 40; drawNotifications(); } }, l)));
+  const canAct0 = PERM.can('activity.view');   /* v3.126.1: one row: the filters, then the full Activity log */
+  const chips = h('div', { class: 'nf-chips' }, ...[['all', 'All'], ['unread', 'Unread' + (unread ? ' · ' + unread : '')], ...types.map(t => [t, t === 'activity' ? 'Changes' : NF_TYPES[t][1]])].map(([v, l]) =>
+    h('button', { type: 'button', class: 'nf-chip' + (nfTab !== 'act' && nfFilter === v ? ' on' : ''), onclick: () => { nfTab = 'nf'; nfFilter = v; nfShow = 40; drawNotifications(); } }, l)),
+    canAct0 ? h('span', { class: 'nf-chip-sep', 'aria-hidden': 'true' }) : null,
+    canAct0 ? h('button', { type: 'button', class: 'nf-chip nf-chip-log' + (nfTab === 'act' ? ' on' : ''), title: 'Every change, newest first', onclick: () => { nfTab = 'act'; drawNotifications(); } }, '📜 Activity log') : null);
   const list = notificationItems.filter(it => nfFilter === 'all' || (nfFilter === 'unread' ? !read.has(it.id) : it.type === nfFilter));
   const t0 = new Date(); t0.setHours(0, 0, 0, 0); const day = it => { const d = tdMs(it.time) || 0; return d >= t0.getTime() ? 'Today' : d >= t0.getTime() - 864e5 ? 'Yesterday' : 'Earlier'; };
   const groups = [];
@@ -16865,17 +16879,17 @@ function drawNotifications() {
   /* v3.98.0: two tabs (Notifications / Activity) and a clear footer */
   const canAct = PERM.can('activity.view');
   if (!canAct) nfTab = 'nf';
-  const tabsEl = canAct ? h('div', { class: 'nf-tabs', role: 'tablist' }, ...[['nf', 'Notifications' + (unread ? ' · ' + unread : '')], ['act', 'Activity']].map(([k, l]) => h('button', { type: 'button', role: 'tab', 'aria-selected': String(nfTab === k), onclick: () => { if (nfTab === k) return; nfTab = k; drawNotifications(); } }, l))) : null;
+  const tabsEl = null && canAct ? h('div', { class: 'nf-tabs', role: 'tablist' }, ...[['nf', 'Notifications' + (unread ? ' · ' + unread : '')], ['act', 'Activity']].map(([k, l]) => h('button', { type: 'button', role: 'tab', 'aria-selected': String(nfTab === k), onclick: () => { if (nfTab === k) return; nfTab = k; drawNotifications(); } }, l))) : null;
   const foot = h('div', { class: 'nf-foot' },
     h('button', { type: 'button', class: 'nf-fbtn', onclick: () => { closeDrawer(); window.bdWhatsNew && bdWhatsNew(true); } }, h('span', { 'aria-hidden': 'true' }, '✨'), h('span', {}, h('b', {}, 'What’s new'), h('small', {}, 'Version ' + APP.version))),
-    h('button', { type: 'button', class: 'nf-fbtn', onclick: () => { closeDrawer(); window.bdPushCheck && bdPushCheck(); } }, h('span', { 'aria-hidden': 'true' }, '🔔'), h('span', {}, h('b', {}, 'Test notifications'), h('small', {}, 'On this device'))));
-  if (nfTab === 'act') { const host = h('div', { class: 'nf-act' }); notificationBody.replaceChildren(...[tabsEl, host].filter(Boolean)); openActivity(host); const ma0 = document.getElementById('nfMarkAll'); if (ma0) ma0.disabled = !unread; return; }
+    h('button', { type: 'button', class: 'nf-fbtn', onclick: () => { const t = document.getElementById('tsBtn'); closeDrawer(); if (t) setTimeout(() => t.click(), 60); else window.bdPushCheck && bdPushCheck(); } }, h('span', { 'aria-hidden': 'true' }, '🛠'), h('span', {}, h('b', {}, 'Troubleshoot'), h('small', {}, 'Not getting notifications?'))));
+  if (nfTab === 'act') { const host = h('div', { class: 'nf-act' }); notificationBody.replaceChildren(...[chips, host, foot].filter(Boolean)); openActivity(host); const ma0 = document.getElementById('nfMarkAll'); if (ma0) ma0.disabled = !unread; return; }
   notificationBody.replaceChildren(...[
     tabsEl, inbox, chips,
     activityError ? h('p', { class: 'err', role: 'status' }, activityError) : null,
     groups.length ? h('div', { class: 'nf-groups' }, ...groups.map(G => h('section', {}, h('h4', { class: 'nf-day' }, G.g), h('ul', { class: 'nf-list' }, ...G.items.map(row)))))
       : h('div', { class: 'nf-empty' }, h('span', { 'aria-hidden': 'true' }, '🔔'), h('b', {}, nfFilter === 'unread' ? 'You’re all caught up' : 'No notifications'), h('small', {}, 'New tasks, requests and playbook updates show up here.')),
-    list.length > nfShow ? h('button', { class: 'btn nf-more', type: 'button', onclick: () => { nfShow += 40; drawNotifications(); } }, 'Show older') : null].filter(Boolean));   /* v3.100.0: What’s new and Troubleshoot moved to the top bar */
+    list.length > nfShow ? h('button', { class: 'btn nf-more', type: 'button', onclick: () => { nfShow += 40; drawNotifications(); } }, 'Show older') : null, foot].filter(Boolean));   /* v3.126.1: What’s new and Troubleshoot are back in here */   /* v3.100.0: What’s new and Troubleshoot moved to the top bar */
   const ma = document.getElementById('nfMarkAll'); if (ma) ma.disabled = !unread;
 }
 let bellBusyAt = 0;
@@ -21201,6 +21215,8 @@ window.bdSearch = (() => {
 /* v3.96.0: "What's new" once per person after each update (remembered in the database); again from More or the bell */
 window.bdWhatsNew = (() => {
   const NOTES = [
+    { v: '3.127.0', items: [['⭕', 'Activity rings', 'The circle in the Overview band is now three rings: present (green, with the % in the middle), on leave (red) and late (amber). Hover for the exact numbers. On weekends the rings rest in teal with a 🌴.'], ['🌤', 'Weather in the band', 'Your city’s weather in °C and °F. Click it to see up to 5 cities you pick (search any city in the world), use your current location, and choose which one shows in the band. Saved to your account.']] },
+    { v: '3.126.1', items: [['📈', 'Trends moved to Reports', 'Trends is now a section of Reports (Reports ▾ › Trends). The 🧠 button is gone from the top bar.'], ['🔔', 'One notifications panel', 'Notifications and Activity are one panel: the filters and the full Activity log sit in one row. What’s new and Troubleshoot are at the bottom of the panel instead of in the top bar.'], ['🕒', 'Steady band', 'The world clocks no longer blink, the date and Day / Week / Month controls keep their place and size, and Back on / Tracked are gone from the band.']] },
     { v: '3.126.0', items: [['🪑', 'Billed means Active', 'A person is billed only while their status is Active and they hold a live seat. When someone with a seat stops being Active, the dashboard asks: keep the seat for a backfill (give it to someone now, or leave it vacant) or remove the seat (billing for it stops from that date). Either way the seat is taken off them.'], ['🕒', 'Today and the world clocks in the band', 'The Overview band shows today’s date (US Eastern) and the IST / ET / CT / MT / PT clocks with Convert. Other pages keep the clocks at the bottom.'], ['➡️', 'Action center moved', 'Action center is now at the end of the menu, next to Settings, with the other admin pages.']] },
     { v: '3.125.3', items: [['✨', 'A calmer profile header', 'Initials, the name with a simple ● Active, the role on one line, then one tidy row: Emp ID, Joined (with tenure), Birthday and Seat (with Billed / Not billed). No pills or dots crowding the name.']] },
     { v: '3.125.2', items: [['📌', 'Leaves & backups: the top stays put', 'In a person’s Leaves & backups tab, the seat, the backup counts and the filters stay at the top while you scroll the list.']] },
@@ -22085,6 +22101,9 @@ html body #pageSummary #cardTrends { grid-area:auto !important; grid-column:1 / 
   function trClose() { const d = $('trDeck'); if (d) d.hidden = true; $('trBtn')?.setAttribute('aria-expanded', 'false'); }
   window.trOpen = () => { ensureCard(); const d = $('trDeck'); if (!d) return; try { window.lvClose && lvClose(); } catch { } d.hidden = false; $('trBtn')?.setAttribute('aria-expanded', 'true'); draw(); run(false); };
   window.trClose = trClose;
+  /* v3.126.1: Trends lives in Reports: draw the same card inside a host on the Reports page */
+  window.trShowIn = host => { ensureCard(); const c = $('cardTrends'); if (!c || !host) return; const d = $('trDeck'); if (d) d.hidden = true; if (c.parentElement !== host) host.append(c); c.hidden = false; draw(); run(false); };
+  window.trAllowed = () => allowed();
   /* the 🧠 button; a dot when someone is flagged red */
   function paintBtn() { const b = $('trBtn'); if (!b) return; const ok = allowed() && !$('app')?.hidden; b.hidden = !ok; const red = TR.items.filter(o => o.sev >= 2).length; const d = b.querySelector('i'); if (d) d.hidden = !red; b.title = red ? 'Trends: ' + red + ' to look at' : 'Trends: spotted automatically from attendance and the sickroom'; }
   setInterval(() => { try { paintBtn(); } catch { } }, 3000);
@@ -23195,12 +23214,23 @@ html body #pageSummary .ovl-rz { position:absolute !important; right:3px !import
   const norm = t => String(t || '').replace(/\s+/g, ' ').replace(/\d+$/, '').trim().toLowerCase();
   const plain = gs => (gs || []).map(g => g.map(i => ({ label: String(i.label || '').trim(), on: !!i.on, badge: i.badge || '', kids: i.kids ? i.kids.map(k => ({ label: String(k.label || '').trim(), on: !!k.on })) : null })));
   const live = v => { const gs = v === 'settings' ? settingsSections() : window.tdSections ? tdSections(v) : null; if (gs && gs.some(g => g.length)) { cache[v] = plain(gs); return gs; } return null; };
-  const items = v => { const L = live(v); return L ? plain(L) : cache[v] || DEF[v] || null; };
+  const items0 = v => { const L = live(v); return L ? plain(L) : cache[v] || DEF[v] || null; };
+  const items = v => { const gs = items0(v); if (v !== 'reports' || !(window.trAllowed && trAllowed())) return gs;
+    const tOn = document.getElementById('pageReports')?.classList.contains('show-trends');
+    const base = (gs || [[]]).map(g => g.map(i => ({ ...i, on: tOn ? false : i.on })));
+    return [...base, [{ label: '📈 Trends', on: !!tOn }]]; };
+  function showTrends(on) { const pg = document.getElementById('pageReports'); if (!pg) return;
+    let host = document.getElementById('repTrendsHost'); if (!host) { host = document.createElement('div'); host.id = 'repTrendsHost'; pg.prepend(host); }
+    pg.classList.toggle('show-trends', !!on); if (on && window.trShowIn) trShowIn(host); }
+  window.tdShowTrends = () => go('reports', '📈 Trends');
+  { let tries = 0; const wrap = () => { if (!window.trOpen) { if (++tries < 40) setTimeout(wrap, 250); return; } if (window.trOpen.__w) return; const o = window.trOpen;
+      const w = () => { if (document.body.classList.contains('td-toptabs')) tdShowTrends(); else o(); }; w.__w = true; window.trOpen = w; }; wrap(); }
   const onView = v => typeof state !== 'undefined' && state.view === v;
   /* go to a page, then to its section (and a sub view) once the page has drawn */
   function go(v, label, kid) {
     closeM();
     if (v === 'settings') { goSetting(label, kid); return; }
+    if (v === 'reports') { const isT = /trends/i.test(label); const nav = document.querySelector('.sidebar nav.tabs .tab[data-view="reports"]'); if (!onView('reports') && nav) nav.click(); setTimeout(() => showTrends(isT), onView('reports') ? 0 : 120); if (isT) return; }
     const nav = document.querySelector('.sidebar nav.tabs .tab[data-view="' + v + '"]'); if (!onView(v) && nav) nav.click();
     let n = 0;
     const step = () => {
@@ -23343,7 +23373,10 @@ html body #pageSummary .ovl-rz { position:absolute !important; right:3px !import
     const foot = document.querySelector('#ovGlance .ovx-band .ovb-foot'), ov = typeof state !== 'undefined' && state.view === 'summary' && matchMedia('(min-width:901px)').matches;
     if (ov && foot) { if (bar.parentElement !== foot) foot.prepend(bar); document.body.classList.add('tz-in-band'); }
     else { if (bar.parentElement !== document.body) document.body.append(bar); document.body.classList.remove('tz-in-band'); } };
-  setInterval(place, 400); addEventListener('resize', place); place();
+  setInterval(place, 1000); addEventListener('resize', place); place();
+  /* v3.126.1: the band redraws itself; put the clocks back in the same moment (before the screen paints), so they never blink */
+  const hook = () => { const g = document.getElementById('ovGlance'); if (!g) return setTimeout(hook, 500); new MutationObserver(place).observe(g, { childList: true, subtree: true }); };
+  hook();
 })();
 </script>
 <style>
@@ -23353,9 +23386,137 @@ html body #ovGlance .ovb-foot { justify-content:space-between !important; align-
 html body #ovGlance .ovb-foot > #tzBar { position:static !important; left:auto !important; right:auto !important; bottom:auto !important; transform:none !important; width:auto !important; margin:0 !important; padding:0 !important; background:none !important; border:0 !important; box-shadow:none !important; backdrop-filter:none !important; display:flex !important; flex-wrap:wrap; gap:6px !important; justify-content:flex-start !important; z-index:auto !important; }
 html body #ovGlance .ovb-foot > #tzBar { zoom:.8; flex:0 1 auto; min-width:0; }
 html body #ovGlance .ovb-foot > #tzBar .tzc { transform:none !important; margin:0 !important; }
+html body #ovGlance .ovb-foot > #tzBar .tzc { flex:none !important; } html body #ovGlance .ovb-foot > #tzBar .tzc-t { display:inline-block; min-width:5.4em; text-align:right; font-variant-numeric:tabular-nums; } html body #ovGlance .ovb-foot > #tzBar .tzc-d { display:inline-block; min-width:3.6em; }
+html body #ovGlance .ovb-foot .ovx-ctrls { margin-left:auto !important; flex:none !important; flex-wrap:nowrap !important; }
+html body #ovGlance .ovb-foot .ovx-datebox { flex:none !important; width:200px; } html body #ovGlance .ovb-foot .ovx-datebox input { width:130px !important; }
+html body #ovGlance .ovb-foot .ovx-period button { min-width:62px; text-align:center; } html body #ovGlance .ovb-foot .ovl-open { flex:none; }
 @media (min-width:1400px) { html body #ovGlance .ovb-foot { flex-wrap:nowrap !important; } html body #ovGlance .ovb-foot > #tzBar { flex-wrap:nowrap !important; } }
 html body #ovGlance .ovb-st.today { background:#fff !important; border-color:rgba(83,74,183,.25) !important; } html body #ovGlance .ovb-st.today b { color:#3c3489 !important; }
 :root[data-theme="dark"] html body #ovGlance .ovb-st.today { background:rgba(255,255,255,.08) !important; } :root[data-theme="dark"] html body #ovGlance .ovb-st.today b { color:#cecbf6 !important; }
 </style>
+<style id="nf126">
+/* v3.126.1: one notifications panel; Troubleshoot and What's new live inside it */
+html body #pinnedHeader header.top #trBtn { display:none !important; }
+#ovGlance .ovb-rings { width:84px; height:84px; flex:none; color:var(--ink,#111827); }
+#ovGlance .ovb-rings svg { display:block; } #ovGlance .ovb-rings .arc { transition:stroke-dasharray .6s ease; }
+:root[data-theme="dark"] #ovGlance .ovb-rings { color:#f1f2f6; }
+#pageReports.show-trends > :not(#repTrendsHost):not(#reportSticky) { display:none !important; }
+#pageReports:not(.show-trends) > #repTrendsHost { display:none !important; }
+#repTrendsHost #cardTrends { position:static !important; width:auto !important; max-width:none !important; margin:0 0 16px !important; padding:20px 22px 18px !important; background:var(--surface,#fff) !important; border:1px solid #e7e9f1 !important; border-radius:18px !important; box-shadow:none !important; }
+:root[data-theme="dark"] #repTrendsHost #cardTrends { border-color:#2a2f3a !important; }
+html body #pinnedHeader header.top #tsBtn, html body #pinnedHeader header.top #wnBtn { display:none !important; }
+.nf-chips { display:flex; flex-wrap:wrap; gap:6px; align-items:center; margin:2px 0 12px; }
+.nf-chip-sep { width:1px; height:20px; background:#e3e5ec; margin:0 2px; }
+.nf-chip.nf-chip-log.on { background:#3c3489 !important; border-color:#3c3489 !important; color:#fff !important; }
+.nf-foot { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:14px; padding-top:12px; border-top:1px solid #eceef3; }
+.nf-fbtn { appearance:none; display:flex; align-items:center; gap:10px; text-align:left; font:inherit; border:1px solid #e7e9f1; background:var(--surface,#fff); border-radius:12px; padding:9px 12px; cursor:pointer; }
+.nf-fbtn:hover { border-color:#c9cde0; } .nf-fbtn > span:first-child { font-size:18px; } .nf-fbtn b { display:block; font-size:13px; } .nf-fbtn small { display:block; font-size:11.5px; color:var(--muted,#64748b); }
+:root[data-theme="dark"] .nf-fbtn { border-color:#2a2f3a; } :root[data-theme="dark"] .nf-foot { border-color:#2a2f3a; }
+</style>
+<style id="wx127">
+/* v3.127.0: weather in the today band: your city (°C and °F) and up to 5 cities you pick */
+.wx-chip { appearance:none; display:inline-flex; align-items:center; gap:10px; font:inherit; text-align:left; cursor:pointer; padding:8px 12px; border-radius:12px; background:rgba(255,255,255,.75); border:1px solid rgba(83,74,183,.12); min-width:150px; height:100%; }
+.wx-chip:hover { border-color:rgba(83,74,183,.35); }
+.wx-chip .wx-ic { font-size:24px; line-height:1; }
+.wx-chip b { display:block; font-size:16px; font-weight:800; letter-spacing:-.01em; color:var(--ink,#111827); white-space:nowrap; } .wx-chip b em { font-style:normal; font-weight:600; font-size:12.5px; color:var(--muted,#64748b); margin-left:4px; }
+.wx-chip small { display:block; font-size:11px; font-weight:600; color:var(--muted,#64748b); white-space:nowrap; max-width:150px; overflow:hidden; text-overflow:ellipsis; }
+.wx-chip .wx-cv { font-size:10px; color:var(--muted,#64748b); margin-left:auto; }
+#wxPanel { position:fixed; z-index:2100; width:360px; max-width:calc(100vw - 20px); background:var(--surface,#fff); border:1px solid #e3e5ec; border-radius:16px; box-shadow:0 16px 40px rgba(17,24,39,.16); padding:10px; display:none; }
+#wxPanel.on { display:block; }
+#wxPanel h6 { margin:4px 6px 8px; font-size:11px; font-weight:700; letter-spacing:.05em; text-transform:uppercase; color:var(--muted,#64748b); display:flex; align-items:center; } #wxPanel h6 span { margin-left:auto; text-transform:none; letter-spacing:0; font-weight:600; }
+.wx-row { display:grid; grid-template-columns:28px minmax(0,1fr) auto auto; gap:10px; align-items:center; padding:8px; border-radius:10px; cursor:pointer; }
+.wx-row:hover { background:var(--surface-2,#f3f4f7); } .wx-row.main { background:#eeedfe; }
+.wx-row .i { font-size:20px; text-align:center; } .wx-row b { display:block; font-size:13.5px; } .wx-row small { display:block; font-size:11.5px; color:var(--muted,#64748b); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.wx-row .t { text-align:right; font-weight:800; font-size:14px; white-space:nowrap; } .wx-row .t em { display:block; font-style:normal; font-weight:600; font-size:11.5px; color:var(--muted,#64748b); }
+.wx-row .x { appearance:none; border:0; background:none; color:#9ca3af; font-size:16px; cursor:pointer; padding:2px 4px; border-radius:6px; } .wx-row .x:hover { color:#b42318; background:#fdf0f0; }
+.wx-add { margin-top:8px; border-top:1px solid #eef0f4; padding-top:8px; }
+.wx-add input { width:100%; height:36px; border-radius:10px; border:1px solid #e3e5ec; padding:0 12px; font:inherit; font-size:13px; background:var(--surface-2,#f6f7f9); }
+.wx-res button { appearance:none; display:block; width:100%; text-align:left; border:0; background:none; font:inherit; font-size:13px; padding:7px 10px; border-radius:8px; cursor:pointer; } .wx-res button:hover { background:var(--surface-2,#f3f4f7); } .wx-res small { color:var(--muted,#64748b); }
+.wx-loc { appearance:none; border:0; background:none; font:inherit; font-size:12.5px; font-weight:650; color:var(--accent,#2563eb); cursor:pointer; padding:4px 6px; }
+.wx-note { font-size:11px; color:var(--muted,#64748b); margin:8px 6px 2px; }
+:root[data-theme="dark"] .wx-chip { background:rgba(255,255,255,.06); border-color:rgba(255,255,255,.08); } :root[data-theme="dark"] #wxPanel { border-color:#2a2f3a; } :root[data-theme="dark"] .wx-row.main { background:#26215c; }
+</style>
+<script>
+(() => {
+  const MAX = 5, DEF = [{ name: 'Ahmedabad', country: 'India', lat: 23.0225, lon: 72.5714, tz: 'Asia/Kolkata' }];
+  const WMO = c => c === 0 ? ['☀️', 'Clear'] : c <= 2 ? ['🌤', 'Partly cloudy'] : c === 3 ? ['☁️', 'Cloudy'] : c <= 48 ? ['🌫', 'Fog'] : c <= 57 ? ['🌦', 'Drizzle'] : c <= 67 ? ['🌧', 'Rain'] : c <= 77 ? ['🌨', 'Snow'] : c <= 82 ? ['🌧', 'Showers'] : c <= 86 ? ['🌨', 'Snow showers'] : ['⛈', 'Thunderstorm'];
+  const night = (c, d) => d === 0 && (c === 0 || c <= 2) ? ['🌙', c === 0 ? 'Clear night' : 'Partly cloudy'] : WMO(c);
+  const F = c => Math.round(c * 9 / 5 + 32);
+  const W = { cities: null, main: 0, here: null, data: new Map(), at: 0, loaded: false };
+  const key = c => c.lat.toFixed(2) + ',' + c.lon.toFixed(2);
+  const tok = () => { try { return typeof CLOUD !== 'undefined' && CLOUD.token ? CLOUD.token() : null; } catch { return null; } };
+  async function loadPrefs() { if (W.loaded) return; W.loaded = true;
+    try { if (tok()) { const p = await CLOUD._rpc('td_my_prefs', { p_token: tok(), p_prefs: null }) || {}; if (p.wx && Array.isArray(p.wx.cities)) { W.cities = p.wx.cities.slice(0, MAX); W.main = p.wx.main ?? 0; } } } catch { }
+    if (!W.cities || !W.cities.length) W.cities = DEF.slice();
+    if (W.main === 'here') { try { const st = await navigator.permissions.query({ name: 'geolocation' }); if (st.state === 'granted') locate(true); else W.main = 0; } catch { W.main = 0; } }
+    refresh(); }
+  const save = () => { try { if (tok()) CLOUD._rpc('td_my_prefs', { p_token: tok(), p_prefs: { wx: { cities: W.cities, main: W.main } } }).catch(() => { }); } catch { } };
+  async function refresh(force) {
+    const list = [...(W.here ? [W.here] : []), ...(W.cities || [])]; if (!list.length) return;
+    if (!force && Date.now() - W.at < 15 * 60000 && list.every(c => W.data.has(key(c)))) { paint(); return; }
+    try { const u = 'https://api.open-meteo.com/v1/forecast?latitude=' + list.map(c => c.lat.toFixed(3)).join(',') + '&longitude=' + list.map(c => c.lon.toFixed(3)).join(',') + '&current=temperature_2m,weather_code,is_day&timezone=auto';
+      const r = await fetch(u); if (!r.ok) throw new Error('weather ' + r.status); let j = await r.json(); if (!Array.isArray(j)) j = [j];
+      j.forEach((x, i) => { if (x && x.current) W.data.set(key(list[i]), { t: x.current.temperature_2m, c: x.current.weather_code, d: x.current.is_day, tz: x.timezone }); });
+      W.at = Date.now(); } catch (e) { console.warn('Weather:', e.message); }
+    paint(); }
+  const mainCity = () => W.main === 'here' && W.here ? W.here : (W.cities || [])[typeof W.main === 'number' ? Math.min(W.main, (W.cities || []).length - 1) : 0] || (W.cities || [])[0];
+  const localTime = tz => { try { return new Date().toLocaleTimeString('en-US', { timeZone: tz, hour: 'numeric', minute: '2-digit' }); } catch { return ''; } };
+  /* the chip lives in the band; the band redraws itself, so the chip is kept here and put back */
+  const chip = document.createElement('button'); chip.type = 'button'; chip.className = 'wx-chip'; chip.setAttribute('aria-haspopup', 'dialog'); chip.title = 'Weather · click for your cities';
+  chip.onclick = e => { e.stopPropagation(); panel.classList.contains('on') ? closeP() : openP(); };
+  function paint() {
+    const c = mainCity(), d = c && W.data.get(key(c));
+    if (!c) { chip.innerHTML = ''; return; }
+    const [ic, lab] = d ? night(d.c, d.d) : ['⛅', 'Loading…'];
+    chip.innerHTML = `<span class="wx-ic" aria-hidden="true">${ic}</span><span><b>${d ? Math.round(d.t) + '°C<em>' + F(d.t) + '°F</em>' : '–'}</b><small>${(W.main === 'here' && W.here ? '📍 ' : '') + c.name} · ${lab}</small></span><span class="wx-cv" aria-hidden="true">▾</span>`;
+    chip.setAttribute('aria-label', `Weather in ${c.name}: ${d ? Math.round(d.t) + ' °C, ' + F(d.t) + ' °F, ' + lab : 'loading'}`);
+    if (panel.classList.contains('on')) drawP(); }
+  const place = () => { const stats = document.querySelector('#ovGlance .ovx-band .ovb-stats'); if (!stats) return; if (chip.parentElement !== stats) stats.prepend(chip); if (!W.loaded) loadPrefs(); };
+  const hook = () => { const g = document.getElementById('ovGlance'); if (!g) return setTimeout(hook, 500); new MutationObserver(place).observe(g, { childList: true, subtree: true }); place(); };
+  hook(); setInterval(() => { place(); if (W.loaded && Date.now() - W.at > 15 * 60000) refresh(); }, 60000);
+  /* the panel */
+  const panel = document.createElement('div'); panel.id = 'wxPanel'; panel.setAttribute('role', 'dialog'); panel.setAttribute('aria-label', 'Weather'); document.body.append(panel);
+  panel.addEventListener('click', e => e.stopPropagation());
+  document.addEventListener('click', () => closeP()); document.addEventListener('keydown', e => { if (e.key === 'Escape') closeP(); });
+  addEventListener('scroll', () => { if (panel.classList.contains('on')) pos(); }, true); addEventListener('resize', () => closeP());
+  function closeP() { panel.classList.remove('on'); }
+  function pos() { const r = chip.getBoundingClientRect(), w = panel.offsetWidth || 360; panel.style.top = Math.round(r.bottom + 8) + 'px'; panel.style.left = Math.round(Math.max(10, Math.min(innerWidth - w - 10, r.right - w))) + 'px'; }
+  function openP() { panel.classList.add('on'); drawP(); pos(); refresh(); }
+  function row(c, idx, isHere) {
+    const d = W.data.get(key(c)), [ic, lab] = d ? night(d.c, d.d) : ['⛅', '…'], isMain = isHere ? W.main === 'here' : W.main === idx;
+    const el = document.createElement('div'); el.className = 'wx-row' + (isMain ? ' main' : ''); el.title = 'Show this city in the band';
+    el.innerHTML = `<span class="i" aria-hidden="true">${ic}</span><span><b>${isHere ? '📍 ' : ''}${c.name}</b><small>${[c.country, lab, d && d.tz ? localTime(d.tz) : ''].filter(Boolean).join(' · ')}</small></span><span class="t">${d ? Math.round(d.t) + '°C<em>' + F(d.t) + '°F</em>' : '–'}</span>`;
+    const x = document.createElement('button'); x.type = 'button'; x.className = 'x'; x.textContent = '×'; x.title = isHere ? 'Stop using my location' : 'Remove ' + c.name; x.setAttribute('aria-label', x.title);
+    x.onclick = e => { e.stopPropagation(); if (isHere) { W.here = null; if (W.main === 'here') W.main = 0; } else { W.cities.splice(idx, 1); if (typeof W.main === 'number') { if (W.main === idx) W.main = 0; else if (W.main > idx) W.main--; } if (!W.cities.length && !W.here) W.cities = DEF.slice(); } save(); paint(); drawP(); };
+    if (isHere || W.cities.length > 1) el.append(x); else el.append(document.createElement('span'));
+    el.onclick = () => { W.main = isHere ? 'here' : idx; save(); paint(); drawP(); };
+    return el; }
+  function drawP() {
+    panel.replaceChildren();
+    const h6 = document.createElement('h6'); h6.innerHTML = 'Weather <span>' + (W.cities.length) + ' of ' + MAX + ' cities</span>'; panel.append(h6);
+    if (W.here) panel.append(row(W.here, -1, true));
+    W.cities.forEach((c, i) => panel.append(row(c, i, false)));
+    const add = document.createElement('div'); add.className = 'wx-add';
+    if (!W.here && navigator.geolocation) { const b = document.createElement('button'); b.type = 'button'; b.className = 'wx-loc'; b.textContent = '📍 Use my location (current city)'; b.onclick = () => locate(false); add.append(b); }
+    if (W.cities.length < MAX) { const q = document.createElement('input'); q.type = 'search'; q.placeholder = 'Add a city (for example Dallas, London)'; q.setAttribute('aria-label', 'Add a city');
+      const res = document.createElement('div'); res.className = 'wx-res'; let t = 0;
+      q.oninput = () => { clearTimeout(t); const v = q.value.trim(); if (v.length < 2) { res.replaceChildren(); return; } t = setTimeout(async () => {
+        try { const r = await fetch('https://geocoding-api.open-meteo.com/v1/search?count=6&language=en&format=json&name=' + encodeURIComponent(v)); const j = await r.json();
+          res.replaceChildren(...(j.results || []).map(x => { const b = document.createElement('button'); b.type = 'button'; b.innerHTML = `<b>${x.name}</b> <small>${[x.admin1, x.country].filter(Boolean).join(', ')}</small>`;
+            b.onclick = () => { if (W.cities.length >= MAX) return; if (W.cities.some(c => key(c) === key({ lat: x.latitude, lon: x.longitude }))) { toast(x.name + ' is already in your list.'); return; }
+              W.cities.push({ name: x.name, country: x.country || '', lat: x.latitude, lon: x.longitude, tz: x.timezone || '' }); save(); drawP(); refresh(true); }; return b; }));
+          if (!res.children.length) res.innerHTML = '<p class="wx-note">No city found.</p>'; } catch { res.innerHTML = '<p class="wx-note">Couldn’t search right now.</p>'; } }, 300); };
+      add.append(q, res); setTimeout(() => q.focus(), 30); }
+    else { const n = document.createElement('p'); n.className = 'wx-note'; n.textContent = 'That’s 5 cities, the most you can keep. Remove one to add another.'; add.append(n); }
+    const n2 = document.createElement('p'); n2.className = 'wx-note'; n2.textContent = 'Click a city to show it in the band. Your list is saved to your account.'; add.append(n2);
+    panel.append(add); }
+  function locate(quiet) {
+    if (!navigator.geolocation) return;
+    navigator.geolocation.getCurrentPosition(async p => { const lat = p.coords.latitude, lon = p.coords.longitude; let name = 'My location', country = '';
+      try { const r = await fetch('https://api.bigdatacloud.net/data/reverse-geocode-client?localityLanguage=en&latitude=' + lat + '&longitude=' + lon); const j = await r.json(); name = j.city || j.locality || j.principalSubdivision || name; country = j.countryName || ''; } catch { }
+      W.here = { name, country, lat, lon }; if (!quiet) W.main = 'here'; save(); refresh(true); if (panel.classList.contains('on')) drawP(); },
+      () => { if (!quiet) toast('Location is blocked for this site. Allow it in the browser, or add your city by name.'); }, { timeout: 10000, maximumAge: 30 * 60000 }); }
+})();
+</script>
 </body>
 </html>
