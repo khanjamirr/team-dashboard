@@ -15,7 +15,7 @@
 <meta name="apple-mobile-web-app-title" content="Blasters Deck">
 <meta name="application-name" content="Blasters Deck">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<title>Blasters Deck · 3.125.0</title>
+<title>Blasters Deck · 3.125.2</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
 :root {
@@ -12555,7 +12555,7 @@ async function poll() {
 }
 
 /* ============================== filtering ============================== */
-const APP = { title: "Blasters Deck", version: "3.125.0", released: "2026-12-12" };
+const APP = { title: "Blasters Deck", version: "3.125.2", released: "2026-12-12" };
 const BASE_DIMS = { status: "status_column", desig: "designation_column", client: "client_column", mode: "mode_column" };
 const STANDARD_STATUSES = ["Active", "Manager", "OJT", "Bench", "New", "Projected", "Left", "Moved"];
 const TILE_ORDER = ["Active", "Manager", "OJT", "Bench", "New", "Projected"];
@@ -21198,6 +21198,8 @@ window.bdSearch = (() => {
 /* v3.96.0: "What's new" once per person after each update (remembered in the database); again from More or the bell */
 window.bdWhatsNew = (() => {
   const NOTES = [
+    { v: '3.125.2', items: [['📌', 'Leaves & backups: the top stays put', 'In a person’s Leaves & backups tab, the seat, the backup counts and the filters stay at the top while you scroll the list.']] },
+    { v: '3.125.1', items: [['🧹', 'Lighter Details tab', 'The Attendance & route block is gone from a person’s Details (attendance has its own tab). The Google Maps route is now a small 🗺 Route link next to their address.']] },
     { v: '3.125.0', items: [['🪪', 'A cleaner profile header', 'No more fact cards: role and client on one line, ID, joining date (with tenure) and birthday on the next, the seat as a small badge by the name, and Call / WhatsApp as icon buttons.'], ['📄', 'Details that read like a page', 'Each section shows its details as text. Edit turns just that section into a form (Done goes back). Empty fields show Add, and the section chips across the top say how many are missing.']] },
     { v: '3.124.2', items: [['⚙️', 'Settings in the top menu too', 'Settings now opens its sections from the top menu like the other pages: People & access (People, Roles, Passcodes, Sign-in log), Fields (Employee fields, Attendance fields, Mandatory fields, Leave backups), Workbook & storage and Preferences. The left list and the tab rows inside Settings are gone on computers.']] },
     { v: '3.124.1', items: [['🔹', 'Smaller attendance cards', 'The leave-type cards in the profile’s Attendance tab are compact now, about five to a row.']] },
@@ -22738,7 +22740,7 @@ html body #pageSummary .ovl-rz { position:absolute !important; right:3px !import
 .drawer.emp2.ep-new .emp2-act.ep-icb { width:36px; height:36px; min-width:0; padding:0 !important; display:inline-flex; align-items:center; justify-content:center; font-size:16px; border-radius:10px !important; }
 .drawer.emp2.ep-new > .body:not(.ep-pane) { display:block !important; padding-top:0 !important; }
 .drawer.emp2.ep-new > .body:not(.ep-pane) > .emp-nav, .drawer.emp2.ep-new > .body:not(.ep-pane) > .emp3-hero, .drawer.emp2.ep-new .emp3-hero { display:none !important; }
-.ep-chipsbar { position:sticky; top:0; z-index:5; display:flex; flex-wrap:wrap; gap:6px; padding:12px 0 10px; margin:0 0 6px; background:var(--bg,#f6f7fb); border-bottom:1px solid #eceef3; }
+.ep-chipsbar { position:sticky; top:0; z-index:5; display:flex; flex-wrap:wrap; gap:6px; padding:12px 0 10px; margin:0 0 6px; background:var(--surface-2,#f3f5f9); border-bottom:1px solid #eceef3; }
 .ep-chip { appearance:none; font:inherit; font-size:12.5px; font-weight:600; border:1px solid #e3e5ec; background:var(--surface,#fff); color:var(--ink-2,#475569); border-radius:999px; padding:5px 12px; cursor:pointer; display:inline-flex; align-items:center; gap:6px; }
 .ep-chip:hover { border-color:#c9cde0; color:var(--ink,#111827); }
 .ep-chip.miss { border-color:#f1dcae; background:#fffaf0; } .ep-chip em { font-style:normal; font-size:11px; font-weight:700; color:#a35f0a; }
@@ -22752,6 +22754,9 @@ html body #pageSummary .ovl-rz { position:absolute !important; right:3px !import
 .drawer.emp2.ep-new details.emp-sec.ep-s:not(.ep-ro) { border-color:#cecbf6 !important; box-shadow:0 0 0 3px rgba(83,74,183,.08) !important; }
 .ep-rov { display:grid; grid-template-columns:repeat(auto-fill, minmax(220px, 1fr)); gap:12px 22px; padding:2px 0 2px; }
 .ep-f small { display:block; font-size:11.5px; color:var(--muted,#64748b); margin-bottom:2px; } .ep-f b { font-size:14px; font-weight:600; color:var(--ink,#111827); word-break:break-word; } .ep-f b.none { color:#9ca3af; font-weight:500; }
+.drawer.emp2 > .ep-pane .ep-stick { position:sticky; top:-18px; z-index:4; margin:-18px -22px 0; padding:18px 22px 2px; background:var(--surface-2,#f3f5f9); border-bottom:1px solid #eceef3; } .ep-stick .ep-seatrow { margin-bottom:10px; } .ep-stick .ep-chips { margin-bottom:10px; } .ep-stick + .ep-list { margin-top:12px; }
+:root[data-theme="dark"] .drawer.emp2 > .ep-pane .ep-stick { background:#0f1117; border-color:#2a2f3a; }
+.ep-route { margin-left:8px; font-size:12px; font-weight:600; color:var(--accent,#2563eb); text-decoration:none; white-space:nowrap; } .ep-route:hover { text-decoration:underline; }
 .ep-add { appearance:none; border:0; background:none; padding:0; font:inherit; font-size:13.5px; font-weight:650; color:#a35f0a; cursor:pointer; } .ep-add:hover { text-decoration:underline; }
 :root[data-theme="dark"] .ep-chipsbar { background:#0f1117; border-color:#2a2f3a; } :root[data-theme="dark"] .ep-chip { border-color:#2a2f3a; } :root[data-theme="dark"] .drawer.emp2.ep-new details.emp-sec { border-color:#2a2f3a !important; }
 /* v3.121.0: one employee profile: Overview, Details, Attendance, Leaves, Seat and backups, Activity */
@@ -22909,6 +22914,10 @@ html body #pageSummary .ovl-rz { position:absolute !important; right:3px !import
     head.querySelectorAll('.emp2-act').forEach(b => { const tx = b.textContent.trim(), ic = tx.match(/^\S+/) ? tx.match(/^\S+/)[0] : ''; b.setAttribute('aria-label', tx.replace(/^\S+\s*/, '') || tx); if (!b.title) b.title = tx; b.textContent = ic; b.classList.add('ep-icb'); });
     /* Details: chips on top, read view per section */
     const body = d.querySelector(':scope > .body:not(.ep-pane)'); if (!body) return;
+    /* v3.125.1: the old Attendance & route section goes (attendance has its own tab); the route becomes a small link by the address */
+    let routeUrl = '', addrNames = [];
+    { const att = body.querySelector('#emp-sec-att'); if (att) { const a = att.querySelector('a[href*="google.com/maps"]'); routeUrl = a ? a.href : ''; att.remove(); }
+      try { const cfg = (window.GD && GD.config) || {}, ac = cfg.addressColumn || ((state.cols || []).find(c => /^(current|present|residential)[ _]*address$/i.test(c.name)) || {}).name; const col = ac && (state.cols || []).find(c => c.name === ac); if (ac) addrNames = [ac, col && col.label].filter(Boolean).map(x => String(x).trim().toLowerCase()); } catch { } }
     const secs = [...body.querySelectorAll('details.emp-sec')].filter(sc => sc.querySelector('.fgrid'));
     const canEdit = !window.PERM || PERM.can('emp.edit');
     const chips = el('nav', { class: 'ep-chipsbar', 'aria-label': 'Sections' });
@@ -22926,7 +22935,7 @@ html body #pageSummary .ovl-rz { position:absolute !important; right:3px !import
       ro.replaceChildren(...wraps(sc).map(w => { const v = valTxt(w), req = /\*\s*$/.test(labOf(w));
         return el('div', { class: 'ep-f' + (v.empty ? ' miss' : '') }, el('small', {}, labOf(w).replace(/\s*\*\s*$/, '') + (req ? ' *' : '')),
           v.empty ? (canEdit ? el('button', { type: 'button', class: 'ep-add', onclick: e => { e.preventDefault(); edit(sc, true); setTimeout(() => { const i = w.querySelector('input:not([disabled]), select:not([disabled]), textarea:not([disabled])'); if (i) i.focus(); }, 30); } }, req ? 'Add (required)' : 'Add') : el('b', { class: 'none' }, '—'))
-            : el('b', {}, v.t)); }));
+            : el('b', {}, v.t, routeUrl && addrNames.includes(labOf(w).replace(/\s*\*\s*$/, '').trim().toLowerCase()) ? el('a', { class: 'ep-route', href: routeUrl, target: '_blank', rel: 'noopener noreferrer', title: 'Route from the office in Google Maps' }, '🗺 Route') : null)); }));
     }
     function edit(sc, on) {
       sc.classList.toggle('ep-ro', !on); sc.open = true;
@@ -23073,7 +23082,7 @@ html body #pageSummary .ovl-rz { position:absolute !important; right:3px !import
         el('span', {}, x.label + (x.lateMin ? ' · ' + dur(x.lateMin) : ''), x.remark ? el('small', {}, '“' + x.remark + '”' + (x.by ? ' · ' + x.by : '')) : null),
         el('span', { class: 'r' }, x.bk ? 'Backup: ' + x.bk : x.future ? 'Upcoming' : ''))) : [el('p', { class: 'ep-empty' }, 'Nothing here.')]));
     }
-    draw(); out.append(chips, list); return out;
+    draw(); { const sr = out.querySelector('.ep-seatrow'); out.append(el('div', { class: 'ep-stick' }, ...(sr ? [sr] : []), chips), list); } return out;   /* v3.125.2: the seat, counts and filters stay put while the list scrolls */
   }
   /* Seat and backups */
   function seat(row, inf) {
