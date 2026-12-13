@@ -15,7 +15,7 @@
 <meta name="apple-mobile-web-app-title" content="Blasters Deck">
 <meta name="application-name" content="Blasters Deck">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<title>Blasters Deck · 3.125.2</title>
+<title>Blasters Deck · 3.126.0</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
 :root {
@@ -3886,12 +3886,12 @@ input.wa-linked { background:color-mix(in srgb, #25a244 7%, var(--surface, #fff)
         <button class="tab on" role="tab" aria-controls="pageSummary" data-view="summary" aria-selected="true" data-icon="🏠" data-short="Home">Overview</button>
         <button class="tab" role="tab" aria-controls="pageEmployees" data-view="employees" aria-selected="false" data-icon="👥" data-short="People">People</button>
       <button class="tab" role="tab" aria-controls="pageAttendance" data-view="attendance" aria-selected="false" data-icon="🗓️" data-short="Attend.">Attendance</button>
-      <button class="tab" role="tab" aria-controls="pageActions" data-view="actions" aria-selected="false" data-icon="✅" data-short="Actions">Action center<span class="tabn" id="tabActionsN" hidden></span></button>
       <button class="tab" role="tab" aria-controls="pageReports" data-view="reports" aria-selected="false" data-icon="📊" data-short="Reports">Reports</button>
       <button class="tab" role="tab" aria-controls="pageBackups" data-view="backups" aria-selected="false" data-icon="⛨" data-short="Backups">Backups</button>
       <button class="tab" role="tab" aria-controls="pagePlanner" data-view="planner" aria-selected="false" data-icon="☑" data-short="Tasks">Planner</button>
       <button class="tab" role="tab" aria-controls="pageActivities" data-view="activities" aria-selected="false" data-icon="⭐" data-short="Fun">Activities</button>
       <button class="tab" role="tab" aria-controls="pagePlaybook" data-view="playbook" aria-selected="false" data-icon="📘" data-short="Guide">Playbook</button>
+      <button class="tab" role="tab" aria-controls="pageActions" data-view="actions" aria-selected="false" data-icon="✅" data-short="Actions">Action center<span class="tabn" id="tabActionsN" hidden></span></button>
 
       <button class="tab" role="tab" aria-controls="pageSettings" data-view="settings" aria-selected="false" data-icon="⚙️" data-short="Settings">Settings</button></nav><div class="sidebar-bottom"><div class="local-label"><i></i> Connected to your workbook</div></div></aside>
   <div class="sticky-top pinned-top" id="pinnedHeader">
@@ -12555,7 +12555,7 @@ async function poll() {
 }
 
 /* ============================== filtering ============================== */
-const APP = { title: "Blasters Deck", version: "3.125.2", released: "2026-12-12" };
+const APP = { title: "Blasters Deck", version: "3.126.0", released: "2026-12-12" };
 const BASE_DIMS = { status: "status_column", desig: "designation_column", client: "client_column", mode: "mode_column" };
 const STANDARD_STATUSES = ["Active", "Manager", "OJT", "Bench", "New", "Projected", "Left", "Moved"];
 const TILE_ORDER = ["Active", "Manager", "OJT", "Bench", "New", "Projected"];
@@ -13938,14 +13938,16 @@ function renderGlance() {
     else if (st && st.tracked) { const bits = [st.full + (st.full === 1 ? " person" : " people") + " out"]; if (st.half) bits.push(st.half + " half day"); if (st.late) bits.push(st.late + " late"); point = bits.join(" · ") + (st.isToday ? " today" : "") + "."; }
     else point = st && st.isToday === false ? "Nothing recorded that day." : "Attendance isn't taken yet today.";
     let nd = []; try { nd = (window.tdNeeds ? tdNeeds() : []).filter(x => !x.info); } catch { }
-    const subBits = [st && !st.isToday ? "Showing " + DOW_LONG[st.day.getUTCDay()] + ", " + st.day.getUTCDate() + " " + MON_LONG[st.day.getUTCMonth()] : DOW_LONG[now.getDay()] + ", " + now.getDate() + " " + MON_LONG[now.getMonth()]];
+    const nowET = window.tzNow ? tzNow() : now; const subBits = [st && !st.isToday ? "Showing " + DOW_LONG[st.day.getUTCDay()] + ", " + st.day.getUTCDate() + " " + MON_LONG[st.day.getUTCMonth()] : DOW_LONG[nowET.getDay()] + ", " + nowET.getDate() + " " + MON_LONG[nowET.getMonth()]];
     if (st) subBits.push(st.tracked + " people tracked");
 
     const stat = (n, l, cls) => h("div", { class: "ovb-st" + (cls ? " " + cls : "") }, h("b", {}, String(n)), h("small", {}, l));
+    const tdy = (() => { const n = window.tzNow ? tzNow() : new Date(); return DOW_LONG[n.getDay()].slice(0, 3) + ' ' + n.getDate() + ' ' + MON_LONG[n.getMonth()].slice(0, 3); })();
+    const todayStat = h("div", { class: "ovb-st today", title: "Today, US Eastern time" }, h("b", {}, tdy), h("small", {}, "Today · ET"));
     const stats = bWk ? [stat(DOW_LONG[nxt.getUTCDay()].slice(0, 3) + " " + nxt.getUTCDate(), "Back on"), stat(st ? st.tracked : "–", "Tracked")]
       : st && st.tracked ? [stat(st.full, "Out", st.full ? "red" : ""), stat(st.half, "Half day", st.half ? "amber" : ""), stat(st.late, "Late", st.late ? "blue" : ""), stat(st.tracked, "Tracked")]
       : [stat(st ? st.tracked : "–", "Tracked")];
-    const btn = h("div", { class: "ovb-stats" }, ...stats);
+    const btn = h("div", { class: "ovb-stats" }, todayStat, ...stats);
     return h("div", { class: "ovx-band" + (bWk ? " wk" : ""), role: "region", "aria-label": "Today" }, ring,
       h("div", { class: "ovb-txt" }, h("h2", {}, (hr < 12 ? "Good morning" : hr < 17 ? "Good afternoon" : "Good evening") + (first ? ", " + first : "")), h("p", { class: "ovb-point" }, point), h("p", { class: "ovb-sub" }, subBits.join(" · "))),
       btn);
@@ -15322,7 +15324,8 @@ const psnMaster = () => { const L = (window.TD_SETTINGS || {}).pseudo_names; if 
 window.tdSeatOf = row => { try { const L = psnMaster(), pc = pseudoCol(); if (!L || !pc || !row) return { pseudo: '', billed: null };
   const v = String(g(row, pc) ?? '').trim(); if (!v) return { pseudo: '', billed: false };
   const m = L.find(x => String(x.name || '').trim().toLowerCase() === v.toLowerCase());
-  return { pseudo: v, client: m && m.client || '', sub: m && (m.sub || m.subclient) || '', added: m && m.added || '', billed: !!m && m.active !== false && !m.removed }; } catch { return { pseudo: '', billed: null }; } };
+  const act = /^\s*active\b/i.test(String(gs(row, 'status_column') || ''));   /* v3.126.0: billed = active */
+  return { pseudo: v, client: m && m.client || '', sub: m && (m.sub || m.subclient) || '', added: m && m.added || '', active: act, billed: !!m && m.active !== false && !m.removed && act }; } catch { return { pseudo: '', billed: null }; } };
   const seen = new Set(); return L.map(x => typeof x === "string" ? { name: x.trim(), client: "", active: true } : { name: String((x && x.name) || "").trim(), client: String((x && x.client) || "").trim(), sub: String((x && x.sub) || "").trim(), active: !(x && x.active === false), added: psnDay(x && x.added), removed: psnDay(x && x.removed) })
     .filter(x => x.name && !seen.has(x.name.toLowerCase()) && seen.add(x.name.toLowerCase())); };
 const psnSaveMaster = (list, text) => (window.PERM && PERM.online() && !PERM.isAdmin?.() && !PERM.isSuper() ? window.saveSharedSetting : window.saveTeamSetting)("pseudo_names", list.slice().sort((a, b) => (a.client || "").localeCompare(b.client || "") || a.name.localeCompare(b.name)), { name: "Pseudo names", text });
@@ -21198,6 +21201,8 @@ window.bdSearch = (() => {
 /* v3.96.0: "What's new" once per person after each update (remembered in the database); again from More or the bell */
 window.bdWhatsNew = (() => {
   const NOTES = [
+    { v: '3.126.0', items: [['🪑', 'Billed means Active', 'A person is billed only while their status is Active and they hold a live seat. When someone with a seat stops being Active, the dashboard asks: keep the seat for a backfill (give it to someone now, or leave it vacant) or remove the seat (billing for it stops from that date). Either way the seat is taken off them.'], ['🕒', 'Today and the world clocks in the band', 'The Overview band shows today’s date (US Eastern) and the IST / ET / CT / MT / PT clocks with Convert. Other pages keep the clocks at the bottom.'], ['➡️', 'Action center moved', 'Action center is now at the end of the menu, next to Settings, with the other admin pages.']] },
+    { v: '3.125.3', items: [['✨', 'A calmer profile header', 'Initials, the name with a simple ● Active, the role on one line, then one tidy row: Emp ID, Joined (with tenure), Birthday and Seat (with Billed / Not billed). No pills or dots crowding the name.']] },
     { v: '3.125.2', items: [['📌', 'Leaves & backups: the top stays put', 'In a person’s Leaves & backups tab, the seat, the backup counts and the filters stay at the top while you scroll the list.']] },
     { v: '3.125.1', items: [['🧹', 'Lighter Details tab', 'The Attendance & route block is gone from a person’s Details (attendance has its own tab). The Google Maps route is now a small 🗺 Route link next to their address.']] },
     { v: '3.125.0', items: [['🪪', 'A cleaner profile header', 'No more fact cards: role and client on one line, ID, joining date (with tenure) and birthday on the next, the seat as a small badge by the name, and Call / WhatsApp as icon buttons.'], ['📄', 'Details that read like a page', 'Each section shows its details as text. Edit turns just that section into a form (Done goes back). Empty fields show Add, and the section chips across the top say how many are missing.']] },
@@ -22756,6 +22761,20 @@ html body #pageSummary .ovl-rz { position:absolute !important; right:3px !import
 .ep-f small { display:block; font-size:11.5px; color:var(--muted,#64748b); margin-bottom:2px; } .ep-f b { font-size:14px; font-weight:600; color:var(--ink,#111827); word-break:break-word; } .ep-f b.none { color:#9ca3af; font-weight:500; }
 .drawer.emp2 > .ep-pane .ep-stick { position:sticky; top:-18px; z-index:4; margin:-18px -22px 0; padding:18px 22px 2px; background:var(--surface-2,#f3f5f9); border-bottom:1px solid #eceef3; } .ep-stick .ep-seatrow { margin-bottom:10px; } .ep-stick .ep-chips { margin-bottom:10px; } .ep-stick + .ep-list { margin-top:12px; }
 :root[data-theme="dark"] .drawer.emp2 > .ep-pane .ep-stick { background:#0f1117; border-color:#2a2f3a; }
+.drawer.emp2.ep-new .emp2-head.ep-head { display:grid !important; grid-template-columns:auto minmax(0,1fr) auto auto !important; align-items:start !important; gap:16px !important; padding:20px 24px 16px !important; }
+.drawer.emp2.ep-new .emp2-head.ep-head .emp2-av { display:grid !important; width:52px !important; height:52px !important; border-radius:50% !important; font-size:18px !important; background:#eeedfe !important; color:#3c3489 !important; }
+.drawer.emp2.ep-new .ep-head .emp2-t { display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
+.drawer.emp2.ep-new .ep-head .emp2-name { font-size:22px !important; font-weight:800 !important; letter-spacing:-.02em; margin:0 !important; }
+.drawer.emp2.ep-new .ep-head .emp2-st { background:none !important; padding:0 !important; font-size:12.5px !important; font-weight:650 !important; display:inline-flex; align-items:center; gap:5px; color:#6b7280; }
+.drawer.emp2.ep-new .ep-head .emp2-st::before { content:""; width:8px; height:8px; border-radius:50%; background:currentColor; }
+.drawer.emp2.ep-new .ep-head .emp2-st.on { color:#16794a !important; } .drawer.emp2.ep-new .ep-head .emp2-st.off { color:#b42318 !important; } .drawer.emp2.ep-new .ep-head .emp2-st.mid { color:#a35f0a !important; }
+.drawer.emp2.ep-new .ep-head .emp2-id > small { display:block; margin-top:3px; font-size:13.5px !important; color:var(--ink-2,#475569) !important; }
+.ep-mrow { display:flex; flex-wrap:wrap; gap:8px 28px; margin-top:12px; }
+.ep-mi { display:flex; flex-direction:column; min-width:0; } .ep-mi small { font-size:10.5px; font-weight:700; letter-spacing:.05em; text-transform:uppercase; color:var(--muted,#94a3b8); }
+.ep-mi b { font-size:13.5px; font-weight:600; color:var(--ink,#111827); display:inline-flex; align-items:center; gap:6px; white-space:nowrap; }
+.ep-mi b i { font-style:normal; font-size:10.5px; font-weight:700; border-radius:5px; padding:1px 6px; }
+.ep-mi.billed b i { background:#eaf6ef; color:#16794a; } .ep-mi.unbilled b i { background:#f3f4f6; color:#6b7280; }
+@media (max-width:760px) { .drawer.emp2.ep-new .emp2-head.ep-head { grid-template-columns:auto minmax(0,1fr) auto !important; } .ep-mrow { gap:8px 18px; } }
 .ep-route { margin-left:8px; font-size:12px; font-weight:600; color:var(--accent,#2563eb); text-decoration:none; white-space:nowrap; } .ep-route:hover { text-decoration:underline; }
 .ep-add { appearance:none; border:0; background:none; padding:0; font:inherit; font-size:13.5px; font-weight:650; color:#a35f0a; cursor:pointer; } .ep-add:hover { text-decoration:underline; }
 :root[data-theme="dark"] .ep-chipsbar { background:#0f1117; border-color:#2a2f3a; } :root[data-theme="dark"] .ep-chip { border-color:#2a2f3a; } :root[data-theme="dark"] .drawer.emp2.ep-new details.emp-sec { border-color:#2a2f3a !important; }
@@ -22879,6 +22898,7 @@ html body #pageSummary .ovl-rz { position:absolute !important; right:3px !import
     const tab = want; want = null;
     const r = _od.call(this, row, ...rest);
     if (row) { try { setTimeout(() => decorate(row, tab || 'overview'), 0); } catch (e) { console.warn(e); } }
+    if (row) { try { window.tdSeatWatch && tdSeatWatch(row); } catch (e) { console.warn(e); } }
     return r;
   };
   function decorate(row, tab) {
@@ -22906,11 +22926,14 @@ html body #pageSummary .ovl-rz { position:absolute !important; right:3px !import
     const head = d.querySelector('.emp2-head'), id = head.querySelector('.emp2-id'), facts = head.querySelector('.emp2-facts');
     const F = {}; if (facts) facts.querySelectorAll('.emp2-fact').forEach(f => { const k = (f.querySelector('small') || {}).textContent || '', v = (f.querySelector('b') || {}).textContent || ''; F[k.trim().toLowerCase()] = v.replace(/\s*i$/, '').trim(); });
     const sub = id.querySelector(':scope > small'); if (sub) { const parts = [gs(row, 'designation_column'), [gs(row, 'client_column'), gs(row, 'subclient_column')].filter(Boolean).join(' › ')].filter(Boolean); if (parts.length) sub.textContent = parts.join(' · '); }
-    const meta = [F['emp id'] ? 'ID ' + F['emp id'] : 'ID ' + row.id, F['joined'] ? 'Joined ' + F['joined'] + (F['tenure'] ? ' (' + F['tenure'] + ')' : '') : '', F['birthday'] ? 'Birthday ' + F['birthday'] : ''].filter(Boolean).join(' · ');
-    id.append(el('small', { class: 'ep-meta' }, meta));
-    const st = window.tdSeatOf ? tdSeatOf(row) : null, t = id.querySelector('.emp2-t');
-    if (t && st && st.pseudo) t.append(el('span', { class: 'ep-seatb ' + (st.billed === false ? 'off' : 'on'), title: st.billed === false ? 'Seat not live in Seat roster: not billed' : 'Holds this seat in Backups › Seat roster' }, '🪑 ' + st.pseudo + (st.billed === true ? ' · Billed' : st.billed === false ? ' · Not billed' : '')));
-    else if (t && st && st.billed === false) t.append(el('span', { class: 'ep-seatb off', title: 'Not picked for a seat in Backups › Seat roster' }, '🪑 No seat · Not billed'));
+    /* v3.125.3: one calm row of labelled facts (no pills, no dots) */
+    const st = window.tdSeatOf ? tdSeatOf(row) : null;
+    const mi = (lab, val, cls, tip) => val ? el('span', { class: 'ep-mi' + (cls ? ' ' + cls : ''), title: tip || '' }, el('small', {}, lab), el('b', {}, val)) : null;
+    const seatV = st && st.pseudo ? st.pseudo : st && st.billed === false ? 'None' : '';
+    const seatEl = seatV ? mi('Seat', seatV, st.billed === true ? 'billed' : st.billed === false ? 'unbilled' : '', st.billed === true ? 'Billed: holds this seat in Backups › Seat roster' : st.billed === false ? 'Not billed: no live seat in Backups › Seat roster' : '') : null;
+    if (seatEl && st.billed != null) seatEl.querySelector('b').append(el('i', {}, st.billed ? 'Billed' : 'Not billed'));
+    id.append(el('div', { class: 'ep-mrow' }, mi('Emp ID', F['emp id'] || String(row.id)), mi('Joined', F['joined'] ? F['joined'] + (F['tenure'] ? ' · ' + F['tenure'] : '') : ''), mi('Birthday', F['birthday']), seatEl));
+    head.classList.add('ep-head');
     head.querySelectorAll('.emp2-act').forEach(b => { const tx = b.textContent.trim(), ic = tx.match(/^\S+/) ? tx.match(/^\S+/)[0] : ''; b.setAttribute('aria-label', tx.replace(/^\S+\s*/, '') || tx); if (!b.title) b.title = tx; b.textContent = ic; b.classList.add('ep-icb'); });
     /* Details: chips on top, read view per section */
     const body = d.querySelector(':scope > .body:not(.ep-pane)'); if (!body) return;
@@ -23233,5 +23256,106 @@ html body #pageSummary .ovl-rz { position:absolute !important; right:3px !import
     deco(); }, 700);
 })();
 </script>
+<script>
+/* v3.126.0: billed = active. When a person with a seat stops being Active, the seat is emptied and you choose:
+   keep it for a backfill (give it to someone now, or leave it vacant) or remove the seat (billing stops from that date). */
+(() => {
+  const isAct = s => /^\s*active\b/i.test(String(s || ''));
+  const pcol = () => (typeof pseudoCol === 'function' ? pseudoCol() : null);
+  const nmOf = r => gs(r, 'name_column') || String(r.id);
+  const today = () => { try { if (window.ATT && ATT.ovDate) { const n = window.tzNow ? tzNow() : new Date(); return n.getFullYear() + '-' + String(n.getMonth() + 1).padStart(2, '0') + '-' + String(n.getDate()).padStart(2, '0'); } } catch { } return typeof psnToday === 'function' ? psnToday() : new Date().toISOString().slice(0, 10); };   /* today in ET */
+  const nice = d => { const t = new Date(String(d) + 'T00:00:00Z'); return isNaN(t) ? String(d || '') : t.toLocaleDateString('en-US', { timeZone: 'UTC', day: 'numeric', month: 'short', year: 'numeric' }); };
+  let watch = null;
+  window.tdSeatWatch = row => {
+    if (watch) clearInterval(watch.t);
+    const pc = pcol(); if (!pc || !(typeof psnMaster === 'function' && psnMaster())) return;
+    const seat = String(g(row, pc) ?? '').trim(), was = gs(row, 'status_column');
+    if (!seat || !isAct(was)) return;
+    const w = { id: row.id, seat, was, until: 0, t: 0 };
+    w.t = setInterval(() => {
+      const open = typeof drawerEl !== 'undefined' && drawerEl; if (!open) { if (!w.until) w.until = Date.now() + 20000; else if (Date.now() > w.until) { clearInterval(w.t); return; } }
+      const r = (state.rows || []).find(x => String(x.id) === String(w.id)); if (!r) return;
+      const now = gs(r, 'status_column'), still = String(g(r, pc) ?? '').trim();
+      if (!isAct(now) && still) { clearInterval(w.t); watch = null; setTimeout(() => ask(r, still, now), 400); }
+    }, 900);
+    watch = w;
+  };
+  async function untag(r, seat, day) {
+    BE.setPseudoDates({ to: day });
+    try { await api('POST', '/api/bulk', { updates: [{ id: r.id, values: { [pcol()]: null } }], note: 'Pseudo name ' + seat + ' made vacant on ' + day + ' (' + nmOf(r) + ' is no longer Active)' }); }
+    finally { BE.setPseudoDates(null); }
+  }
+  async function give(seat, r2, day) {
+    BE.setPseudoDates({ from: day, to: day, prevOf: null });
+    try { await api('POST', '/api/bulk', { updates: [{ id: r2.id, values: { [pcol()]: seat } }], note: 'Pseudo name ' + seat + ' → ' + nmOf(r2) + ' from ' + day + ' (backfill)' }); }
+    finally { BE.setPseudoDates(null); }
+  }
+  function ask(r, seat, now) {
+    if (!window.pdlg) return;
+    const m = (psnMaster() || []).find(x => String(x.name).toLowerCase() === seat.toLowerCase()) || { name: seat };
+    const dIn = h('input', { class: 'input', type: 'date', value: today(), 'aria-label': 'From' });
+    const keep = h('button', { class: 'btn primary', type: 'button' }, '🔁 Keep the seat for a backfill'), rem = h('button', { class: 'btn danger', type: 'button' }, '🗑 Remove the seat');
+    const later = h('button', { class: 'btn ghost', type: 'button', title: 'Decide later in Backups › Seat roster. The seat stays with them, but they are not billed while not Active.' }, 'Decide later');
+    const d = pdlg('“' + seat + '” needs a decision', h('div', { class: 'sw-dlg' },
+      h('p', { style: 'margin:0 0 8px' }, h('b', {}, nmOf(r)), ' is now ', h('b', {}, now || 'not Active'), '. Billed means Active, so “' + seat + '”' + (m.client ? ' (' + m.client + (m.sub ? ' › ' + m.sub : '') + ')' : '') + ' can’t stay with them.'),
+      h('label', { class: 'psn-dl' }, h('small', {}, 'From'), dIn),
+      h('div', { class: 'sw-opts' }, h('div', {}, keep, h('small', {}, 'The seat stays live for the client. Give it to someone now, or leave it vacant until you find someone.')),
+        h('div', {}, rem, h('small', {}, 'The seat is closed from this date and billing for it stops.')))), [later]);
+    later.onclick = () => d.close();
+    const busy = on => [keep, rem, later].forEach(b => b.disabled = on);
+    rem.onclick = async () => { const day = dIn.value || today(); busy(true);
+      try { await untag(r, seat, day); await psnSaveMaster((psnMaster() || []).map(x => String(x.name).toLowerCase() === seat.toLowerCase() ? { ...x, active: false, removed: day } : x), 'Seat “' + seat + '” removed on ' + day + ' (' + nmOf(r) + ' no longer Active)'); await loadData(true);
+        d.close(); toast('Seat “' + seat + '” removed from ' + nice(day) + '. Billing for it stops.'); } catch (e) { busy(false); toast(e.message || String(e), true); } };
+    keep.onclick = async () => { const day = dIn.value || today(); busy(true);
+      try { await untag(r, seat, day); await loadData(true); } catch (e) { busy(false); toast(e.message || String(e), true); return; }
+      d.close(); pick(seat, m, day); };
+  }
+  function pick(seat, m, day) {
+    const pc = pcol(), cl = r => gs(r, 'client_column');
+    const free = (state.rows || []).filter(r => isAct(gs(r, 'status_column')) && !String(g(r, pc) ?? '').trim()).sort((a, b) => (cl(b) === m.client) - (cl(a) === m.client) || nmOf(a).localeCompare(nmOf(b)));
+    const q = h('input', { class: 'input', type: 'search', placeholder: 'Search ' + free.length + ' active people without a seat' });
+    const list = h('div', { class: 'sw-list', role: 'listbox' }); let chosen = null;
+    const draw = () => { const t = q.value.trim().toLowerCase(); list.replaceChildren(...free.filter(r => !t || (nmOf(r) + ' ' + r.id + ' ' + cl(r)).toLowerCase().includes(t)).slice(0, 60).map(r => h('button', { type: 'button', role: 'option', class: 'sw-p' + (chosen === r ? ' on' : ''), onclick: () => { chosen = r; go.disabled = false; go.textContent = 'Give “' + seat + '” to ' + nmOf(r); draw(); } }, h('b', {}, nmOf(r)), h('small', {}, [r.id, gs(r, 'designation_column'), cl(r)].filter(Boolean).join(' · ')))));
+      if (!list.children.length) list.append(h('p', { class: 'set-hint', style: 'margin:8px' }, 'Nobody matches.')); };
+    q.addEventListener('input', draw);
+    const skip = h('button', { class: 'btn', type: 'button' }, 'Skip: leave it vacant'), go = h('button', { class: 'btn primary', type: 'button', disabled: true }, 'Pick someone');
+    const d = pdlg('Backfill “' + seat + '”', h('div', { class: 'sw-dlg' }, h('p', { class: 'set-hint', style: 'margin:0 0 8px' }, 'From ' + nice(day) + '. ' + (m.client ? 'People at ' + m.client + ' are listed first.' : '')), q, list), [skip, go]);
+    skip.onclick = () => { d.close(); toast('“' + seat + '” is vacant from ' + nice(day) + '. Give it to someone any time in Backups › Seat roster.'); };
+    go.onclick = async () => { if (!chosen) return; go.disabled = skip.disabled = true; try { await give(seat, chosen, day); await loadData(true); d.close(); toast('“' + seat + '” is now ' + nmOf(chosen) + '’s, from ' + nice(day) + '.'); } catch (e) { go.disabled = skip.disabled = false; toast(e.message || String(e), true); } };
+    draw(); setTimeout(() => q.focus(), 50);
+  }
+  window.tdSeatAsk = ask; window.tdSeatPick = pick;   /* for testing */
+})();
+</script>
+<style>
+.sw-dlg { min-width:min(520px, 86vw); }
+.sw-opts { display:grid; gap:10px; margin-top:12px; } .sw-opts > div { display:grid; gap:4px; } .sw-opts small { color:var(--muted,#64748b); font-size:12px; }
+.sw-opts .btn { justify-self:start; }
+.sw-list { display:grid; gap:4px; max-height:300px; overflow:auto; margin-top:8px; border:1px solid #e7e9f1; border-radius:12px; padding:4px; }
+.sw-p { appearance:none; display:flex; flex-direction:column; align-items:flex-start; gap:1px; text-align:left; font:inherit; border:0; background:transparent; padding:8px 10px; border-radius:8px; cursor:pointer; }
+.sw-p:hover { background:var(--surface-2,#f3f4f7); } .sw-p.on { background:#eeedfe; } .sw-p b { font-size:13.5px; } .sw-p small { font-size:11.5px; color:var(--muted,#64748b); }
+</style>
+<script>
+/* v3.126.0: on the Overview the world clocks sit inside the today band (bottom row, left); on other pages they stay at the bottom */
+(() => {
+  let BAR = null;   /* kept here: the band redraws itself and would otherwise take the clocks with it */
+  const place = () => { if (!BAR) BAR = document.getElementById('tzBar'); const bar = BAR; if (!bar) return;
+    const foot = document.querySelector('#ovGlance .ovx-band .ovb-foot'), ov = typeof state !== 'undefined' && state.view === 'summary' && matchMedia('(min-width:901px)').matches;
+    if (ov && foot) { if (bar.parentElement !== foot) foot.prepend(bar); document.body.classList.add('tz-in-band'); }
+    else { if (bar.parentElement !== document.body) document.body.append(bar); document.body.classList.remove('tz-in-band'); } };
+  setInterval(place, 400); addEventListener('resize', place); place();
+})();
+</script>
+<style>
+html body.tz-in-band.has-tzbar #app { padding-bottom:24px !important; }
+html body.tz-in-band .toast-host, html body.tz-in-band #toast { bottom:24px !important; }
+html body #ovGlance .ovb-foot { justify-content:space-between !important; align-items:center; gap:10px; flex-wrap:wrap; }
+html body #ovGlance .ovb-foot > #tzBar { position:static !important; left:auto !important; right:auto !important; bottom:auto !important; transform:none !important; width:auto !important; margin:0 !important; padding:0 !important; background:none !important; border:0 !important; box-shadow:none !important; backdrop-filter:none !important; display:flex !important; flex-wrap:wrap; gap:6px !important; justify-content:flex-start !important; z-index:auto !important; }
+html body #ovGlance .ovb-foot > #tzBar { zoom:.8; flex:0 1 auto; min-width:0; }
+html body #ovGlance .ovb-foot > #tzBar .tzc { transform:none !important; margin:0 !important; }
+@media (min-width:1400px) { html body #ovGlance .ovb-foot { flex-wrap:nowrap !important; } html body #ovGlance .ovb-foot > #tzBar { flex-wrap:nowrap !important; } }
+html body #ovGlance .ovb-st.today { background:#fff !important; border-color:rgba(83,74,183,.25) !important; } html body #ovGlance .ovb-st.today b { color:#3c3489 !important; }
+:root[data-theme="dark"] html body #ovGlance .ovb-st.today { background:rgba(255,255,255,.08) !important; } :root[data-theme="dark"] html body #ovGlance .ovb-st.today b { color:#cecbf6 !important; }
+</style>
 </body>
 </html>
