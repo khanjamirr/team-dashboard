@@ -15,7 +15,7 @@
 <meta name="apple-mobile-web-app-title" content="Blasters Deck">
 <meta name="application-name" content="Blasters Deck">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<title>Blasters Deck · 3.142.4</title>
+<title>Blasters Deck · 3.142.5</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
 :root {
@@ -4694,6 +4694,7 @@ function buildSchema(book) {
   for (const [g, rs] of Object.entries(byRole)) rs.forEach((r, i) => { const c = roles[r]; if (c && !(c in groupOf)) { groupOf[c] = g; posOf[c] = i; } });
   H.forEach(h => { if (h in groupOf) return; if (/remark|note|comment/i.test(h)) groupOf[h] = "Notes"; else if (/(previous|old|former|past)[ _]*(emp|employee)?[ _]*(id|code)/i.test(h) || /pseudo|gender|birth|father|mother|blood|marital|aadha?a?r|\bpan\b|passport/i.test(h)) groupOf[h] = "Personal"; else if (/phone|mobile|whats|e-?mail|emergency/i.test(h)) groupOf[h] = "Contact"; else if (/address|area|city|state|pincode|pin code|distance|cab|transport|commute|pickup|drop/i.test(h)) groupOf[h] = "Address & commute"; else if (/notice|exit|leaving|left|resign|reliev|last working/i.test(h)) groupOf[h] = "Exit"; else if (/date|joining|handover|live|confirm|probation/i.test(h)) groupOf[h] = "Joining"; else if (/asset|monitor|laptop|headset|system|desk|equipment|mouse|keyboard/i.test(h)) groupOf[h] = "Equipment"; else if (/designation|role|team|shift|client|manager|lead|process|mode/i.test(h)) groupOf[h] = "Job"; });
   /* v3.136.0: the super admin can move any field to another section (Settings › Fields & drop-downs) */
+  if (typeof window !== "undefined") window.TD_GROUPS = Object.keys(CFG.groups);
   { const FG = (((typeof window !== "undefined" && window.TD_SETTINGS) || {}).field_groups) || {}; for (const h of H) if (typeof FG[h] === "string" && FG[h] && CFG.groups[FG[h]]) { groupOf[h] = FG[h]; posOf[h] = 500; } }
   /* v3.27: display names the super admin chose (Settings › Fields & drop-downs) */
   const FL = (((typeof window !== "undefined" && window.TD_SETTINGS) || {}).field_labels) || {};
@@ -13021,7 +13022,7 @@ async function poll() {
 }
 
 /* ============================== filtering ============================== */
-const APP = { title: "Blasters Deck", version: "3.142.4", released: "2026-12-12" };
+const APP = { title: "Blasters Deck", version: "3.142.5", released: "2026-12-12" };
 const BASE_DIMS = { status: "status_column", desig: "designation_column", client: "client_column", mode: "mode_column" };
 const STANDARD_STATUSES = ["Active", "Manager", "OJT", "Bench", "New", "Projected", "Left", "Moved"];
 const TILE_ORDER = ["Active", "Manager", "OJT", "Bench", "New", "Projected"];
@@ -19080,7 +19081,7 @@ async function drawChoices(pane) {
     nm.addEventListener('input', () => { const v = nm.value.replace(/\s+/g, ' ').trim(); const changed = v && v !== (labels[c.name] || c.label); nameBox.hidden = !changed; if (changed) nameDraft[c.name] = { to: v, excel: () => excel.box.checked && !isCore }; else delete nameDraft[c.name]; markDirty(); });
     const typeTxt = isDate ? 'Date · picked from a calendar' : c.type === 'number' ? 'Number' : 'Text';
     /* v3.136.0: which section of the profile the field sits in */
-    const GN = [...Object.keys(CFG.groups), ...(!CFG.groups[c.group] ? [c.group] : [])];
+    const GL = window.TD_GROUPS || ['Personal', 'Contact', 'Address & commute', 'Job', 'Joining', 'Exit', 'Equipment', 'Notes'], GN = [...GL, ...(!GL.includes(c.group) ? [c.group] : [])];   /* v3.142.5: CFG lives inside the data module, so the section names come from window.TD_GROUPS */
     const grp = h('select', { class: 'input dd-grp', 'aria-label': 'Section for ' + c.label, title: 'Section in the employee profile', disabled: !sup || null }, ...GN.map(x => h('option', { value: x }, 'Section: ' + x)));
     grp.value = c.group; grp.addEventListener('change', () => { if (grp.value === c.group) delete grpDraft[c.name]; else grpDraft[c.name] = grp.value; markDirty(); });
     return h('div', { class: 'dd-row', 'data-name': (c.label + ' ' + c.name).toLowerCase() },
@@ -21770,6 +21771,7 @@ window.bdSearch = (() => {
 /* v3.96.0: "What's new" once per person after each update (remembered in the database); again from More or the bell */
 window.bdWhatsNew = (() => {
   const NOTES = [
+    { v: '3.142.5', items: [['🛠', 'Fields page fixed', 'Settings › Fields & drop-downs showed “CFG is not defined” instead of the list of fields. It opens again, with the Section drop-down for each field.']] },
     { v: '3.142.4', items: [['🔤', 'Seat grid: five codes', 'The Seat grid now uses only P, AB, H, WO and BK. Half days show BK when covered and AB when not; a leave with no backup decision shows AB; RJ and any other code show P. VC (vacant) and SR (seat removed) stay as seat marks.']] },
     { v: '3.142.3', items: [['👤', 'Fix a vacant seat from the grid', 'Click a VC cell in the Seat grid: it says which days the seat was empty and offers Put someone on this seat (from a date you pick, active people without a seat are listed) or Fix the seat dates.']] },
     { v: '3.142.2', items: [['🪑', 'Vacant seats in the Seat grid', 'A day when nobody held the seat in Seat roster now shows VC (vacant) instead of !, and a removed seat shows SR. Both are in the legend.']] },
