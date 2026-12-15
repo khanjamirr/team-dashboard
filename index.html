@@ -16,7 +16,7 @@
 <meta name="apple-mobile-web-app-title" content="Blasters Deck">
 <meta name="application-name" content="Blasters Deck">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<title>Blasters Deck · 3.146.2</title>
+<title>Blasters Deck · 3.147.0</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
 :root {
@@ -6827,7 +6827,7 @@ const S = {
 };
 
 /* Blank means present (P), unless it is a Saturday or Sunday (week off). Only days up to today count in the current month. */
-const impliedCode = (ms, i) => { const w = dow(ms, i); return w === 0 || w === 6 ? 'WO' : 'P'; };
+const impliedCode = (ms, i) => { const w = dow(ms, i); if (w === 0 || w === 6) return 'WO'; return dateOf(ms, i).getTime() > TODAY.getTime() ? '' : 'P'; };   /* v3.146.3: a blank day only counts as P up to today (ET); future days stay empty */
 function presentDays(row) {
   if (row.month > TODAY_MS) return 0;
   const dim = Engine.daysInMonth(row.month), last = row.month === TODAY_MS ? Math.min(dim - 1, TODAY_IDX) : dim - 1; let n = 0;
@@ -7614,7 +7614,7 @@ function updateChrome() {
 /* ---------- shared bits ---------- */
 const impliedChip = (ms, i, row) => {
   if (row && !trackedOn(row, i)) return `<div class="chip implied gone" title="Not tracked: ${departure(row).kind === 'left' ? 'left the team' : 'moved out of the team'}">·</div>`;
-  const c = impliedCode(ms, i); return `<div class="chip implied ${c === 'WO' ? 'wo' : 'p'}" title="${c === 'WO' ? 'Week off (Saturday / Sunday)' : 'Present (blank means present)'}">${c}</div>`; };
+  const c = impliedCode(ms, i); if (!c) return `<div class="chip implied future" title="Not yet: this day hasn’t come">&nbsp;</div>`; return `<div class="chip implied ${c === 'WO' ? 'wo' : 'p'}" title="${c === 'WO' ? 'Week off (Saturday / Sunday)' : 'Present (blank means present)'}">${c}</div>`; };
 const rowRoster = r => { const m = rosterMatch(r.empId, r.name); return m ? m.row : null; };
 const chip = (v, extra = '') => `<div class="chip cat-${catOf(v)} ${extra}">${esc(String(v).trim() || String(v))}</div>`;
 /* v3.113.0: rejected (RJ) but taken anyway: both codes, split by a diagonal line */
@@ -8231,7 +8231,7 @@ function cellTip(r, i) {
   const v = r.days[i]; const rem0 = window.tdRemarkOf ? tdRemarkOf(r.name, isoDate(dateOf(r.month, i))) : null; const note = (r.notes && r.notes[i] ? '<br><i>' + esc(r.notes[i].replace(/\r/g, '')) + '</i>' : '') + (rem0 ? '<br>💬 <i>' + esc(rem0.text) + '</i> <small>— ' + esc(rem0.by || '') + '</small>' : '');
   const dt = dateOf(r.month, i), iso0 = isoDate(dt), lt0 = window.tdTimeOf ? tdTimeOf(r.name, iso0, 'late') : null, el0 = window.tdTimeOf ? tdTimeOf(r.name, iso0, 'early') : null;
   const tx = (lt0 && lt0.minutes ? '<br>⏱ Late by <b>' + esc(tdDur(lt0.minutes)) + '</b>' : '') + (el0 ? '<br>🏃 Leaves early' + (el0.at_time ? ' at <b>' + esc(tdT12(el0.at_time)) + ' ET</b>' : '') + (el0.minutes ? ' · ' + esc(tdDur(el0.minutes)) + ' early' : '') + (el0.note ? '<br><i>' + esc(el0.note) + '</i>' : '') : '');
-  return `${tx ? '' : ''}<b>${esc(r.name.trim())}</b><br>${longDate(dt)}${tx}<br>${v == null ? (!trackedOn(r, i) ? 'Blank · not tracked (' + (departure(r).kind === 'left' ? 'left the team' : 'moved') + ')' : impliedCode(r.month, i) === 'WO' ? 'Blank · week off (Sat / Sun)' : 'Blank · counts as present (P)') : esc(String(v).trim()) + ' · ' + esc(labelOf(v)) + (window.tdRejOf && LEAVE_CATS.has(catOf(v)) && tdRejOf(r.name, isoDate(dt)) ? '<br><b style="color:#b3261e">RJ</b> · the leave application for this day was rejected, but it was taken anyway' : '')}${LEAVE_CATS.has(catOf(v)) && canBackup() ? '<br>' + bkTipLine(bkGet(personKey(r.name), isoDate(dt))) : ''}${note}`;
+  return `${tx ? '' : ''}<b>${esc(r.name.trim())}</b><br>${longDate(dt)}${tx}<br>${v == null ? (!trackedOn(r, i) ? 'Blank · not tracked (' + (departure(r).kind === 'left' ? 'left the team' : 'moved') + ')' : impliedCode(r.month, i) === 'WO' ? 'Blank · week off (Sat / Sun)' : impliedCode(r.month, i) === '' ? 'Blank · this day hasn’t come yet' : 'Blank · counts as present (P)') : esc(String(v).trim()) + ' · ' + esc(labelOf(v)) + (window.tdRejOf && LEAVE_CATS.has(catOf(v)) && tdRejOf(r.name, isoDate(dt)) ? '<br><b style="color:#b3261e">RJ</b> · the leave application for this day was rejected, but it was taken anyway' : '')}${LEAVE_CATS.has(catOf(v)) && canBackup() ? '<br>' + bkTipLine(bkGet(personKey(r.name), isoDate(dt))) : ''}${note}`;
 }
 /* v3.30.0: a small corner mark on leave cells: green = backup provided, blue = kept live, red = no backup */
 const bkMark = (r, i) => { if ((S.ui.grid && S.ui.grid.bk === false) || !canBackup()) return ''; const v = r.days[i]; if (v == null || !LEAVE_CATS.has(catOf(v))) return ''; const b = bkGet(personKey(r.name), isoDate(dateOf(r.month, i))); return `<span class="bk-mark ${bkYNCls(b)}${b && b.half ? ' half' : ''}"></span>`; };
@@ -11523,6 +11523,7 @@ function bkSeatCode(c) {
   if (c.noTag) return 'VC';   /* v3.142.2: vacant seat (was “!”) */
   if (c.cls === 'sr') return 'SR';
   if (c.t === 'H') return 'H';
+  if (c.iso && c.iso > isoDate(TODAY) && !c.leave) return c.cls === 'l' ? 'WO' : '';   /* v3.146.3: no P for days that haven't come */
   if (c.leave || /split/.test(c.x || '')) {   /* half days too: covered = BK, team cover = P, anything else = AB */
     const b = c.key ? bkGet(c.key, c.iso) : null;
     if (/split/.test(c.x || '')) return c.bill > 0 ? (b && bkLive(b) ? 'P' : 'BK') : 'AB';
@@ -11813,6 +11814,22 @@ const ovRange = p => {
   if (p === 'month') { const { start, end } = cycParts(cycOf(T)); return { from: start, to: end, label: isT ? 'This month' : monthLabel(cycOf(T)) }; }
   return { from: T, to: T, label: isT ? 'Today' : bkFmtD(isoDate(T)) };
 };
+/* v3.147.0: the people behind each Overview ring on the chosen day: present, on leave, late, half day */
+function dayPeople() {
+  if (S.status !== 'ready' || !S.ctx) return null;
+  const T = ovDay(), d = D(), i = T.getUTCDate() - 1, rows = d.byMonth.get(Engine.monthSerial(T.getUTCFullYear(), T.getUTCMonth())) || [];
+  const out = { pr: [], lv: [], lt: [], hd: [] }, seen = new Set();
+  for (const r of rows) {
+    if (!trackedOn(r, i)) continue; const k = personKey(r.name); if (seen.has(k)) continue; seen.add(k);
+    const v = r.days[i], u = v == null || v === '' ? impliedCode(r.month, i) : up(v).trim(), c = catOf(u); if (!u || c === 'off' || u === 'WO' || u === 'H') continue;
+    const w = rowRoster(r), x = { name: r.name.trim(), row: w || null, code: u, what: labelOf(u) };
+    if (c === 'half') { out.hd.push({ ...x, what: u === 'HD1' ? '1st half' : u === 'HD2' ? '2nd half' : 'Half day' }); out.lv.push(x); }
+    else if (LEAVE_CATS.has(c)) out.lv.push(x);
+    else { out.pr.push({ ...x, what: c === 'late' ? 'Late' : c === 'remote' ? 'Remote' : 'Present' }); if (c === 'late') out.lt.push({ ...x, what: 'Late' + (x.code && x.code !== 'LT' ? ' · ' + x.code : '') }); }
+  }
+  for (const k in out) out[k].sort((a, b) => a.name.localeCompare(b.name));
+  return out;
+}
 function ovEntries(from, to) {
   const d = D(), out = [];
   for (let t = from.getTime(); t <= to.getTime(); t += 86400000) {
@@ -11979,7 +11996,7 @@ function renderOutCard0(el, fx) {
   const dg = r => { const w = rowRoster(r); return w ? gs(w, 'designation_column') : ''; };
   const ini = s => (s || '?').trim().split(/\s+/).slice(0, 2).map(x => x[0]).join('').toUpperCase();
   const tipOf = k => `${n[k]} of ${tracked} people × ${wdays} working day${wdays === 1 ? '' : 's'}`;
-  const seg = `<div class="att-seg ovx-fseg" role="group" aria-label="Show">${(fx ? [] : [['abs', 'Leaves'], ...(n.early || OVP.f === 'early' ? [['early', 'Early']] : [])]).map(([k, l]) => `<button type="button" data-ovf="${k}" aria-pressed="${OVP.f === k}" title="${esc(tipOf(k))}">${l} <b>${n[k]}</b>${k === 'all' ? '' : `<i>${pct(k)}</i>`}</button>`).join('')}</div>`;
+  const seg = fx || !(n.early || OVP.f === 'early') ? '' : `<div class="att-seg ovx-fseg" role="group" aria-label="Show">${(fx ? [] : [['abs', 'Leaves'], ...(n.early || OVP.f === 'early' ? [['early', 'Early']] : [])]).map(([k, l]) => `<button type="button" data-ovf="${k}" aria-pressed="${OVP.f === k}" title="${esc(tipOf(k))}">${l} <b>${n[k]}</b>${k === 'all' ? '' : `<i>${pct(k)}</i>`}</button>`).join('')}</div>`;
   if (OVP.names == null) { try { OVP.names = localStorage.getItem('td_ov_names') || 'real'; } catch { OVP.names = 'real'; } }
   /* v3.117.0: both names on each row: which one is on top, and whether the second line shows, are kept on the account (td_my_prefs.ov_names) */
   if (OVP.top == null) { OVP.top = 'pseudo'; OVP.second = true; if (!OVP.prefsAsked && typeof CLOUD !== 'undefined' && CLOUD.token && CLOUD.token()) { OVP.prefsAsked = true; CLOUD._rpc('td_my_prefs', { p_token: CLOUD.token(), p_prefs: null }).then(p => { const o = p && p.ov_names; if (o && (o.top === 'real' || o.top === 'pseudo')) { OVP.top = o.top; OVP.second = o.second !== false; OVP.names = OVP.top; renderOutCard(document.getElementById('cardAttendance') || el); } }).catch(() => { }); } }
@@ -11993,7 +12010,9 @@ function renderOutCard0(el, fx) {
     const rm = window.tdRemarkOf ? tdRemarkOf(rn, e.iso) : null, cr = window.tdClientRemarkOf ? tdClientRemarkOf(rn, e.iso) : '', has = !!(rm || cr || (e.x && e.x.note));
     return `<b class="ovx-top" data-ovp="${ix}" title="Open ${esc(rn)}’s profile">${top}<button type="button" class="ovx-i${has ? ' has' : ''}" data-ovi="${ix}" title="${has ? 'Comments: internal' + (cr ? ' and client' : '') : 'No comments yet'}" aria-label="Comments for ${esc(rn)}">i</button></b>${OVP.second ? `<span class="ovx-sec">${sec}</span>` : ''}`; };
   /* v3.120.0: the More menu's items as visible buttons (there is room now) */
-  const more = `<div class="ovx-tools" role="toolbar" aria-label="Who is out tools"><button type="button" class="ovt-b" data-ov-mail title="Email today's update">✉️ Email</button>${can('ov.openatt') && can('page.attendance') ? `<button type="button" class="ovt-b" data-att-go="grid" title="Open the attendance grid">📅 Attendance</button>` : ''}<button type="button" class="ovt-b" data-att-hist title="History and upcoming leaves">🕘 History &amp; upcoming</button><span class="ovt-sp"></span><div class="att-seg ovt-seg" role="group" aria-label="Name on the top line" title="Which name goes on the top line"><button type="button" data-ov-top="pseudo" aria-pressed="${OVP.top === 'pseudo'}">Pseudo</button><button type="button" data-ov-top="real" aria-pressed="${OVP.top === 'real'}">Real</button></div><label class="ovx-nsw ovt-sw" title="Show the other name under it"><span>2nd line</span><input type="checkbox" role="switch" data-ov-second${OVP.second ? ' checked' : ''}><i aria-hidden="true"></i></label></div>`;
+  /* v3.147.0: the three actions sit on the title line; the names switches go to the second row with List / By client / By sub client */
+  const more = `<div class="ovx-tools ovx-acts" role="toolbar" aria-label="Who is out tools"><button type="button" class="ovt-b" data-ov-mail title="Email today's update">✉️ Email</button>${can('ov.openatt') && can('page.attendance') ? `<button type="button" class="ovt-b" data-att-go="grid" title="Open the attendance grid">📅 Attendance</button>` : ''}<button type="button" class="ovt-b" data-att-hist title="History and upcoming leaves">🕘 History &amp; upcoming</button></div>`;
+  const namesBar = `<div class="ovx-tools ovx-names" role="toolbar" aria-label="Names"><div class="att-seg ovt-seg" role="group" aria-label="Name on the top line" title="Which name goes on the top line"><button type="button" data-ov-top="pseudo" aria-pressed="${OVP.top === 'pseudo'}">Pseudo</button><button type="button" data-ov-top="real" aria-pressed="${OVP.top === 'real'}">Real</button></div><label class="ovx-nsw ovt-sw" title="Show the other name under it"><span>2nd line</span><input type="checkbox" role="switch" data-ov-second${OVP.second ? ' checked' : ''}><i aria-hidden="true"></i></label></div>`;
   const rowArr = shown.map((e, ix) => { const [t, c] = OV_ST[e.st], act = ed && ['backup', 'none', 'unset', 'live'].includes(e.st);
     return `<li><span class="ovx-av">${esc(ini(nmOf(e.r, e.iso)))}</span><span class="ovx-nm">${twoLines(e, ix)}<small>${esc([OVP.p === 'today' ? '' : bkFmtD(e.iso), cl(e.r), dg(e.r)].filter(Boolean).join(' · '))}</small>${e.st === 'late' && lateMin(e) ? `<small class="ovx-dur ${lateMin(e) >= 60 ? 'hr' : 'mn'}">⏱ ${esc(tdDur(lateMin(e)))} late</small>` : ''}${e.st === 'early' ? `<small class="ovx-dur el">🏃 ${e.x.at_time ? 'leaves at ' + esc(tdT12(e.x.at_time)) + ' ET' : 'leaves early'}${e.x.minutes ? ' · ' + esc(tdDur(e.x.minutes)) + ' early' : ''}</small>` : ''}</span>${e.half ? (pz ? `<span class="ovx-code${ovCanCode(e) ? ' can' : ''}"${ovCanCode(e) ? ` data-ovc="${ix}" role="button" tabindex="0" aria-label="Change the leave type for ${esc(nmOf(e.r))}"` : ''} title="${esc(labelOf(e.v))} in attendance · billed as a half day">HD</span>` : `<span class="ovx-code${ovCanCode(e) ? ' can' : ''}"${ovCanCode(e) ? ` data-ovc="${ix}" role="button" tabindex="0" aria-label="Change the leave type for ${esc(nmOf(e.r))}"` : ''} title="${esc(labelOf(e.v))} · cover set for half a day, billed as a half day">${esc(e.v)}<em class="ovx-half">½ day</em></span>`) : `<span class="ovx-code${ovCanCode(e) ? ' can' : ''}"${ovCanCode(e) ? ` data-ovc="${ix}" role="button" tabindex="0" aria-label="Change the leave type for ${esc(nmOf(e.r))}"` : ''} title="${esc(labelOf(e.v))}">${esc(e.v)}</span>`}${e.st === 'applied' && can('att.approve') ? `<span class="ovx-la"><span class="ovx-chip ca" title="Leave application waiting for a decision">Awaiting approval</span><select data-ovla-code="${ix}" aria-label="Approve as"><option value="AL">AL</option><option value="CL">CL</option><option value="SL">SL</option><option value="UL">UL</option></select><button type="button" class="ovx-la-ok" data-ovla-ok="${ix}" title="Approve">✓</button><button type="button" class="ovx-la-rj" data-ovla-rj="${ix}" title="Reject (RJ)">✕</button></span>` : act ? `<button type="button" class="ovx-chip ${c}" data-ovbk="${esc(e.key)}" data-iso="${e.iso}" title="Set or change the backup">${t}</button>` : `<span class="ovx-chip ${c}">${t}</span>`}${ovCanDel(e) ? `<button type="button" class="ovx-del" data-ovdel="${ix}" title="Remove this ${e.st === 'late' ? 'late mark' : e.st === 'early' ? 'early leave (attendance stays)' : 'leave'} (admins only)" aria-label="Remove ${esc(e.v)} for ${esc(nmOf(e.r))}">×</button>` : ''}</li>`; });
   /* v3.100.1: group the list by client, or by client and sub client (kept for this visit only) */
@@ -12013,8 +12032,8 @@ function renderOutCard0(el, fx) {
   const T0 = ovDay(), ws = addDays(T0, -T0.getUTCDay()), days = [1, 2, 3, 4, 5].map(k => addDays(ws, k)), wk = days.map(dt => { const es = ovEntries(dt, dt).filter(e => ['backup', 'none', 'unset'].includes(e.st)); return { dt, cov: es.filter(e => e.st === 'backup').length, not: es.length - es.filter(e => e.st === 'backup').length, fut: dt > TODAY }; });
   const mx = Math.max(1, ...wk.map(x => x.cov + x.not));
   const week = `<div class="ovx-week"><div class="ovx-wh">${T0.getTime() === TODAY.getTime() ? 'This week' : 'That week'} <span><i class="g"></i>covered <i class="r"></i>no backup</span></div><div class="ovx-days">${wk.map(x => { const isT = x.dt.getTime() === T0.getTime(); return `<div class="ovx-day${isT ? ' on' : ''}${x.fut ? ' fut' : ''}" title="${esc(longDate(x.dt))}: ${x.cov} covered · ${x.not} without a backup"><div class="ovx-bars"><i class="g" style="height:${x.cov / mx * 100}%"></i><i class="r" style="height:${x.not / mx * 100}%"></i></div><small>${WEEKDAYS[x.dt.getUTCDay()]} ${x.dt.getUTCDate()}${x.fut && x.cov + x.not ? ' · ' + (x.cov + x.not) + ' planned' : ''}</small></div>`; }).join('')}</div></div>`;
-  el.innerHTML = `<div class="ovx-head"><h2>${fx === 'late' ? 'Late comings <b class="ovx-hn">' + n.late + '</b> <span class="ovx-hp" title="Share of the people tracked">' + pct('late') + '</span>' : 'Who is out'} <span class="ovx-sub">${esc(R.label)}${OVP.p === 'today' ? '' : ' · ' + esc(bkShortD(isoDate(R.from)) + ' – ' + bkShortD(isoDate(R.to)))}</span></h2>${fx ? '' : seg}</div>${fx ? '' : more}
-    ${OVP.f === 'late' && lates.length ? `<div class="ovx-grp ovx-ltf" role="group" aria-label="How late">${[['all', 'All'], ['min', 'Under 1 hour'], ['hr', '1 hour or more'], ['none', 'Time not given']].map(([k, l]) => `<button type="button" data-ovlt="${k}" aria-pressed="${LT === k}">${l} <b>${ltN[k]}</b></button>`).join('')}</div>` : ''}${shown.length ? grpSel : ''}${rows ? `<ul class="ovx-list${gb !== 'none' ? ' grouped' : ''}">${rows}</ul>` : `<div class="ovx-empty">${OVP.f === 'abs' ? 'Nobody on leave.' : OVP.f === 'late' ? (lates.length ? 'Nobody in this group.' : 'No late comings.') : OVP.f === 'early' ? 'Nobody leaves early.' : OVP.p === 'today' ? (ovDay().getTime() === TODAY.getTime() ? 'Nobody is out today.' : 'Nobody was out on this day.') : 'Nobody is out in this period.'}</div>`}
+  el.innerHTML = `<div class="ovx-head"><h2>${fx === 'late' ? 'Late comings <b class="ovx-hn">' + n.late + '</b> <span class="ovx-hp" title="Share of the people tracked">' + pct('late') + '</span>' : 'Who is out'} <span class="ovx-sub">${esc(R.label)}${OVP.p === 'today' ? '' : ' · ' + esc(bkShortD(isoDate(R.from)) + ' – ' + bkShortD(isoDate(R.to)))}</span>${fx ? '' : ` <b class="ovx-hn ovx-emp" title="${esc(tipOf('abs'))}">${n.abs} ${n.abs === 1 ? 'employee' : 'employees'}</b> <span class="ovx-hp" title="Share of the people tracked">${pct('abs')}</span>`}</h2>${fx ? '' : seg}${fx ? '' : more}</div>${fx ? '' : `<div class="ovx-row2">${shown.length ? grpSel : ''}<span class="grow"></span>${namesBar}</div>`}
+    ${OVP.f === 'late' && lates.length ? `<div class="ovx-grp ovx-ltf" role="group" aria-label="How late">${[['all', 'All'], ['min', 'Under 1 hour'], ['hr', '1 hour or more'], ['none', 'Time not given']].map(([k, l]) => `<button type="button" data-ovlt="${k}" aria-pressed="${LT === k}">${l} <b>${ltN[k]}</b></button>`).join('')}</div>` : ''}${fx && shown.length ? grpSel : ''}${rows ? `<ul class="ovx-list${gb !== 'none' ? ' grouped' : ''}">${rows}</ul>` : `<div class="ovx-empty">${OVP.f === 'abs' ? 'Nobody on leave.' : OVP.f === 'late' ? (lates.length ? 'Nobody in this group.' : 'No late comings.') : OVP.f === 'early' ? 'Nobody leaves early.' : OVP.p === 'today' ? (ovDay().getTime() === TODAY.getTime() ? 'Nobody is out today.' : 'Nobody was out on this day.') : 'Nobody is out in this period.'}</div>`}
 `;
   el.querySelectorAll('[data-ovf]').forEach(b => b.addEventListener('click', () => { OVP.f = b.dataset.ovf; OVP.all = false; renderOutCard(el); }));
   el.querySelectorAll('[data-ovlt]').forEach(b => b.addEventListener('click', () => { OVP.lt = b.dataset.ovlt; renderOutCard(el); }));
@@ -12562,6 +12581,7 @@ return {
   /* v3.19: every recorded code between two dates (UTC ms, null = open), for custom dashboards; follows the attendance scope */
   entries: (from, to) => { if (S.status !== 'ready' || !S.ctx) return null; const d = D(), out = []; for (const m of d.months) { const dim = Engine.daysInMonth(m); for (const r of d.byMonth.get(m) || []) for (let i = 0; i < dim; i++) { const v = r.days[i]; if (v == null || v === '') continue; const dt = dateOf(m, i), t = dt.getTime(); if ((from != null && t < from) || (to != null && t > to)) continue; const cat = catOf(v); out.push({ name: r.name.trim(), empId: r.empId, client: r.client ? String(r.client).trim() : '', date: dt, code: String(v).trim().toUpperCase(), cat, catLabel: CATS[cat] || 'Other' }); } } return out; },
   bkDueNow: () => { BKDUE.snooze = 0; bkDueCheck(true); }, laDueNow: () => { LAP.snooze = 0; laDueCheck(true); },
+  dayPeople: () => { try { return dayPeople(); } catch (e) { console.error(e); return null; } },   /* v3.147.0: who is behind each ring */
   personInfo: n => { try { return personInfo(n); } catch (e) { console.error(e); return null; } }, openPeople: k => { try { navTo('people', personKey(k)); } catch (e) { console.error(e); } }, recordFor: n => { try { openLogLeave(personKey(n)); } catch (e) { console.error(e); } },
   ovDate: v => { if (v !== undefined) { OVP.d = v && v !== isoDate(TODAY) ? v : null; OVP.all = false; } return isoDate(ovDay()); },
   overviewStats, decisionStats: () => { try { return decisionStats(); } catch (e) { console.error(e); return null; } }, ovPeriod: v => { if (v) { OVP.p = v; OVP.all = false; try { localStorage.setItem('td_ovp', v); } catch { } } return OVP.p; },
@@ -13023,7 +13043,7 @@ async function poll() {
 }
 
 /* ============================== filtering ============================== */
-const APP = { title: "Blasters Deck", version: "3.146.2", released: "2026-12-12" };
+const APP = { title: "Blasters Deck", version: "3.147.0", released: "2026-12-12" };
 const BASE_DIMS = { status: "status_column", desig: "designation_column", client: "client_column", mode: "mode_column" };
 const STANDARD_STATUSES = ["Active", "Manager", "OJT", "Bench", "New", "Projected", "Left", "Moved"];
 const TILE_ORDER = ["Active", "Manager", "OJT", "Bench", "New", "Projected"];
@@ -14418,14 +14438,14 @@ function renderGlance() {
       const box = h("div", { class: "ovb-rings" + (bWk ? " wk" : pct == null ? " na" : "") });
       const T = st && st.tracked ? st.tracked : 0, lv = T ? Math.min(1, ((st.full || 0) + (st.half || 0) * 0.5) / T) : 0, lt = T ? Math.min(1, (st.late || 0) / T) : 0, pr = pct == null ? 0 : Math.max(0, Math.min(1, pct / 100));
       const IOS = document.documentElement.getAttribute('data-look') === 'ios';   /* v3.143.0: Apple Activity colours in the iOS look */
-      const R = IOS ? [[40, pr, '#34c759', 'rgba(52,199,89,.18)'], [30, lv, '#ff3b30', 'rgba(255,59,48,.18)'], [20, lt, '#ff9500', 'rgba(255,149,0,.18)']] : [[40, pr, '#639922', '#eaf3de'], [30, lv, '#e24b4a', '#fcebeb'], [20, lt, '#ef9f27', '#faeeda']];
-      box._leg = (() => { const T2 = T || 0, row = (c, v, l, n) => `<div class="ovb-lr"><i style="background:${c}"></i><b>${v}</b><span>${l}${n}</span></div>`;
+      const R = IOS ? [[40, pr, '#34c759', 'rgba(52,199,89,.18)', 'pr'], [30, lv, '#ff3b30', 'rgba(255,59,48,.18)', 'lv'], [20, lt, '#ff9500', 'rgba(255,149,0,.18)', 'lt']] : [[40, pr, '#639922', '#eaf3de', 'pr'], [30, lv, '#e24b4a', '#fcebeb', 'lv'], [20, lt, '#ef9f27', '#faeeda', 'lt']];
+      box._leg = (() => { const T2 = T || 0, row = (c, v, l, n, k) => `<div class="ovb-lr"${k ? ` data-k="${k}" role="button" tabindex="0" title="Show who"` : ''}><i style="background:${c}"></i><b>${v}</b><span>${l}${n}</span></div>`;
         const leg = document.createElement('div'); leg.className = 'ovb-leg';
         leg.innerHTML = bWk ? row('#34c759', '🌴', 'Weekend', '') : pct == null ? row('#8e8e93', '–', 'Attendance not taken yet', '') :
-          row(R[0][2], Math.round(pr * 100) + '%', 'Present', ' · ' + Math.round(pr * T2) + ' of ' + T2) + row(R[1][2], Math.round(lv * 100) + '%', 'On leave', ' · ' + ((st.full || 0) + (st.half || 0) * 0.5)) + row(R[2][2], Math.round(lt * 100) + '%', 'Late', ' · ' + (st.late || 0)) + row('#af52de', Math.round((T2 ? (st.half || 0) / T2 : 0) * 100) + '%', 'Half day', ' · ' + (st.half || 0));
+          row(R[0][2], Math.round(pr * 100) + '%', 'Present', ' · ' + Math.round(pr * T2) + ' of ' + T2, 'pr') + row(R[1][2], Math.round(lv * 100) + '%', 'On leave', ' · ' + ((st.full || 0) + (st.half || 0) * 0.5), 'lv') + row(R[2][2], Math.round(lt * 100) + '%', 'Late', ' · ' + (st.late || 0), 'lt') + row('#af52de', Math.round((T2 ? (st.half || 0) / T2 : 0) * 100) + '%', 'Half day', ' · ' + (st.half || 0), 'hd');
         return leg; })();
-      const arc = (r, f, c, bg) => { const L = 2 * Math.PI * r, v = bWk || pct == null ? 0 : f > 0 ? Math.max(f, 0.03) : 0;
-        return `<circle cx="46" cy="46" r="${r}" fill="none" stroke="${bWk ? '#cdeee0' : pct == null ? '#e5e7eb' : bg}" stroke-width="8"/>` + (v ? `<circle class="arc" cx="46" cy="46" r="${r}" fill="none" stroke="${c}" stroke-width="8" stroke-linecap="round" stroke-dasharray="${(v * L).toFixed(1)} ${L.toFixed(1)}" transform="rotate(-90 46 46)"/>` : ''); };
+      const arc = (r, f, c, bg, k) => { const L = 2 * Math.PI * r, v = bWk || pct == null ? 0 : f > 0 ? Math.max(f, 0.03) : 0;
+        return `<circle cx="46" cy="46" r="${r}" fill="none" stroke="${bWk ? '#cdeee0' : pct == null ? '#e5e7eb' : bg}" stroke-width="8" data-k="${k}" class="trk"/>` + (v ? `<circle class="arc" data-k="${k}" cx="46" cy="46" r="${r}" fill="none" stroke="${c}" stroke-width="8" stroke-linecap="round" stroke-dasharray="${(v * L).toFixed(1)} ${L.toFixed(1)}" transform="rotate(-90 46 46)"/>` : ''); };
       const mid = bWk ? '<text x="46" y="53" text-anchor="middle" font-size="19">🌴</text>' : pct == null ? '<text x="46" y="51" text-anchor="middle" font-size="14" font-weight="700" fill="#9ca3af">–</text>' : `<text x="46" y="50.5" text-anchor="middle" font-size="13" font-weight="800" fill="currentColor">${Math.round(pct)}%</text>`;
       box.innerHTML = `<svg viewBox="0 0 92 92" width="84" height="84" aria-hidden="true">${R.map(x => arc(...x)).join('')}${mid}</svg>`;
       box.title = bWk ? 'Weekend: nobody is expected in' : pct == null ? 'Attendance not taken yet' : `Present ${Math.round(pct)}% · On leave ${Math.round(lv * 100)}% · Late ${Math.round(lt * 100)}% (of ${T} tracked)`;
@@ -14457,7 +14477,24 @@ function renderGlance() {
         ...L.slice(0, 5).map(x => h("button", { type: "button", role: "listitem", class: "ovb-cel-r" + (x.diff === 0 ? " now" : ""), title: "Open " + x.name, onclick: () => { try { window.tdProfile ? tdProfile(x.r) : openDrawer(x.r); } catch { } } },
           h("span", { class: "i", "aria-hidden": "true" }, x.k === "bd" ? "🎂" : "🎉"), h("b", {}, x.name), h("span", { class: "w" }, (x.k === "bd" ? "Birthday" : x.years + (x.years === 1 ? " year" : " years")) + " · " + (x.diff === 0 ? "Today" : "Tomorrow")))),
         L.length > 5 ? h("small", { class: "ovb-cel-more" }, "+" + (L.length - 5) + " more") : null); })();
-    return h("div", { class: "ovx-band" + (bWk ? " wk" : ""), role: "region", "aria-label": "Today" }, ring, ring._leg, cel,
+    /* v3.147.0: click a ring or a legend line to see who is behind it */
+    const SELK = !bWk && pct != null ? (window.__ovRingSel || null) : null;
+    const ppl = (() => { if (!SELK) return null; let L = null; try { L = ATT.dayPeople ? ATT.dayPeople() : null; } catch { } if (!L) return null;
+      const list = L[SELK] || [], TT = { pr: 'Present', lv: 'On leave', lt: 'Late', hd: 'Half day' }[SELK], isT = !st || st.isToday !== false, MAX = 8;
+      return h("div", { class: "ovb-ppl k-" + SELK, role: "region", "aria-label": TT },
+        h("h4", {}, TT + (isT ? " today" : "") + " · " + list.length + (list.length === 1 ? " employee" : " employees"), h("button", { type: "button", class: "ovb-x", "aria-label": "Close", onclick: () => { window.__ovRingSel = null; renderGlance(); } }, "×")),
+        ...(list.length ? list.slice(0, MAX).map(x => h("button", { type: "button", class: "ovb-pr", title: x.row ? "Open " + x.name + "’s profile" : x.name, onclick: () => { if (x.row) { try { window.tdProfile ? tdProfile(x.row) : openDrawer(x.row); } catch { } } } }, h("span", {}, x.name), h("small", {}, x.what))) : [h("p", { class: "ovb-none" }, "Nobody.")]),
+        list.length > MAX ? h("small", { class: "ovb-more" }, "+ " + (list.length - MAX) + " more") : null,
+        SELK !== "pr" ? h("button", { type: "button", class: "ovb-see", onclick: () => { const c = document.getElementById(SELK === "lt" ? "cardLate" : "cardAttendance"); if (c) c.scrollIntoView({ behavior: "smooth", block: "start" }); } }, "See them in " + (SELK === "lt" ? "Late comings" : "Who is out") + " ›") : null); })();
+    if (SELK && ppl) { const n0 = (() => { try { const L = ATT.dayPeople(); return (L[SELK] || []).length; } catch { return 0; } })(); const ctr = document.createElement('div'); ctr.className = 'ovb-ctr'; ctr.innerHTML = `<b>${n0}</b><small>${{ pr: 'present', lv: 'on leave', lt: 'late', hd: 'half day' }[SELK]}</small>`; ring.append(ctr); }
+    const pick = k => { window.__ovRingSel = window.__ovRingSel === k ? null : k; renderGlance(); };
+    if (!bWk && pct != null) {
+      ring.style.cursor = 'pointer'; ring.title = 'Click a ring to see who';
+      ring.addEventListener('click', e => { const svg = ring.querySelector('svg'); if (!svg) return; const b = svg.getBoundingClientRect(), x = (e.clientX - b.left) / b.width * 92 - 46, y = (e.clientY - b.top) / b.height * 92 - 46, d = Math.hypot(x, y);
+        const k = d >= 35 ? 'pr' : d >= 25 ? 'lv' : d >= 15 ? 'lt' : null; if (k) pick(k); else if (window.__ovRingSel) pick(window.__ovRingSel); });
+      ring._leg && ring._leg.querySelectorAll('[data-k]').forEach(r => { r.addEventListener('click', () => pick(r.dataset.k)); r.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pick(r.dataset.k); } }); });
+    }
+    return h("div", { class: "ovx-band" + (bWk ? " wk" : "") + (SELK ? " rsel rsel-" + SELK : ""), role: "region", "aria-label": "Today" }, ring, ring._leg, ppl || cel,
       h("div", { class: "ovb-txt" }, h("h2", {}, h("span", { class: "ovb-greet" }, (hr < 12 ? "Good morning" : hr < 17 ? "Good afternoon" : "Good evening") + (first ? ", " + first : "")), h("span", { class: "ovb-todayh" }, "Today"), h("span", { class: "ovb-dt" }, (() => { const n = window.tzNow ? tzNow() : new Date(); return DOW_LONG[n.getDay()].slice(0, 3) + " " + n.getDate() + " " + MON_LONG[n.getMonth()].slice(0, 3); })(), h("small", {}, " · ET"))), h("p", { class: "ovb-point" }, point), h("p", { class: "ovb-sub" }, h("span", { class: st && st.isToday === false ? "" : "ovb-subd" }, subBits[0] + (subBits.length > 1 ? " · " : "")), subBits.slice(1).join(" · "))),
       btn);
   })();
@@ -21789,6 +21826,8 @@ window.bdSearch = (() => {
 /* v3.96.0: "What's new" once per person after each update (remembered in the database); again from More or the bell */
 window.bdWhatsNew = (() => {
   const NOTES = [
+    { v: '3.147.0', items: [['🎯','Clickable rings and a tidier Who is out','Who is out now shows "N employees" and the % beside the title, with Email, Attendance and History & upcoming on the same line. List / By client / By sub client sit on the row below with Pseudo/Real and 2nd line. The Leaves button is gone. On the Overview, click a ring or a legend line to see who is behind it: the others fade, the count shows in the middle, click a name to open the profile, click again or press Esc to clear.']] },
+    { v: '3.146.3', items: [['📅', 'No P for days to come', 'In Attendance a blank day now shows P only up to today (ET). Days that haven’t come stay empty (weekends still show WO), in the grid, the profile’s month by month and the Seat grid; filling a new month with P also stops at today.']] },
     { v: '3.146.2', items: [['🧹', 'No section buttons on phones', 'The section buttons that still showed on phones (the bar under the top icons, Seat roster tabs, Planner and Activities switches, the Settings list) are hidden: sections are only in the title menu now.']] },
     { v: '3.146.1', items: [['📂', 'Sections inside the phone menu', 'On phones the section buttons under the title are gone. Tap the page title: the current page opens with its sections and views listed under it (✓ on where you are); tap › beside any other page to see its sections. A grey line under the title shows where you are, for example Backup report · Seat grid.']] },
     { v: '3.146.0', items: [['📱', 'iPhone-style menu on phones', 'On phones the page title is the menu: tap Today ▾ (or any page name) to jump to another page; a page’s sections sit under the title as a switch or a second ▾. A round + at the bottom right opens Record attendance, Sickroom, Add employee and Email who is out (only what you may use). The bottom tab bar is gone, Today stacks into one column, boxes no longer zoom in Safari and pop-ups slide up as sheets.']] },
@@ -25125,5 +25164,44 @@ html body.m-ios #psnPageHost.tt-moved-seg .psn-tabs { display:none !important; }
 html body.m-ios #plHost .pl-bar.tt-moved-seg > .pl-seg { display:none !important; }
 html body.m-ios #actHost.tt-moved-seg .act-viewseg { display:none !important; }
 </style>
+<style id="ring147">
+#cardAttendance#cardAttendance .ovx-head h2 .ovx-emp { font-size:13px; font-weight:700; color:var(--ink,#1c1c1e); margin-left:6px; }
+#cardAttendance#cardAttendance .ovx-head h2 .ovx-hp { font-size:11px; font-weight:700; color:#b42318; background:#fde8e7; border-radius:6px; padding:1px 6px; margin-left:4px; vertical-align:2px; }
+
+/* v3.147.0: Who is out header, and clickable rings */
+#cardAttendance .ovx-head .ovx-acts { margin:0 !important; padding:0 !important; border:0 !important; flex-wrap:nowrap; }
+#cardAttendance .ovx-head h2 { flex:1 1 auto; display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+#cardAttendance .ovx-head .ovx-emp { white-space:nowrap; }
+#cardAttendance .ovx-row2 { display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin:4px 0 10px; padding:10px 0; border-top:1px solid var(--border,#eceef3); border-bottom:1px solid var(--border,#eceef3); }
+#cardAttendance .ovx-row2 .grow { flex:1; }
+#cardAttendance .ovx-row2 .ovx-grp { margin:0 !important; }
+#cardAttendance .ovx-row2 .ovx-names { margin:0 !important; padding:0 !important; border:0 !important; }
+@media (max-width:760px) { #cardAttendance .ovx-head .ovx-acts { flex-wrap:wrap; } }
+#ovGlance .ovb-rings { position:relative; }
+#ovGlance .ovb-lr[data-k] { cursor:pointer; border-radius:10px; padding:3px 8px; margin:0 -8px; transition:background .15s, opacity .15s; }
+#ovGlance .ovb-lr[data-k]:hover { background:rgba(118,118,128,.10); }
+#ovGlance .rsel .ovb-lr[data-k] { opacity:.38; }
+#ovGlance .rsel-pr .ovb-lr[data-k="pr"] { opacity:1; background:rgba(52,199,89,.10); }
+#ovGlance .rsel-lv .ovb-lr[data-k="lv"] { opacity:1; background:rgba(255,59,48,.08); }
+#ovGlance .rsel-lt .ovb-lr[data-k="lt"] { opacity:1; background:rgba(255,149,0,.10); }
+#ovGlance .rsel-hd .ovb-lr[data-k="hd"] { opacity:1; background:rgba(175,82,222,.10); }
+#ovGlance .rsel .ovb-rings circle[data-k] { opacity:.28; transition:opacity .15s; }
+#ovGlance .rsel-pr .ovb-rings circle[data-k="pr"], #ovGlance .rsel-lv .ovb-rings circle[data-k="lv"], #ovGlance .rsel-lt .ovb-rings circle[data-k="lt"] { opacity:1; }
+#ovGlance .rsel-pr .ovb-rings .arc[data-k="pr"], #ovGlance .rsel-lv .ovb-rings .arc[data-k="lv"], #ovGlance .rsel-lt .ovb-rings .arc[data-k="lt"] { stroke-width:10.5; }
+#ovGlance .rsel .ovb-rings svg text { display:none; }
+#ovGlance .ovb-ctr { position:absolute; inset:0; display:grid; place-content:center; text-align:center; pointer-events:none; }
+#ovGlance .ovb-ctr b { font-size:22px; font-weight:700; line-height:1; color:var(--ink,#1c1c1e); } #ovGlance .ovb-ctr small { font-size:10.5px; color:var(--muted,#8e8e93); }
+#ovGlance .ovb-ppl { grid-column:1 / -1; display:grid; gap:2px; min-width:0; }
+html[data-look="ios"][data-look] body #ovGlance#ovGlance .ovb-ppl { grid-column:3 !important; grid-row:2 !important; align-self:start; padding-left:20px; border-left:.5px solid var(--ios-sep); max-width:380px; }
+body.m-ios #ovGlance#ovGlance .ovb-ppl { grid-column:1 / -1 !important; grid-row:auto !important; border-left:0 !important; padding-left:0 !important; max-width:none !important; border-top:.5px solid var(--ios-sep); padding-top:10px; }
+.ovb-ppl h4 { margin:0 0 6px; font-size:13.5px; font-weight:650; display:flex; align-items:center; gap:8px; }
+.ovb-ppl.k-pr h4 { color:#1e7f3c; } .ovb-ppl.k-lv h4 { color:#a32d2d; } .ovb-ppl.k-lt h4 { color:#a35f0a; } .ovb-ppl.k-hd h4 { color:#7a3aa0; }
+.ovb-ppl .ovb-x { margin-left:auto; appearance:none; border:0; background:var(--ios-fill, rgba(118,118,128,.12)); width:24px; height:24px; border-radius:50%; font-size:15px; line-height:1; color:var(--muted,#8e8e93); cursor:pointer; }
+.ovb-pr { appearance:none; border:0; background:none; font:inherit; display:flex; justify-content:space-between; gap:12px; padding:7px 2px; border-bottom:.5px solid var(--ios-sep, rgba(60,60,67,.14)); text-align:left; cursor:pointer; font-size:14px; color:var(--ink,#1c1c1e); }
+.ovb-pr:hover span { color:var(--accent,#007aff); } .ovb-pr small { color:var(--muted,#8e8e93); font-size:12.5px; white-space:nowrap; }
+.ovb-more, .ovb-none { font-size:12px; color:var(--muted,#8e8e93); margin:4px 0 0; }
+.ovb-see { appearance:none; border:0; background:none; font:inherit; color:var(--accent,#007aff); font-size:13px; text-align:left; padding:6px 0 0; cursor:pointer; justify-self:start; }
+</style>
+<script>document.addEventListener('keydown', e => { if (e.key === 'Escape' && window.__ovRingSel) { window.__ovRingSel = null; try { renderGlance(); } catch { } } });</script>
 </body>
 </html>
