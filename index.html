@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<script>document.documentElement.setAttribute("data-look", "ios");   /* v3.143.0: the iOS look is the default; your choice is read from your account after sign-in */</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0f172a" media="(prefers-color-scheme: dark)">
@@ -15,7 +16,7 @@
 <meta name="apple-mobile-web-app-title" content="Blasters Deck">
 <meta name="application-name" content="Blasters Deck">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<title>Blasters Deck · 3.142.5</title>
+<title>Blasters Deck · 3.144.0</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
 :root {
@@ -13022,7 +13023,7 @@ async function poll() {
 }
 
 /* ============================== filtering ============================== */
-const APP = { title: "Blasters Deck", version: "3.142.5", released: "2026-12-12" };
+const APP = { title: "Blasters Deck", version: "3.144.0", released: "2026-12-12" };
 const BASE_DIMS = { status: "status_column", desig: "designation_column", client: "client_column", mode: "mode_column" };
 const STANDARD_STATUSES = ["Active", "Manager", "OJT", "Bench", "New", "Projected", "Left", "Moved"];
 const TILE_ORDER = ["Active", "Manager", "OJT", "Bench", "New", "Projected"];
@@ -14416,7 +14417,13 @@ function renderGlance() {
     const ring = (() => {
       const box = h("div", { class: "ovb-rings" + (bWk ? " wk" : pct == null ? " na" : "") });
       const T = st && st.tracked ? st.tracked : 0, lv = T ? Math.min(1, ((st.full || 0) + (st.half || 0) * 0.5) / T) : 0, lt = T ? Math.min(1, (st.late || 0) / T) : 0, pr = pct == null ? 0 : Math.max(0, Math.min(1, pct / 100));
-      const R = [[40, pr, '#639922', '#eaf3de'], [30, lv, '#e24b4a', '#fcebeb'], [20, lt, '#ef9f27', '#faeeda']];
+      const IOS = document.documentElement.getAttribute('data-look') === 'ios';   /* v3.143.0: Apple Activity colours in the iOS look */
+      const R = IOS ? [[40, pr, '#34c759', 'rgba(52,199,89,.18)'], [30, lv, '#ff3b30', 'rgba(255,59,48,.18)'], [20, lt, '#ff9500', 'rgba(255,149,0,.18)']] : [[40, pr, '#639922', '#eaf3de'], [30, lv, '#e24b4a', '#fcebeb'], [20, lt, '#ef9f27', '#faeeda']];
+      box._leg = (() => { const T2 = T || 0, row = (c, v, l, n) => `<div class="ovb-lr"><i style="background:${c}"></i><b>${v}</b><span>${l}${n}</span></div>`;
+        const leg = document.createElement('div'); leg.className = 'ovb-leg';
+        leg.innerHTML = bWk ? row('#34c759', '🌴', 'Weekend', '') : pct == null ? row('#8e8e93', '–', 'Attendance not taken yet', '') :
+          row(R[0][2], Math.round(pr * 100) + '%', 'Present', ' · ' + Math.round(pr * T2) + ' of ' + T2) + row(R[1][2], Math.round(lv * 100) + '%', 'On leave', ' · ' + ((st.full || 0) + (st.half || 0) * 0.5)) + row(R[2][2], Math.round(lt * 100) + '%', 'Late', ' · ' + (st.late || 0));
+        return leg; })();
       const arc = (r, f, c, bg) => { const L = 2 * Math.PI * r, v = bWk || pct == null ? 0 : f > 0 ? Math.max(f, 0.03) : 0;
         return `<circle cx="46" cy="46" r="${r}" fill="none" stroke="${bWk ? '#cdeee0' : pct == null ? '#e5e7eb' : bg}" stroke-width="8"/>` + (v ? `<circle class="arc" cx="46" cy="46" r="${r}" fill="none" stroke="${c}" stroke-width="8" stroke-linecap="round" stroke-dasharray="${(v * L).toFixed(1)} ${L.toFixed(1)}" transform="rotate(-90 46 46)"/>` : ''); };
       const mid = bWk ? '<text x="46" y="53" text-anchor="middle" font-size="19">🌴</text>' : pct == null ? '<text x="46" y="51" text-anchor="middle" font-size="14" font-weight="700" fill="#9ca3af">–</text>' : `<text x="46" y="50.5" text-anchor="middle" font-size="13" font-weight="800" fill="currentColor">${Math.round(pct)}%</text>`;
@@ -14441,8 +14448,8 @@ function renderGlance() {
           return [stat(st.full, "Out" + pc(st.full), st.full ? "red" : ""), stat(st.half, "Half day" + pc(st.half), st.half ? "amber" : ""), stat(st.late, "Late" + pc(st.late), st.late ? "blue" : "")]; })()
       : [];
     const btn = h("div", { class: "ovb-stats" }, todayStat, ...stats);
-    return h("div", { class: "ovx-band" + (bWk ? " wk" : ""), role: "region", "aria-label": "Today" }, ring,
-      h("div", { class: "ovb-txt" }, h("h2", {}, (hr < 12 ? "Good morning" : hr < 17 ? "Good afternoon" : "Good evening") + (first ? ", " + first : "")), h("p", { class: "ovb-point" }, point), h("p", { class: "ovb-sub" }, subBits.join(" · "))),
+    return h("div", { class: "ovx-band" + (bWk ? " wk" : ""), role: "region", "aria-label": "Today" }, ring, ring._leg,
+      h("div", { class: "ovb-txt" }, h("h2", {}, h("span", { class: "ovb-greet" }, (hr < 12 ? "Good morning" : hr < 17 ? "Good afternoon" : "Good evening") + (first ? ", " + first : "")), h("span", { class: "ovb-todayh" }, "Today")), h("p", { class: "ovb-point" }, point), h("p", { class: "ovb-sub" }, subBits.join(" · "))),
       btn);
   })();
   const tiles = [];
@@ -19538,7 +19545,9 @@ function drawPrefs(pane) {
   const cur = document.documentElement.getAttribute('data-theme') || 'system';
   const setTheme = t => { if (t === 'system') { document.documentElement.removeAttribute('data-theme'); try { localStorage.removeItem('td_theme'); } catch { } } else { document.documentElement.setAttribute('data-theme', t); lsSet('td_theme', t); } drawPrefs(pane); };
   const seg = h('div', { class: 'seg-set', role: 'group', 'aria-label': 'Theme' }, ...[['light', 'Light'], ['dark', 'Dark'], ['system', 'Match this computer']].map(([v, l]) => h('button', { type: 'button', 'aria-pressed': cur === v ? 'true' : 'false', onclick: () => setTheme(v) }, l)));
-  const parts = [h('div', { class: 'set-card' }, h('h4', {}, 'Theme'), seg)];
+  const look = document.documentElement.getAttribute('data-look') === 'ios' ? 'ios' : 'classic';
+  const lookSeg = h('div', { class: 'seg-set', role: 'group', 'aria-label': 'Look' }, ...[['ios', 'iOS style'], ['classic', 'Classic']].map(([v, l]) => h('button', { type: 'button', 'aria-pressed': look === v ? 'true' : 'false', onclick: () => { window.tdSetLook(v, true); drawPrefs(pane); } }, l)));
+  const parts = [h('div', { class: 'set-card' }, h('h4', {}, 'Look'), h('p', { class: 'set-hint' }, 'iOS style: Apple-like fonts, colours, lists and switches. Classic: the earlier look. Layout and features are the same. Saved to your account.'), lookSeg), h('div', { class: 'set-card' }, h('h4', {}, 'Theme'), seg)];
   if (!PERM.online()) {
     const nm = h('input', { class: 'input', value: BE.userName() === 'You' ? '' : BE.userName(), placeholder: 'Your name', 'aria-label': 'Your name', maxlength: '60', style: 'max-width:260px' });
     parts.push(h('div', { class: 'set-card' }, h('h4', {}, 'Your name in the activity log'),
@@ -21771,6 +21780,9 @@ window.bdSearch = (() => {
 /* v3.96.0: "What's new" once per person after each update (remembered in the database); again from More or the bell */
 window.bdWhatsNew = (() => {
   const NOTES = [
+    { v: '3.144.0', items: [['📚', 'Menu on the left', 'On a computer the main menu is now a sidebar on the left: every page with its icon and count, and the current page’s sections and views listed under it (for example Backups › Backup report › Calendar, Seat grid, History). Fold menu shrinks it to icons; your choice is saved to your account. Phones and small windows keep the menu as before.']] },
+    { v: '3.143.1', items: [['⛅', 'Weather next to the clocks', 'In the iOS look the weather for all your cities (up to 5) is listed to the right of the clocks, in °C and °F, instead of the drop-down chip. Edit cities opens the list to add, remove or use your location.']] },
+    { v: '3.143.0', items: [['', 'iOS style', 'A new Apple-like look: system font, light grey page with white rounded cards, a translucent top bar, grey segmented controls, filled inputs, blue buttons and sheets for pop-ups. The Overview reads Today with Activity-style rings, a legend, the clocks in a column, quiet tiles, then Who is out and Late comings on the left and My tasks on the right. It is on for everyone; switch to Classic in Settings › Preferences › Look (saved to your account).']] },
     { v: '3.142.5', items: [['🛠', 'Fields page fixed', 'Settings › Fields & drop-downs showed “CFG is not defined” instead of the list of fields. It opens again, with the Section drop-down for each field.']] },
     { v: '3.142.4', items: [['🔤', 'Seat grid: five codes', 'The Seat grid now uses only P, AB, H, WO and BK. Half days show BK when covered and AB when not; a leave with no backup decision shows AB; RJ and any other code show P. VC (vacant) and SR (seat removed) stay as seat marks.']] },
     { v: '3.142.3', items: [['👤', 'Fix a vacant seat from the grid', 'Click a VC cell in the Seat grid: it says which days the seat was empty and offers Put someone on this seat (from a date you pick, active people without a seat are listed) or Fix the seat dates.']] },
@@ -23984,6 +23996,7 @@ html body #pageSummary .ovl-rz { position:absolute !important; right:3px !import
     let host = document.getElementById('repTrendsHost'); if (!host) { host = document.createElement('div'); host.id = 'repTrendsHost'; pg.prepend(host); }
     pg.classList.toggle('show-trends', !!on); if (on && window.trShowIn) trShowIn(host); }
   window.tdShowTrends = () => go('reports', '📈 Trends');
+  window.tdMenuItems = v => items(v); window.tdMenuGo = (v, l, k) => go(v, l, k);   /* v3.144.0: for the left sidebar */
   { let tries = 0; const wrap = () => { if (!window.trOpen) { if (++tries < 40) setTimeout(wrap, 250); return; } if (window.trOpen.__w) return; const o = window.trOpen;
       const w = () => { if (document.body.classList.contains('td-toptabs')) tdShowTrends(); else o(); }; w.__w = true; window.trOpen = w; }; wrap(); }
   const onView = v => typeof state !== 'undefined' && state.view === v;
@@ -24251,8 +24264,16 @@ html body #pinnedHeader header.top #tsBtn, html body #pinnedHeader header.top #w
     const [ic, lab] = d ? night(d.c, d.d) : ['⛅', 'Loading…'];
     chip.innerHTML = `<span class="wx-ic" aria-hidden="true">${ic}</span><span><b>${d ? Math.round(d.t) + '°C<em>' + F(d.t) + '°F</em>' : '–'}</b><small>${(W.main === 'here' && W.here ? '📍 ' : '') + c.name} · ${lab}</small></span><span class="wx-cv" aria-hidden="true">▾</span>`;
     chip.setAttribute('aria-label', `Weather in ${c.name}: ${d ? Math.round(d.t) + ' °C, ' + F(d.t) + ' °F, ' + lab : 'loading'}`);
-    if (panel.classList.contains('on')) drawP(); }
-  const place = () => { const stats = document.querySelector('#ovGlance .ovx-band .ovb-stats'); if (!stats) return; if (chip.parentElement !== stats) stats.prepend(chip); if (!W.loaded) loadPrefs(); };
+    paintList(); if (panel.classList.contains('on')) drawP(); }
+  /* v3.143.1: every city's weather as a list next to the clocks (the iOS look shows this instead of the drop-down chip) */
+  const wl = document.createElement('div'); wl.className = 'wx-list'; wl.setAttribute('aria-label', 'Weather in your cities');
+  function paintList() {
+    const list = [...(W.here ? [[W.here, true]] : []), ...(W.cities || []).map(c => [c, false])];
+    wl.innerHTML = list.map(([c, here]) => { const d = W.data.get(key(c)), [ic, lab] = d ? night(d.c, d.d) : ['⛅', 'Loading…'];
+      return `<div class="wx-li" title="${c.name}: ${lab}${d && d.tz ? ' · ' + localTime(d.tz) : ''}"><span class="i" aria-hidden="true">${ic}</span><span class="n">${here ? '📍 ' : ''}${c.name}</span><b>${d ? Math.round(d.t) + '°C' : '–'}</b><em>${d ? F(d.t) + '°F' : ''}</em></div>`; }).join('') + '<button type="button" class="wx-edit">Edit cities</button>';
+    wl.querySelector('.wx-edit').onclick = e => { e.stopPropagation(); panel.classList.contains('on') ? closeP() : openP(); }; }
+  const place = () => { const stats = document.querySelector('#ovGlance .ovx-band .ovb-stats'); if (!stats) return; if (chip.parentElement !== stats) stats.prepend(chip);
+    const band = stats.parentElement; if (band && wl.parentElement !== band) band.append(wl); if (!wl.childElementCount) paintList(); if (!W.loaded) loadPrefs(); };
   const hook = () => { const g = document.getElementById('ovGlance'); if (!g) return setTimeout(hook, 500); new MutationObserver(place).observe(g, { childList: true, subtree: true }); place(); };
   hook(); setInterval(() => { place(); if (W.loaded && Date.now() - W.at > 15 * 60000) refresh(); }, 60000);
   /* the panel */
@@ -24261,7 +24282,7 @@ html body #pinnedHeader header.top #tsBtn, html body #pinnedHeader header.top #w
   document.addEventListener('click', () => closeP()); document.addEventListener('keydown', e => { if (e.key === 'Escape') closeP(); });
   addEventListener('scroll', () => { if (panel.classList.contains('on')) pos(); }, true); addEventListener('resize', () => closeP());
   function closeP() { panel.classList.remove('on'); }
-  function pos() { const r = chip.getBoundingClientRect(), w = panel.offsetWidth || 360; panel.style.top = Math.round(r.bottom + 8) + 'px'; panel.style.left = Math.round(Math.max(10, Math.min(innerWidth - w - 10, r.right - w))) + 'px'; }
+  function pos() { const r = (chip.offsetParent ? chip : wl).getBoundingClientRect(), w = panel.offsetWidth || 360; panel.style.top = Math.round(r.bottom + 8) + 'px'; panel.style.left = Math.round(Math.max(10, Math.min(innerWidth - w - 10, r.right - w))) + 'px'; }
   function openP() { panel.classList.add('on'); drawP(); pos(); refresh(); }
   function row(c, idx, isHere) {
     const d = W.data.get(key(c)), [ic, lab] = d ? night(d.c, d.d) : ['⛅', '…'], isMain = isHere ? W.main === 'here' : W.main === idx;
@@ -24573,5 +24594,287 @@ html body #pinnedHeader header.top #tsBtn, html body #pinnedHeader header.top #w
 /* close an open ⋯ menu when tapping elsewhere (also on iPhone) */
 document.addEventListener('click', e => { document.querySelectorAll('details.psn-more[open]').forEach(d => { if (!d.contains(e.target)) d.open = false; }); }, true);
 </script>
+<script>
+/* v3.143.0: the look (iOS style or Classic) is kept on your account (td_my_prefs.look), not in the browser */
+(() => {
+  window.tdSetLook = (v, save) => {
+    const ios = v !== 'classic';
+    if (ios) document.documentElement.setAttribute('data-look', 'ios'); else document.documentElement.removeAttribute('data-look');
+    try { if (typeof renderGlance === 'function') renderGlance(); } catch { }
+    if (save) { try { if (typeof CLOUD !== 'undefined' && CLOUD.token && CLOUD.token()) CLOUD._rpc('td_my_prefs', { p_token: CLOUD.token(), p_prefs: { look: ios ? 'ios' : 'classic' } }).catch(() => toast('Couldn’t save your look. Try again.', true)); } catch { } toast(ios ? 'iOS style is on.' : 'Classic look is on.'); }
+  };
+  let lastTok = null;
+  setInterval(async () => {
+    try { if (typeof CLOUD === 'undefined' || !CLOUD.token) return; const t = CLOUD.token(); if (!t || t === lastTok) return; lastTok = t;
+      const p = await CLOUD._rpc('td_my_prefs', { p_token: t, p_prefs: null }); if (p && p.look === 'classic') window.tdSetLook('classic', false); } catch { }
+  }, 2000);
+})();
+</script>
+<style id="ios143">
+/* ===== v3.143.0: the iOS look (html[data-look="ios"]). Look only: no layout or feature changes beyond the Overview order. ===== */
+html:not([data-look="ios"]) #ovGlance#ovGlance .ovb-leg, html:not([data-look="ios"]) #ovGlance#ovGlance .ovb-todayh { display:none !important; }
+html[data-look="ios"][data-look] {
+  --bg:#f2f2f7; --surface:#ffffff; --surface-2:#f2f2f7; --ink:#1c1c1e; --ink-2:#3a3a3c; --muted:#8e8e93;
+  --border:rgba(60,60,67,.14); --grid:rgba(60,60,67,.10); --axis:rgba(60,60,67,.2); --wash:rgba(0,122,255,.06); --accent:#007aff;
+  --glass:#ffffff; --glass-strong:#ffffff; --glass-edge:transparent; --glass-blur:none; --glass-hi:0 0 0 0 transparent; --glass-shadow:0 0 0 0 transparent;
+  --danger:#ff3b30; --good:#34c759; --c-blue:#007aff; --c-green:#34c759; --c-red:#ff3b30; --c-orange:#ff9500; --c-yellow:#ffcc00; --c-violet:#5856d6; --c-aqua:#30b0c7; --c-magenta:#ff2d55; --c-gray:#8e8e93;
+  --ios-fill:rgba(118,118,128,.12); --ios-sep:rgba(60,60,67,.16); --ios-bar:rgba(249,249,249,.86); --ios-sel:#ffffff;
+  --shadow:0 10px 30px rgba(0,0,0,.12);
+}
+html[data-look="ios"][data-look][data-theme="dark"] {
+  --bg:#000000; --surface:#1c1c1e; --surface-2:#2c2c2e; --ink:#ffffff; --ink-2:rgba(235,235,245,.72); --muted:#8e8e93;
+  --border:rgba(84,84,88,.55); --grid:rgba(84,84,88,.4); --axis:rgba(84,84,88,.6); --accent:#0a84ff; --glass:#1c1c1e; --glass-strong:#2c2c2e;
+  --danger:#ff453a; --good:#30d158; --c-blue:#0a84ff; --c-green:#30d158; --c-red:#ff453a; --c-orange:#ff9f0a;
+  --ios-fill:rgba(118,118,128,.24); --ios-sep:rgba(84,84,88,.6); --ios-bar:rgba(22,22,24,.82); --ios-sel:#636366;
+}
+@media (prefers-color-scheme: dark) { html[data-look="ios"][data-look]:not([data-theme="light"]) {
+  --bg:#000000; --surface:#1c1c1e; --surface-2:#2c2c2e; --ink:#ffffff; --ink-2:rgba(235,235,245,.72); --muted:#8e8e93;
+  --border:rgba(84,84,88,.55); --grid:rgba(84,84,88,.4); --axis:rgba(84,84,88,.6); --accent:#0a84ff; --glass:#1c1c1e; --glass-strong:#2c2c2e;
+  --danger:#ff453a; --good:#30d158; --ios-fill:rgba(118,118,128,.24); --ios-sep:rgba(84,84,88,.6); --ios-bar:rgba(22,22,24,.82); --ios-sel:#636366; } }
+
+/* type and page */
+html[data-look="ios"][data-look] body { font-family:-apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif !important; background:var(--bg) !important; color:var(--ink) !important; -webkit-font-smoothing:antialiased; -moz-osx-font-smoothing:grayscale; letter-spacing:-.006em; }
+html[data-look="ios"][data-look] body::before, html[data-look="ios"][data-look] body::after { display:none !important; }
+html[data-look="ios"][data-look] body h1, html[data-look="ios"][data-look] body h2, html[data-look="ios"][data-look] body h3 { letter-spacing:-.02em; }
+@media (min-width:1000px) { html[data-look="ios"][data-look] body #mainContent { max-width:1480px; margin-left:auto !important; margin-right:auto !important; } }
+
+/* top bar: translucent, hairline */
+html[data-look="ios"][data-look] body #pinnedHeader#pinnedHeader, html[data-look="ios"][data-look] body #pinnedHeader#pinnedHeader.sticky-top { background:var(--ios-bar) !important; -webkit-backdrop-filter:saturate(180%) blur(20px) !important; backdrop-filter:saturate(180%) blur(20px) !important; border-bottom:.5px solid var(--ios-sep) !important; box-shadow:none !important; }
+html[data-look="ios"][data-look] body #pinnedHeader#pinnedHeader header.top { background:transparent !important; box-shadow:none !important; border:0 !important; }
+html[data-look="ios"][data-look] body #topTabs#topTabs .tt-brand { color:var(--ink) !important; }
+html[data-look="ios"][data-look] body #topTabs#topTabs .tt { color:var(--ink-2) !important; border-radius:8px !important; border-bottom:0 !important; box-shadow:none !important; padding:6px 10px !important; margin:0 1px !important; line-height:1.2 !important; }
+html[data-look="ios"][data-look] body #topTabs#topTabs .tt.on { background:var(--ios-fill) !important; color:var(--ink) !important; font-weight:600 !important; }
+html[data-look="ios"][data-look] body #topTabs#topTabs .tt.on::after, html[data-look="ios"][data-look] body #topTabs#topTabs .tt::after { display:none !important; }
+html[data-look="ios"][data-look] body #pinnedHeader#pinnedHeader header.top .btn:not(#gsBtn) { background:transparent !important; border-color:transparent !important; box-shadow:none !important; color:var(--accent) !important; }
+html[data-look="ios"][data-look] body #pinnedHeader#pinnedHeader header.top .btn.primary { background:var(--accent) !important; color:#fff !important; }
+html[data-look="ios"][data-look] body #ttMenu, html[data-look="ios"][data-look] body #ttFly { background:var(--surface) !important; border:.5px solid var(--ios-sep) !important; border-radius:14px !important; box-shadow:0 12px 40px rgba(0,0,0,.18) !important; -webkit-backdrop-filter:none !important; backdrop-filter:none !important; }
+
+/* cards: white, rounded, no borders or glow */
+html[data-look="ios"][data-look] body .card, html[data-look="ios"][data-look] body #cardAttendance#cardAttendance, html[data-look="ios"][data-look] body #cardLate#cardLate, html[data-look="ios"][data-look] body #ovTasks#ovTasks, html[data-look="ios"][data-look] body #cardComing#cardComing, html[data-look="ios"][data-look] body #ovRequests#ovRequests, html[data-look="ios"][data-look] body #ovUpcoming#ovUpcoming, html[data-look="ios"][data-look] body #cardWatch#cardWatch, html[data-look="ios"][data-look] body .metric, html[data-look="ios"][data-look] body .set-page, html[data-look="ios"][data-look] body .tablewrap, html[data-look="ios"][data-look] body .set-card, html[data-look="ios"][data-look] body #pageSummary#pageSummary.ov .ov-tile {
+  background:var(--surface) !important; border:0 !important; border-radius:14px !important; box-shadow:none !important; -webkit-backdrop-filter:none !important; backdrop-filter:none !important; }
+html[data-look="ios"][data-look] body .card .card, html[data-look="ios"][data-look] body .set-page .set-card { background:var(--surface-2) !important; border-radius:12px !important; }
+html[data-look="ios"][data-look] body .card h2, html[data-look="ios"][data-look] body #cardAttendance#cardAttendance h2, html[data-look="ios"][data-look] body #cardLate#cardLate h2, html[data-look="ios"][data-look] body #ovTasks#ovTasks h2 { font-size:17px !important; font-weight:600 !important; color:var(--ink) !important; }
+
+/* buttons */
+html[data-look="ios"][data-look] body .btn { border-radius:10px !important; box-shadow:none !important; }
+html[data-look="ios"][data-look] body .btn:not(.primary):not(.danger):not(.ghost) { background:var(--ios-fill) !important; border-color:transparent !important; color:var(--accent) !important; }
+html[data-look="ios"][data-look] body .btn.primary { background:var(--accent) !important; border-color:var(--accent) !important; color:#fff !important; filter:none !important; }
+html[data-look="ios"][data-look] body .btn.danger { background:rgba(255,59,48,.12) !important; border-color:transparent !important; color:#ff3b30 !important; }
+html[data-look="ios"][data-look] body .btn.ghost { color:var(--accent) !important; }
+
+/* inputs and selects: filled, no border */
+html[data-look="ios"][data-look] body .input, html[data-look="ios"][data-look] body input.input, html[data-look="ios"][data-look] body select.input, html[data-look="ios"][data-look] body textarea.input, html[data-look="ios"][data-look] body .drawer input:not([type=checkbox]):not([type=radio]), html[data-look="ios"][data-look] body .drawer select, html[data-look="ios"][data-look] body .drawer textarea {
+  background:var(--ios-fill) !important; border:0 !important; border-radius:10px !important; box-shadow:none !important; color:var(--ink) !important; }
+html[data-look="ios"][data-look] body .input:focus, html[data-look="ios"][data-look] body .drawer input:focus, html[data-look="ios"][data-look] body .drawer select:focus, html[data-look="ios"][data-look] body .drawer textarea:focus { box-shadow:0 0 0 3px rgba(0,122,255,.28) !important; outline:none !important; }
+html[data-look="ios"][data-look] body input[type=checkbox], html[data-look="ios"][data-look] body input[type=radio] { accent-color:#34c759; }
+
+/* segmented controls */
+html[data-look="ios"][data-look] body .att-toggle, html[data-look="ios"][data-look] body .seg-set, html[data-look="ios"][data-look] body .bkx-seg, html[data-look="ios"][data-look] body .ppl-tabs, html[data-look="ios"][data-look] body .ovx-ctrls .ovx-seg, html[data-look="ios"][data-look] body .ovx-ctrls [role=group] {
+  background:var(--ios-fill) !important; border:0 !important; border-radius:9px !important; padding:2px !important; box-shadow:none !important; gap:0 !important; }
+html[data-look="ios"][data-look] body .att-toggle button, html[data-look="ios"][data-look] body .seg-set button, html[data-look="ios"][data-look] body .bkx-seg button, html[data-look="ios"][data-look] body .ppl-tabs .ppl-tab, html[data-look="ios"][data-look] body .ovx-ctrls [role=group] button {
+  background:transparent !important; border:0 !important; border-radius:7px !important; color:var(--ink) !important; box-shadow:none !important; font-weight:500 !important; }
+html[data-look="ios"][data-look] body .att-toggle button[aria-pressed="true"], html[data-look="ios"][data-look] body .seg-set button[aria-pressed="true"], html[data-look="ios"][data-look] body .bkx-seg button[aria-pressed="true"], html[data-look="ios"][data-look] body .ppl-tabs .ppl-tab[aria-selected="true"], html[data-look="ios"][data-look] body .ppl-tabs .ppl-tab.on, html[data-look="ios"][data-look] body .ovx-ctrls [role=group] button[aria-pressed="true"], html[data-look="ios"][data-look] body .ovx-ctrls [role=group] button.on {
+  background:var(--ios-sel) !important; color:var(--ink) !important; font-weight:600 !important; box-shadow:0 3px 8px rgba(0,0,0,.12), 0 0 0 .5px rgba(0,0,0,.04) !important; }
+html[data-look="ios"][data-look] body .att-toggle button + button, html[data-look="ios"][data-look] body .seg-set button + button { border-left:0 !important; }
+
+/* dialogs and the profile become sheets */
+html[data-look="ios"][data-look] body .pdlg, html[data-look="ios"][data-look] body .modal, html[data-look="ios"][data-look] body .drawer { border-radius:14px !important; border:0 !important; box-shadow:0 20px 60px rgba(0,0,0,.25) !important; }
+html[data-look="ios"][data-look] body .pdlg-veil, html[data-look="ios"][data-look] body .scrim, html[data-look="ios"][data-look] body .psn-veil { background:rgba(0,0,0,.28) !important; -webkit-backdrop-filter:blur(2px) !important; backdrop-filter:blur(2px) !important; }
+html[data-look="ios"][data-look] body .drawer .emp2-head, html[data-look="ios"][data-look] body .drawer .emp2-foot { background:var(--surface) !important; border-color:var(--ios-sep) !important; }
+html[data-look="ios"][data-look] body .drawer.emp2 > .body { background:var(--bg) !important; }
+html[data-look="ios"][data-look] body .drawer details.emp-sec { background:var(--surface) !important; border:0 !important; border-radius:12px !important; box-shadow:none !important; }
+@media (max-width:700px) { html[data-look="ios"][data-look] body .pdlg, html[data-look="ios"][data-look] body .drawer { border-radius:14px 14px 0 0 !important; } }
+
+/* lists and tables: hairlines */
+html[data-look="ios"][data-look] body table th { color:var(--muted); font-weight:600; }
+html[data-look="ios"][data-look] body .tablewrap table td, html[data-look="ios"][data-look] body .tablewrap table th { border-color:var(--ios-sep) !important; }
+
+/* ---- Overview, as in the mockup ---- */
+html[data-look="ios"][data-look] body #ovGlance#ovGlance .ovx-band { background:var(--surface) !important; border:0 !important; border-radius:16px !important; box-shadow:none !important; grid-template-columns:auto auto minmax(0,1fr) auto !important; align-items:center !important; grid-template-rows:auto auto auto !important; gap:14px 22px !important; padding:18px 22px !important; }
+html[data-look="ios"][data-look] body #ovGlance#ovGlance .ovx-band::before, html[data-look="ios"][data-look] body #ovGlance#ovGlance .ovx-band::after { display:none !important; }
+html[data-look="ios"][data-look] body #ovGlance#ovGlance .ovb-rings { width:120px !important; height:120px !important; }
+html[data-look="ios"][data-look] body #ovGlance#ovGlance .ovb-rings svg { width:120px !important; height:120px !important; }
+html[data-look="ios"][data-look] body #ovGlance#ovGlance .ovb-rings svg text { display:none; }
+html[data-look="ios"][data-look] body #ovGlance#ovGlance .ovb-leg { display:grid; gap:7px; min-width:200px; }
+html[data-look="ios"][data-look] body #ovGlance#ovGlance .ovb-lr { display:flex; align-items:baseline; gap:8px; }
+html[data-look="ios"][data-look] body #ovGlance#ovGlance .ovb-lr i { width:10px; height:10px; border-radius:50%; flex:none; transform:translateY(-1px); }
+html[data-look="ios"][data-look] body #ovGlance#ovGlance .ovb-lr b { font-size:20px; font-weight:600; min-width:54px; color:var(--ink); }
+html[data-look="ios"][data-look] body #ovGlance#ovGlance .ovb-lr span { font-size:12.5px; color:var(--muted); }
+html[data-look="ios"][data-look] body #ovGlance#ovGlance .ovb-greet { display:none; }
+html[data-look="ios"][data-look] body #ovGlance#ovGlance .ovb-txt h2 { font-size:30px !important; font-weight:700 !important; color:var(--ink) !important; letter-spacing:-.025em !important; }
+html[data-look="ios"][data-look] body #ovGlance#ovGlance .ovb-point { color:var(--ink-2) !important; font-weight:400 !important; }
+html[data-look="ios"][data-look] body #ovGlance#ovGlance .ovb-sub { color:var(--muted) !important; }
+html[data-look="ios"][data-look] body #ovGlance#ovGlance .ovb-foot { grid-column:1 / -1 !important; border-top:.5px solid var(--ios-sep) !important; padding-top:12px !important; }
+html[data-look="ios"][data-look] body #ovGlance#ovGlance .ovb-st, html[data-look="ios"][data-look] body #ovGlance#ovGlance .wx-chip, html[data-look="ios"][data-look] body html body #ovGlance#ovGlance .ovb-st.today { background:var(--surface-2) !important; border:0 !important; border-radius:12px !important; box-shadow:none !important; }
+html[data-look="ios"][data-look] body #ovGlance#ovGlance .ovb-st b, html[data-look="ios"][data-look] body #ovGlance#ovGlance .ovb-st.today b { color:var(--ink) !important; }
+/* clocks: quiet grey pills */
+html[data-look="ios"][data-look] body .tzbar .tzc { background:var(--surface-2) !important; color:var(--ink) !important; border:0 !important; box-shadow:none !important; }
+html[data-look="ios"][data-look] body .tzbar .tzc * { color:inherit !important; }
+html[data-look="ios"][data-look] body .tzbar .tzc .tzc-z, html[data-look="ios"][data-look] body .tzbar .tzc .tzc-d { color:var(--muted) !important; }
+html[data-look="ios"][data-look] body .tzbar .tzc.tzc-conv { background:var(--ios-fill) !important; color:var(--accent) !important; }
+/* tiles: white, no colour washes */
+html[data-look="ios"][data-look] body #ovGlance#ovGlance .ovx-t, html[data-look="ios"][data-look] body #ovGlance#ovGlance .ovx-t.dx { background:var(--surface) !important; border:0 !important; border-radius:14px !important; box-shadow:none !important; }
+html[data-look="ios"][data-look] body #ovGlance#ovGlance .ovx-t small { text-transform:none !important; letter-spacing:0 !important; font-size:12.5px !important; font-weight:500 !important; color:var(--muted) !important; }
+html[data-look="ios"][data-look] body #ovGlance#ovGlance .ovx-t b { font-size:24px !important; font-weight:600 !important; color:var(--ink) !important; }
+html[data-look="ios"][data-look] body #ovGlance#ovGlance .ovx-t .dx-act { color:var(--accent) !important; }
+/* the big cards: Who is out and Late comings on the left, My tasks on the right (unless an admin layout places them) */
+@media (min-width:1000px) {
+  html[data-look="ios"][data-look] body #pageSummary#pageSummary#pageSummary#pageSummary.ov { grid-template-columns:minmax(0,7fr) minmax(0,5fr) !important; grid-template-areas:"glance glance" "att tasks" "late tasks" !important; grid-template-rows:auto auto auto !important; grid-auto-flow:row !important; align-items:start !important; gap:14px !important; }
+  html[data-look="ios"][data-look] body #pageSummary#pageSummary#pageSummary #ovGlance#ovGlance { grid-area:glance !important; grid-column:glance !important; grid-row:glance !important; }
+  html[data-look="ios"][data-look] body #pageSummary#pageSummary#pageSummary #cardAttendance#cardAttendance { grid-area:att !important; grid-column:att !important; grid-row:att !important; height:auto !important; min-height:260px; }
+  html[data-look="ios"][data-look] body #pageSummary#pageSummary#pageSummary #cardLate#cardLate { grid-area:late !important; grid-column:late !important; grid-row:late !important; height:auto !important; min-height:180px; }
+  html[data-look="ios"][data-look] body #pageSummary#pageSummary#pageSummary #ovTasks#ovTasks { grid-area:tasks !important; grid-column:tasks !important; grid-row:tasks !important; align-self:stretch !important; height:auto !important; }
+}
+
+html[data-look="ios"][data-look] body #ovTasks#ovTasks .ovt-need, html[data-look="ios"][data-look] body #ovTasks#ovTasks .ovt-row { background:var(--surface-2) !important; border:0 !important; border-radius:12px !important; box-shadow:none !important; }
+html[data-look="ios"][data-look] body #ovTasks#ovTasks .btn.mini.primary { background:var(--accent) !important; border-radius:999px !important; }
+/* dark-mode band text */
+html[data-look="ios"][data-look][data-theme="dark"] body #ovGlance#ovGlance .ovb-txt h2 { color:#fff !important; }
+html[data-look="ios"][data-look] body #ovGlance#ovGlance .ovb-txt { grid-column:1 / 4 !important; grid-row:1 !important; }
+html[data-look="ios"][data-look] body #ovGlance#ovGlance .ovb-stats { grid-column:4 !important; grid-row:1 !important; align-self:start !important; }
+html[data-look="ios"][data-look] body #ovGlance#ovGlance .ovb-rings { grid-column:1 !important; grid-row:2 !important; }
+html[data-look="ios"][data-look] body #ovGlance#ovGlance .ovb-leg { grid-column:2 / -1 !important; grid-row:2 !important; }
+html[data-look="ios"][data-look] body #ovGlance#ovGlance .ovb-foot { grid-row:3 !important; flex-wrap:wrap !important; gap:10px !important; }
+html[data-look="ios"][data-look] body #ovGlance#ovGlance .ovb-foot .tzbar { flex-wrap:wrap !important; }
+html[data-look="ios"][data-look] body #pageSummary#pageSummary #cardLate#cardLate { border-top:0 !important; }
+html[data-look="ios"][data-look] body #pinnedHeader#pinnedHeader header.top { flex-wrap:nowrap !important; align-items:center !important; gap:6px !important; min-height:52px; }
+html[data-look="ios"][data-look] body #pinnedHeader#pinnedHeader header.top .top-tabs { flex-wrap:nowrap !important; min-width:0; }
+html[data-look="ios"][data-look] body #pinnedHeader#pinnedHeader header.top #gsBtn { background:var(--ios-fill) !important; color:var(--muted) !important; border:0 !important; border-radius:10px !important; }
+html[data-look="ios"][data-look] body #pinnedHeader#pinnedHeader header.top > .btn, html[data-look="ios"][data-look] body #pinnedHeader#pinnedHeader header.top > button { align-self:center !important; }
+html[data-look="ios"][data-look] body #pinnedHeader#pinnedHeader #btnBell { border:0 !important; }
+/* closer to the mockup: rings + legend + clocks in one band, quiet tiles */
+html[data-look="ios"][data-look] body #ovGlance#ovGlance .ovb-foot { display:contents !important; }
+html[data-look="ios"][data-look] body #ovGlance#ovGlance .ovb-foot .tzbar { grid-column:4 !important; grid-row:2 !important; display:grid !important; grid-template-columns:auto !important; gap:2px !important; justify-items:end !important; align-self:center !important; background:none !important; padding:0 !important; }
+html[data-look="ios"][data-look] body #ovGlance#ovGlance .tzbar .tzc { background:none !important; padding:2px 0 !important; min-width:0 !important; width:auto !important; display:flex !important; gap:8px !important; align-items:baseline !important; height:auto !important; }
+html[data-look="ios"][data-look] body #ovGlance#ovGlance .tzbar .tzc .tzc-ic, html[data-look="ios"][data-look] body #ovGlance#ovGlance .tzbar .tzc .tzc-w, html[data-look="ios"][data-look] body #ovGlance#ovGlance .tzbar .tzc .tzc-z small, html[data-look="ios"][data-look] body #ovGlance#ovGlance .tzbar .tzc::after { display:none !important; }
+html[data-look="ios"][data-look] body #ovGlance#ovGlance .tzbar .tzc .tzc-z { font-size:12px !important; color:var(--muted) !important; }
+html[data-look="ios"][data-look] body #ovGlance#ovGlance .tzbar .tzc .tzc-t { font-size:14px !important; font-weight:600 !important; color:var(--ink) !important; }
+html[data-look="ios"][data-look] body #ovGlance#ovGlance .tzbar .tzc .tzc-d { font-size:11px !important; }
+html[data-look="ios"][data-look] body #ovGlance#ovGlance .tzbar .tzc.tzc-conv { background:none !important; color:var(--accent) !important; padding:4px 0 0 !important; font-size:12px !important; }
+html[data-look="ios"][data-look] body #ovGlance#ovGlance .ovx-ctrls { grid-column:1 / -1 !important; grid-row:3 !important; justify-content:flex-end !important; border-top:.5px solid var(--ios-sep) !important; padding-top:12px !important; margin-top:4px !important; }
+html[data-look="ios"][data-look] body #ovGlance#ovGlance .ovx-ctrls [role=group] button[aria-pressed="true"], html[data-look="ios"][data-look] body #ovGlance#ovGlance .ovx-ctrls button.on { background:var(--ios-sel) !important; color:var(--ink) !important; }
+html[data-look="ios"][data-look] body #ovGlance#ovGlance .ovx-tiles { gap:10px !important; }
+html[data-look="ios"][data-look] body #ovGlance#ovGlance .ovx-t { padding:12px 14px !important; min-height:0 !important; gap:2px !important; }
+html[data-look="ios"][data-look] body #ovGlance#ovGlance .ovx-t .dx-ic, html[data-look="ios"][data-look] body #ovGlance#ovGlance .ovx-t .dx-act { display:none !important; }
+html[data-look="ios"][data-look] body #ovGlance#ovGlance .ovx-t b { font-size:22px !important; line-height:1.15 !important; }
+html[data-look="ios"][data-look] body #ovGlance#ovGlance .ovx-t em { font-size:11.5px !important; color:var(--muted) !important; font-style:normal !important; }
+html[data-look="ios"][data-look] body #pageSummary#pageSummary h2::before, html[data-look="ios"][data-look] body #ovTasks#ovTasks h2::before { display:none !important; }
+html[data-look="ios"][data-look] body #pageSummary#pageSummary #cardAttendance#cardAttendance { min-height:200px !important; }
+html[data-look="ios"][data-look] body #pageSummary#pageSummary #cardLate#cardLate { min-height:140px !important; }
+html[data-look="ios"][data-look] body #ovTasks#ovTasks .ovx-hn { background:#ff3b30 !important; color:#fff !important; border-radius:999px !important; min-width:20px; text-align:center; padding:0 6px !important; }
+html[data-look="ios"][data-look] body #ovGlance#ovGlance .ovx-ctrls { border-top:0 !important; padding-top:4px !important; gap:8px !important; }
+html[data-look="ios"][data-look] body #ovGlance#ovGlance .ovx-ctrls .att-seg, html[data-look="ios"][data-look] body .att-seg { background:var(--ios-fill) !important; border:0 !important; border-radius:9px !important; padding:2px !important; box-shadow:none !important; }
+html[data-look="ios"][data-look] body #ovGlance#ovGlance .ovx-ctrls .att-seg button, html[data-look="ios"][data-look] body .att-seg button { background:transparent !important; color:var(--ink) !important; border:0 !important; border-radius:7px !important; box-shadow:none !important; }
+html[data-look="ios"][data-look] body #ovGlance#ovGlance .ovx-ctrls .att-seg button[aria-pressed="true"], html[data-look="ios"][data-look] body .att-seg button[aria-pressed="true"] { background:var(--ios-sel) !important; color:var(--ink) !important; font-weight:600 !important; box-shadow:0 3px 8px rgba(0,0,0,.12), 0 0 0 .5px rgba(0,0,0,.04) !important; }
+html[data-look="ios"][data-look] body #ovGlance#ovGlance .ovx-datebox, html[data-look="ios"][data-look] body #ovGlance#ovGlance .ovl-open { background:var(--ios-fill) !important; border:0 !important; border-radius:9px !important; box-shadow:none !important; }
+html[data-look="ios"][data-look] body #ovGlance#ovGlance .ovl-open { color:var(--accent) !important; }
+html[data-look="ios"][data-look] body #ovGlance#ovGlance .ovx-datebox .input { background:transparent !important; }
+html[data-look="ios"][data-look] body #ovGlance#ovGlance .ovb-foot .tzbar { justify-self:end !important; }
+
+.wx-list { display:none; }
+html[data-look="ios"][data-look] body #ovGlance#ovGlance .wx-chip { display:none !important; }
+html[data-look="ios"][data-look] body #ovGlance#ovGlance .wx-list { display:grid; grid-column:4 !important; grid-row:2 !important; align-self:center; gap:3px; min-width:220px; padding-left:20px; border-left:.5px solid var(--ios-sep); }
+html[data-look="ios"][data-look] body #ovGlance#ovGlance .ovb-foot .tzbar { grid-column:3 !important; justify-self:end !important; }
+.wx-li { display:grid; grid-template-columns:22px minmax(0,1fr) auto auto; align-items:baseline; gap:6px; font-size:12.5px; }
+.wx-li .i { font-size:15px; } .wx-li .n { color:var(--muted,#8e8e93); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.wx-li b { font-size:14px; font-weight:600; color:var(--ink,#1c1c1e); } .wx-li em { font-style:normal; font-size:11px; color:var(--muted,#8e8e93); min-width:34px; text-align:right; }
+.wx-edit { appearance:none; border:0; background:none; font:inherit; font-size:12px; color:var(--accent,#007aff); cursor:pointer; padding:4px 0 0; justify-self:end; }
+@media (max-width:900px) { html[data-look="ios"][data-look] body #ovGlance#ovGlance .wx-list { grid-column:1 / -1 !important; grid-row:auto !important; border-left:0; padding-left:0; } }
+</style>
+<script>
+/* v3.144.0: on a computer the main menu is a sidebar on the left: every page, and the current page's sections under it */
+(() => {
+  const mq = matchMedia('(min-width: 1100px)');
+  const SV = d => '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + '</svg>';
+  const ICON = {
+    summary: '<path d="M3 10.5 12 4l9 6.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',
+    employees: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8M18 14.8c1.9.7 3.1 2.4 3.5 5.2"/>',
+    attendance: '<rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M8 3v4M16 3v4M3.5 10h17M9 15l2 2 4-4"/>',
+    reports: '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
+    backups: '<path d="M12 3 4.5 6v5.5c0 4.6 3.2 8.3 7.5 9.5 4.3-1.2 7.5-4.9 7.5-9.5V6z"/><path d="m9 12 2 2 4-4"/>',
+    planner: '<path d="M9 6h11M9 12h11M9 18h11"/><path d="m3.5 6 1.2 1.2L7 5M3.5 12l1.2 1.2L7 11M3.5 18l1.2 1.2L7 17"/>',
+    activities: '<path d="M3 12h4l3-8 4 16 3-8h4"/>',
+    playbook: '<path d="M4 4.5A2.5 2.5 0 0 1 6.5 2H20v17H6.5A2.5 2.5 0 0 0 4 21.5z"/><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/>',
+    settings: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>',
+    dot: '<circle cx="12" cy="12" r="4"/>' };
+  const side = document.createElement('aside'); side.id = 'tdSide'; side.setAttribute('aria-label', 'Main menu');
+  let fold = false, sig = '', asked = false;
+  const tok = () => { try { return typeof CLOUD !== 'undefined' && CLOUD.token ? CLOUD.token() : null; } catch { return null; } };
+  const esc2 = t => String(t ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  const label = t => [...t.childNodes].filter(n => n.nodeType === 3).map(n => n.textContent).join('').trim() || t.dataset.short || t.dataset.view;
+  const cnt = t => { const n = t.querySelector('.tabn'); return n && !n.hidden && n.textContent.trim() && getComputedStyle(n).display !== 'none' ? n.textContent.trim() : ''; };
+  const navEl = () => document.querySelector('.sidebar nav.tabs');
+  function setFold(v, save) { fold = !!v; sig = ''; draw(); if (save && tok()) { try { CLOUD._rpc('td_my_prefs', { p_token: tok(), p_prefs: { side_fold: fold } }).catch(() => { }); } catch { } } }
+  async function loadPref() { if (asked || !tok()) return; asked = true; try { const p = await CLOUD._rpc('td_my_prefs', { p_token: tok(), p_prefs: null }); if (p && p.side_fold) setFold(true, false); } catch { } }
+  function draw() {
+    const on = mq.matches; document.body.classList.toggle('td-side', on); document.body.classList.toggle('td-side-fold', on && fold);
+    if (!on) { if (side.isConnected) side.remove(); return; }
+    if (!side.isConnected) document.body.append(side);
+    loadPref();
+    const nav = navEl(); if (!nav) return;
+    const src = [...nav.querySelectorAll('.tab[data-view]')].filter(t => !t.hidden && t.dataset.view !== 'actions');
+    const curV = (typeof state !== 'undefined' && state.view) || (nav.querySelector('.tab.on') || {}).dataset?.view || '', cur = curV === 'actions' ? 'settings' : curV;
+    let subs = null; try { subs = window.tdMenuItems ? tdMenuItems(cur) : null; } catch { }
+    const s2 = fold + '|' + src.map(t => t.dataset.view + ':' + label(t) + ':' + cnt(t)).join(',') + '|' + cur + '|' + JSON.stringify(subs || []);
+    if (s2 === sig) return; sig = s2;
+    const brand = ((document.getElementById('title') || {}).textContent || 'Blasters Deck').trim();
+    let html = `<div class="sd-top"><span class="sd-logo" aria-hidden="true"></span><b class="sd-brand">${esc2(brand)}</b></div><nav class="sd-nav">`;
+    for (const t of src) {
+      const v = t.dataset.view, isOn = v === cur, n = cnt(t), lab = label(t);
+      html += `<button type="button" class="sd-row${isOn ? ' on' : ''}" data-v="${esc2(v)}" title="${esc2(lab)}" aria-current="${isOn ? 'page' : 'false'}">${SV(ICON[v] || ICON.dot)}<span class="sd-l">${esc2(lab)}</span>${n ? `<em class="sd-n">${esc2(n)}</em>` : ''}</button>`;
+      if (isOn && !fold && subs && subs.flat().length > 1) {
+        html += '<div class="sd-subs">' + subs.map((g, gi) => (gi ? '<hr>' : '') + g.map(i => {
+          const kids = (i.on || cur !== 'settings') && i.kids && i.kids.length > 1 ? '<div class="sd-kids">' + i.kids.map(k => `<button type="button" class="sd-kid${k.on ? ' on' : ''}" data-l="${esc2(i.label)}" data-k="${esc2(k.label)}">${esc2(k.label)}</button>`).join('') + '</div>' : '';
+          return `<button type="button" class="sd-sub${i.on ? ' on' : ''}" data-l="${esc2(i.label)}">${esc2(i.label)}${i.badge ? `<em class="sd-n">${esc2(i.badge)}</em>` : ''}${i.kids && i.kids.length > 1 && cur === 'settings' && !i.on ? '<span class="sd-ar" aria-hidden="true">›</span>' : ''}</button>` + kids; }).join('')).join('') + '</div>';
+      }
+    }
+    html += `</nav><button type="button" class="sd-fold" title="${fold ? 'Open the menu' : 'Fold the menu to icons'}" aria-label="${fold ? 'Open the menu' : 'Fold the menu to icons'}">${SV(fold ? '<path d="m9 6 6 6-6 6"/>' : '<path d="m15 6-6 6 6 6"/>')}<span class="sd-l">Fold menu</span></button>`;
+    side.innerHTML = html;
+    side.querySelectorAll('.sd-row').forEach(b => b.onclick = () => { const o = navEl() && navEl().querySelector('.tab[data-view="' + b.dataset.v + '"]'); if (o) o.click(); setTimeout(() => { sig = ''; draw(); }, 60); setTimeout(() => { sig = ''; draw(); }, 400); });
+    side.querySelectorAll('.sd-sub').forEach(b => b.onclick = () => { if (window.tdMenuGo) tdMenuGo(cur, b.dataset.l); setTimeout(() => { sig = ''; draw(); }, 300); setTimeout(() => { sig = ''; draw(); }, 900); });
+    side.querySelectorAll('.sd-kid').forEach(b => b.onclick = () => { if (window.tdMenuGo) tdMenuGo(cur, b.dataset.l, b.dataset.k); setTimeout(() => { sig = ''; draw(); }, 300); setTimeout(() => { sig = ''; draw(); }, 900); });
+    side.querySelector('.sd-fold').onclick = () => setFold(!fold, true);
+  }
+  mq.addEventListener ? mq.addEventListener('change', draw) : mq.addListener(draw);
+  setInterval(draw, 700); setTimeout(draw, 300);
+  window.tdSideRedraw = () => { sig = ''; draw(); };
+})();
+</script>
+<style id="side144">
+/* v3.144.0: the left sidebar (computers, 1100px and wider) */
+#tdSide { position:fixed; left:0; top:0; bottom:0; width:236px; z-index:40; display:flex; flex-direction:column; gap:2px; padding:14px 10px 10px; overflow-y:auto; background:var(--surface,#fff); border-right:1px solid var(--border,#e7e9f1); box-sizing:border-box; font-size:13.5px; }
+body.td-side #app { margin-left:236px !important; }
+body.td-side.td-side-fold #app { margin-left:68px !important; }
+body.td-side.td-side-fold #tdSide { width:68px; padding-left:8px; padding-right:8px; }
+body.td-side #topTabs { display:none !important; }
+.sd-top { display:flex; align-items:center; gap:9px; padding:4px 8px 14px; } .sd-logo { width:12px; height:12px; border-radius:4px; background:#534ab7; flex:none; } .sd-brand { font-size:16px; font-weight:800; letter-spacing:-.02em; white-space:nowrap; overflow:hidden; color:var(--ink,#111827); }
+.sd-nav { display:flex; flex-direction:column; gap:2px; flex:1; }
+.sd-row, .sd-sub, .sd-kid, .sd-fold { appearance:none; border:0; background:none; font:inherit; color:var(--ink,#1f2937); text-align:left; cursor:pointer; display:flex; align-items:center; gap:10px; border-radius:9px; width:100%; box-sizing:border-box; }
+.sd-row { padding:8px 10px; font-weight:550; } .sd-row svg { flex:none; color:var(--muted,#64748b); }
+.sd-row:hover, .sd-sub:hover, .sd-kid:hover, .sd-fold:hover { background:rgba(120,120,140,.10); }
+.sd-row.on { background:#eeedfe; color:#3c3489; } .sd-row.on svg { color:#534ab7; }
+.sd-l { flex:1; min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.sd-n { font-style:normal; font-size:11px; font-weight:700; background:#ff3b30; color:#fff; border-radius:999px; padding:1px 7px; flex:none; }
+.sd-subs { display:flex; flex-direction:column; gap:1px; margin:2px 0 6px 20px; padding-left:10px; border-left:1px solid var(--border,#e7e9f1); }
+.sd-subs hr { border:0; border-top:1px solid var(--border,#e7e9f1); margin:5px 6px; width:auto; }
+.sd-sub { padding:6px 10px; font-size:13px; color:var(--ink-2,#475569); } .sd-sub.on { color:#3c3489; font-weight:650; background:rgba(83,74,183,.08); }
+.sd-ar { margin-left:auto; color:var(--muted,#94a3b8); transform:rotate(90deg); }
+.sd-kids { display:flex; flex-direction:column; gap:1px; margin:1px 0 4px 12px; }
+.sd-kid { padding:5px 10px; font-size:12.5px; color:var(--muted,#64748b); } .sd-kid.on { color:#3c3489; font-weight:650; }
+.sd-fold { padding:8px 10px; color:var(--muted,#64748b); font-size:12.5px; margin-top:8px; }
+body.td-side-fold .sd-l, body.td-side-fold .sd-brand, body.td-side-fold .sd-row .sd-n { display:none; }
+body.td-side-fold .sd-row, body.td-side-fold .sd-fold { justify-content:center; padding:10px 0; }
+body.td-side-fold .sd-top { justify-content:center; padding:4px 0 14px; }
+:root[data-theme="dark"] #tdSide { background:#12151d; border-color:#262b36; } :root[data-theme="dark"] .sd-row.on { background:#26215c; color:#eeedfe; }
+/* iOS look: a Mac / iPad style sidebar */
+html[data-look="ios"][data-look] #tdSide { background:var(--ios-bar, rgba(246,246,248,.9)); -webkit-backdrop-filter:saturate(180%) blur(20px); backdrop-filter:saturate(180%) blur(20px); border-right:.5px solid var(--ios-sep, rgba(60,60,67,.16)); font-family:-apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif; }
+html[data-look="ios"][data-look] .sd-row { font-weight:500; }
+html[data-look="ios"][data-look] .sd-row svg { color:var(--accent,#007aff); }
+html[data-look="ios"][data-look] .sd-row.on { background:var(--accent,#007aff); color:#fff; } html[data-look="ios"][data-look] .sd-row.on svg { color:#fff; }
+html[data-look="ios"][data-look] .sd-row.on .sd-n { background:#fff; color:var(--accent,#007aff); }
+html[data-look="ios"][data-look] .sd-sub.on, html[data-look="ios"][data-look] .sd-kid.on { color:var(--accent,#007aff); background:rgba(0,122,255,.08); }
+html[data-look="ios"][data-look] .sd-logo { background:var(--accent,#007aff); }
+html[data-look="ios"][data-look] .sd-subs { border-left-color:var(--ios-sep, rgba(60,60,67,.16)); }
+</style>
 </body>
 </html>
