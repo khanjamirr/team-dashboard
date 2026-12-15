@@ -16,7 +16,7 @@
 <meta name="apple-mobile-web-app-title" content="Blasters Deck">
 <meta name="application-name" content="Blasters Deck">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<title>Blasters Deck · 3.148.0</title>
+<title>Blasters Deck · 3.149.0</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
 :root {
@@ -3868,6 +3868,43 @@ input.wa-linked { background:color-mix(in srgb, #25a244 7%, var(--surface, #fff)
 .upd-bar.in { transform:translate(-50%, 0); } .upd-ic { width:38px; height:38px; flex:none; border-radius:12px; display:grid; place-items:center; font-size:18px; background:rgba(16,185,129,.13); }
 .upd-t { flex:1; min-width:0; } .upd-t b { display:block; font-size:14.5px; } .upd-t small { display:block; font-size:12.5px; color:var(--muted,#6b7280); }
 @media (max-width:700px) { .upd-bar { top:calc(8px + env(safe-area-inset-top)); flex-wrap:wrap; } .upd-t { flex:1 1 calc(100% - 60px); } }
+</style>
+<style id="rep149">
+#pageReports #repTop { grid-column:1/-1; }
+#repTop .rp-bar { display:flex; align-items:center; gap:12px; margin:0 2px 12px; flex-wrap:wrap; }
+#repTop .rp-hint { color:#8e8e93; font-size:13px; } #repTop .grow { flex:1; }
+.rp-seg { display:inline-flex; background:#e5e5ea; border-radius:9px; padding:2px; }
+.rp-seg button { border:0; background:none; font-family:inherit; font-size:13px; font-weight:600; padding:7px 12px; border-radius:7px; color:#3a3a3c; cursor:pointer; }
+.rp-seg button[aria-pressed="true"] { background:#fff; box-shadow:0 1px 3px rgba(0,0,0,.12); color:#1c1c1e; }
+.rp-kpis { display:grid; grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); gap:12px; }
+.rp-k { background:var(--surface,#fff); border-radius:14px; padding:14px 16px; box-shadow:0 0 0 1px rgba(0,0,0,.04); }
+.rp-k small { display:block; color:#8e8e93; font-size:12px; font-weight:600; }
+.rp-k strong { font-size:26px; font-weight:750; letter-spacing:-.5px; color:var(--ink,#1c1c1e); } .rp-k em { font-style:normal; color:#8e8e93; font-size:12px; margin-left:6px; }
+.rp-mini { height:6px; border-radius:3px; background:#eceef1; margin-top:8px; overflow:hidden; display:flex; } .rp-mini i { display:block; height:100%; }
+#pageReports .card-head h2 .rp-n { margin-left:8px; color:#8e8e93; font-size:12px; font-weight:600; }
+#pageReports .card.chart .card-head .sub:empty { display:none; }
+.rp-list { display:flex; flex-direction:column; gap:1px; margin-top:6px; }
+.rp-grp { font-size:11px; font-weight:700; color:#8e8e93; text-transform:uppercase; letter-spacing:.5px; margin:10px 6px 3px; }
+.rp-grp:first-child { margin-top:2px; }
+.rp-r { display:grid; grid-template-columns:minmax(80px,38%) 1fr 40px 40px; align-items:center; gap:10px; padding:5px 6px; border-radius:8px; font-size:13px; cursor:pointer; }
+.rp-r:hover, .rp-r:focus-visible { background:#f2f2f7; outline:none; } .rp-r.on { background:#e8f1ff; }
+.rp-r .l { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; color:#3a3a3c; }
+.rp-r .t { height:8px; background:#f2f2f7; border-radius:4px; overflow:hidden; } .rp-r .t i { display:block; height:100%; border-radius:4px; background:#007aff; }
+.rp-r .v { text-align:right; font-weight:700; font-variant-numeric:tabular-nums; color:var(--ink,#1c1c1e); } .rp-r .p { text-align:right; color:#8e8e93; font-size:12px; font-variant-numeric:tabular-nums; }
+.rp-r.past .t i, .rp-r.none .t i { background:#c7c7cc; } .rp-r.past .l, .rp-r.none .l { color:#8e8e93; }
+.rp-r.dim { opacity:.4; }
+.rp-more { border:0; background:none; color:#007aff; font-family:inherit; font-size:12.5px; font-weight:600; margin:6px 6px 0; padding:0; cursor:pointer; align-self:flex-start; }
+.rp-cols { display:flex; align-items:flex-end; gap:10px; min-height:170px; margin-top:10px; }
+.rp-c { flex:1; text-align:center; font-size:11px; color:#8e8e93; cursor:pointer; border-radius:8px; padding:4px 0; }
+.rp-c:hover { background:#f2f2f7; } .rp-c.dim { opacity:.4; } .rp-c.on { background:#e8f1ff; }
+.rp-c i { display:block; background:#5856d6; border-radius:5px 5px 0 0; margin:0 auto 4px; width:62%; } .rp-c.none i { background:#c7c7cc; }
+.rp-c b { display:block; color:var(--ink,#1c1c1e); font-size:12px; margin-bottom:3px; }
+.rp-mix { display:flex; flex-direction:column; gap:18px; margin-top:8px; }
+.rp-st .lab { display:flex; justify-content:space-between; font-size:13px; margin-bottom:6px; color:#3a3a3c; }
+.rp-split { display:flex; height:12px; border-radius:6px; overflow:hidden; gap:2px; } .rp-split i { display:block; cursor:pointer; } .rp-split i.dim { opacity:.3; }
+.rp-lg { display:flex; gap:4px 14px; flex-wrap:wrap; margin-top:6px; }
+.rp-lg button { border:0; background:none; padding:2px 0; font-family:inherit; font-size:12px; color:#3a3a3c; cursor:pointer; } .rp-lg button.dim { opacity:.4; }
+.rp-lg button:before { content:""; display:inline-block; width:8px; height:8px; border-radius:2px; background:var(--c); margin-right:5px; }
 </style></head>
 
 
@@ -3975,6 +4012,7 @@ input.wa-linked { background:color-mix(in srgb, #25a244 7%, var(--surface, #fff)
         <div class="card chart" id="cardClient"></div>
         <div class="card chart" id="cardSub"></div>
         <div class="card chart" id="cardDesig"></div>
+        <div class="card chart" id="cardMix" hidden></div>
         <div class="card chart" id="cardMode"></div>
         <div class="card chart" id="cardGender"></div>
         <div class="card chart" id="cardLang"></div>
@@ -11975,13 +12013,14 @@ function renderOutCard0(el, fx) {
   const isAbs = e => ['backup', 'none', 'unset', 'live', 'off'].includes(e.st);
   /* v3.60.1: with Pseudo names on, only people on a live (Active) seat are listed; real names list everyone */
   if (OVP.names == null) { try { OVP.names = localStorage.getItem('td_ov_names') || 'real'; } catch { OVP.names = 'real'; } }
-  /* v3.148.0: with Pseudo names, everyone is listed with a Billed / Non-billed tag; seats on Team cover count as present and are left out */
-  const live0 = OVP.names === 'pseudo' ? all.filter(e => e.st !== 'live') : all;
+  /* v3.148.1: with Pseudo names only billed people (live seat) are listed, and seats on Team cover count as present and are left out;
+   Real names list everyone with a Billed / Non-billed tag */
+  const live0 = (OVP.top ?? 'pseudo') === 'pseudo' ? all.filter(e => e.st !== 'live' && bkActiveOn(e.key, e.iso)) : all;
   /* v3.115.0: leaving early (kept apart from attendance) and how late */
   const early = (() => { if (!window.tdTimesIn) return []; const f0 = isoDate(R.from), t0 = isoDate(R.to);
     return tdTimesIn(f0, t0, 'early').map(x => { const dt = new Date(x.day + 'T00:00:00Z'), ms = Engine.monthSerial(dt.getUTCFullYear(), dt.getUTCMonth());
       const r = (D().byMonth.get(ms) || []).find(r => r.name.trim().toLowerCase() === String(x.name).trim().toLowerCase()) || { name: x.name, client: '', month: ms, days: [] };
-      return { st: 'early', r, iso: x.day, key: personKey(x.name), v: 'EL', x }; }).sort((a, b) => a.iso.localeCompare(b.iso) || a.r.name.localeCompare(b.r.name)); })();
+      return { st: 'early', r, iso: x.day, key: personKey(x.name), v: 'EL', x }; }).filter(e => (OVP.top ?? 'pseudo') !== 'pseudo' || bkActiveOn(e.key, e.iso)).sort((a, b) => a.iso.localeCompare(b.iso) || a.r.name.localeCompare(b.r.name)); })();
   const lateMin = e => { const t = window.tdTimeOf ? tdTimeOf(e.r.name, e.iso, 'late') : null; return t && t.minutes > 0 ? t.minutes : 0; };
   const n = { all: live0.length, abs: live0.filter(isAbs).length, late: live0.filter(e => e.st === 'late').length, early: early.length };
   if (OVP.f === 'nob') OVP.f = 'abs';
@@ -11990,7 +12029,7 @@ function renderOutCard0(el, fx) {
   const ltN = { all: lates.length, min: lates.filter(e => lateMin(e) > 0 && lateMin(e) < 60).length, hr: lates.filter(e => lateMin(e) >= 60).length, none: lates.filter(e => !lateMin(e)).length };
   const list = OVP.f === 'abs' ? live0.filter(e => isAbs(e) || e.st === 'applied') : OVP.f === 'late' ? lates.filter(e => LT === 'all' || (LT === 'min' ? lateMin(e) > 0 && lateMin(e) < 60 : LT === 'hr' ? lateMin(e) >= 60 : !lateMin(e))) : OVP.f === 'early' ? early : live0;
   let wdays = 0; for (let t = R.from.getTime(); t <= R.to.getTime(); t += 86400000) { const w = new Date(t).getUTCDay(); if (w !== 0 && w !== 6) wdays++; }
-  const trackedRows = D().byMonth.get(Engine.monthSerial(ovDay().getUTCFullYear(), ovDay().getUTCMonth())) || [], tracked = trackedRows.length, base = Math.max(1, tracked * Math.max(1, wdays));
+  const trackedRows = D().byMonth.get(Engine.monthSerial(ovDay().getUTCFullYear(), ovDay().getUTCMonth())) || [], tracked = (OVP.top ?? 'pseudo') === 'pseudo' ? trackedRows.filter(r => bkActive(personKey(r.name))).length : trackedRows.length, base = Math.max(1, tracked * Math.max(1, wdays));
   const pct = k => { const v = n[k] / base * 100; return (v > 0 && v < 1 ? v.toFixed(1) : Math.round(v)) + '%'; };
   const shown = list, ed = canBackup();   /* v3.57.0: the list scrolls inside the card */
   const cl = r => { if (r.client) return String(r.client).trim(); const w = rowRoster(r); return w ? gs(w, 'client_column') : ''; };
@@ -12006,9 +12045,9 @@ function renderOutCard0(el, fx) {
   const ovBilled = e => { try { return !!bkActiveOn(e.key, e.iso); } catch { return true; } };
   const twoLines = (e, ix) => { let ps = ''; try { ps = bkPseudoAt(e.r, e.iso) || ''; } catch { } const rn = e.r.name.trim(), leave = e.st !== 'late' && e.st !== 'early';
     const half = leave && (e.half || /^HD/i.test(String(e.v))), cnt = leave ? (half ? 'Half day' : 'Full day') : '';
-    const bl = pz ? ovBilled(e) : null, blT = bl == null ? '' : ` <em class="ovx-bl ${bl ? 'y' : 'n'}" title="${bl ? 'On a live (Active) seat: billed' : 'Not on a live seat: not billed'}">${bl ? 'Billed' : 'Non-billed'}</em>`;
-    const pL = ps ? `<span class="ovx-ln">${esc(ps)}${cnt ? ` <em class="ovx-cnt ${half ? 'h' : 'f'}" title="How the seat is counted">${cnt}</em>` : ''}${blT}</span>` : `<span class="ovx-ln ovx-nops">No pseudo name${cnt ? ` <em class="ovx-cnt ${half ? 'h' : 'f'}">${cnt}</em>` : ''}${blT}</span>`;
-    const rL = `<span class="ovx-ln">${esc(rn)} <span class="ovx-lt">· ${esc(e.v)} · ${esc(labelOf(e.v))}</span></span>`;
+    const bl = ovBilled(e), blT = e.st === 'early' ? '' : ` <em class="ovx-bl ${bl ? 'y' : 'n'}" title="${bl ? 'On a live (Active) seat: billed' : 'Not on a live seat: not billed'}">${bl ? 'Billed' : 'Non-billed'}</em>`;
+    const pL = ps ? `<span class="ovx-ln">${esc(ps)}${cnt ? ` <em class="ovx-cnt ${half ? 'h' : 'f'}" title="How the seat is counted">${cnt}</em>` : ''}${pz ? blT : ''}</span>` : `<span class="ovx-ln ovx-nops">No pseudo name${cnt ? ` <em class="ovx-cnt ${half ? 'h' : 'f'}">${cnt}</em>` : ''}${pz ? blT : ''}</span>`;
+    const rL = `<span class="ovx-ln">${esc(rn)} <span class="ovx-lt">· ${esc(e.v)} · ${esc(labelOf(e.v))}</span>${pz ? '' : blT}</span>`;
     const top = OVP.top === 'real' ? rL : pL, sec = OVP.top === 'real' ? pL : rL;
     const rm = window.tdRemarkOf ? tdRemarkOf(rn, e.iso) : null, cr = window.tdClientRemarkOf ? tdClientRemarkOf(rn, e.iso) : '', has = !!(rm || cr || (e.x && e.x.note));
     return `<b class="ovx-top" data-ovp="${ix}" title="Open ${esc(rn)}’s profile">${top}<button type="button" class="ovx-i${has ? ' has' : ''}" data-ovi="${ix}" title="${has ? 'Comments: internal' + (cr ? ' and client' : '') : 'No comments yet'}" aria-label="Comments for ${esc(rn)}">i</button></b>${OVP.second ? `<span class="ovx-sec">${sec}</span>` : ''}`; };
@@ -12017,7 +12056,7 @@ function renderOutCard0(el, fx) {
   const more = `<div class="ovx-tools ovx-acts" role="toolbar" aria-label="Who is out tools"><button type="button" class="ovt-b" data-ov-mail title="Email today's update">✉️ Email</button>${can('ov.openatt') && can('page.attendance') ? `<button type="button" class="ovt-b" data-att-go="grid" title="Open the attendance grid">📅 Attendance</button>` : ''}<button type="button" class="ovt-b" data-att-hist title="History and upcoming leaves">🕘 History &amp; upcoming</button></div>`;
   const namesBar = `<div class="ovx-tools ovx-names" role="toolbar" aria-label="Names"><div class="att-seg ovt-seg" role="group" aria-label="Name on the top line" title="Which name goes on the top line"><button type="button" data-ov-top="pseudo" aria-pressed="${OVP.top === 'pseudo'}">Pseudo</button><button type="button" data-ov-top="real" aria-pressed="${OVP.top === 'real'}">Real</button></div><label class="ovx-nsw ovt-sw" title="Show the other name under it"><span>2nd line</span><input type="checkbox" role="switch" data-ov-second${OVP.second ? ' checked' : ''}><i aria-hidden="true"></i></label></div>`;
   const rowArr = shown.map((e, ix) => { const [t, c] = OV_ST[e.st], act = ed && ['backup', 'none', 'unset', 'live'].includes(e.st);
-    return `<li><span class="ovx-av">${esc(ini(nmOf(e.r, e.iso)))}</span><span class="ovx-nm">${twoLines(e, ix)}<small>${esc([OVP.p === 'today' ? '' : bkFmtD(e.iso), cl(e.r), dg(e.r)].filter(Boolean).join(' · '))}</small>${e.st === 'late' && lateMin(e) ? `<small class="ovx-dur ${lateMin(e) >= 60 ? 'hr' : 'mn'}">⏱ ${esc(tdDur(lateMin(e)))} late</small>` : ''}${e.st === 'early' ? `<small class="ovx-dur el">🏃 ${e.x.at_time ? 'leaves at ' + esc(tdT12(e.x.at_time)) + ' ET' : 'leaves early'}${e.x.minutes ? ' · ' + esc(tdDur(e.x.minutes)) + ' early' : ''}</small>` : ''}</span>${e.half ? (pz ? `<span class="ovx-code${ovCanCode(e) ? ' can' : ''}"${ovCanCode(e) ? ` data-ovc="${ix}" role="button" tabindex="0" aria-label="Change the leave type for ${esc(nmOf(e.r))}"` : ''} title="${esc(labelOf(e.v))} in attendance · billed as a half day">HD</span>` : `<span class="ovx-code${ovCanCode(e) ? ' can' : ''}"${ovCanCode(e) ? ` data-ovc="${ix}" role="button" tabindex="0" aria-label="Change the leave type for ${esc(nmOf(e.r))}"` : ''} title="${esc(labelOf(e.v))} · cover set for half a day, billed as a half day">${esc(e.v)}<em class="ovx-half">½ day</em></span>`) : `<span class="ovx-code${ovCanCode(e) ? ' can' : ''}"${ovCanCode(e) ? ` data-ovc="${ix}" role="button" tabindex="0" aria-label="Change the leave type for ${esc(nmOf(e.r))}"` : ''} title="${esc(labelOf(e.v))}">${esc(e.v)}</span>`}${e.st === 'applied' && can('att.approve') ? `<span class="ovx-la"><span class="ovx-chip ca" title="Leave application waiting for a decision">Awaiting approval</span><select data-ovla-code="${ix}" aria-label="Approve as"><option value="AL">AL</option><option value="CL">CL</option><option value="SL">SL</option><option value="UL">UL</option></select><button type="button" class="ovx-la-ok" data-ovla-ok="${ix}" title="Approve">✓</button><button type="button" class="ovx-la-rj" data-ovla-rj="${ix}" title="Reject (RJ)">✕</button></span>` : act ? `<button type="button" class="ovx-chip ${c}" data-ovbk="${esc(e.key)}" data-iso="${e.iso}" title="Set or change the backup">${t}</button>` : `<span class="ovx-chip ${c}">${pz && e.st === 'off' ? 'No backup needed' : t}</span>`}${ovCanDel(e) ? `<button type="button" class="ovx-del" data-ovdel="${ix}" title="Remove this ${e.st === 'late' ? 'late mark' : e.st === 'early' ? 'early leave (attendance stays)' : 'leave'} (admins only)" aria-label="Remove ${esc(e.v)} for ${esc(nmOf(e.r))}">×</button>` : ''}</li>`; });
+    return `<li><span class="ovx-av">${esc(ini(nmOf(e.r, e.iso)))}</span><span class="ovx-nm">${twoLines(e, ix)}<small>${esc([OVP.p === 'today' ? '' : bkFmtD(e.iso), cl(e.r), dg(e.r)].filter(Boolean).join(' · '))}</small>${e.st === 'late' && lateMin(e) ? `<small class="ovx-dur ${lateMin(e) >= 60 ? 'hr' : 'mn'}">⏱ ${esc(tdDur(lateMin(e)))} late</small>` : ''}${e.st === 'early' ? `<small class="ovx-dur el">🏃 ${e.x.at_time ? 'leaves at ' + esc(tdT12(e.x.at_time)) + ' ET' : 'leaves early'}${e.x.minutes ? ' · ' + esc(tdDur(e.x.minutes)) + ' early' : ''}</small>` : ''}</span>${e.half ? (pz ? `<span class="ovx-code${ovCanCode(e) ? ' can' : ''}"${ovCanCode(e) ? ` data-ovc="${ix}" role="button" tabindex="0" aria-label="Change the leave type for ${esc(nmOf(e.r))}"` : ''} title="${esc(labelOf(e.v))} in attendance · billed as a half day">HD</span>` : `<span class="ovx-code${ovCanCode(e) ? ' can' : ''}"${ovCanCode(e) ? ` data-ovc="${ix}" role="button" tabindex="0" aria-label="Change the leave type for ${esc(nmOf(e.r))}"` : ''} title="${esc(labelOf(e.v))} · cover set for half a day, billed as a half day">${esc(e.v)}<em class="ovx-half">½ day</em></span>`) : `<span class="ovx-code${ovCanCode(e) ? ' can' : ''}"${ovCanCode(e) ? ` data-ovc="${ix}" role="button" tabindex="0" aria-label="Change the leave type for ${esc(nmOf(e.r))}"` : ''} title="${esc(labelOf(e.v))}">${esc(e.v)}</span>`}${e.st === 'applied' && can('att.approve') ? `<span class="ovx-la"><span class="ovx-chip ca" title="Leave application waiting for a decision">Awaiting approval</span><select data-ovla-code="${ix}" aria-label="Approve as"><option value="AL">AL</option><option value="CL">CL</option><option value="SL">SL</option><option value="UL">UL</option></select><button type="button" class="ovx-la-ok" data-ovla-ok="${ix}" title="Approve">✓</button><button type="button" class="ovx-la-rj" data-ovla-rj="${ix}" title="Reject (RJ)">✕</button></span>` : act ? `<button type="button" class="ovx-chip ${c}" data-ovbk="${esc(e.key)}" data-iso="${e.iso}" title="Set or change the backup">${t}</button>` : `<span class="ovx-chip ${c}">${e.st === 'off' ? 'No backup needed' : t}</span>`}${ovCanDel(e) ? `<button type="button" class="ovx-del" data-ovdel="${ix}" title="Remove this ${e.st === 'late' ? 'late mark' : e.st === 'early' ? 'early leave (attendance stays)' : 'leave'} (admins only)" aria-label="Remove ${esc(e.v)} for ${esc(nmOf(e.r))}">×</button>` : ''}</li>`; });
   /* v3.100.1: group the list by client, or by client and sub client (kept for this visit only) */
   const gb = OVP.grp || 'none', subOf = r => { try { return bkSubOf(r) || ''; } catch { return ''; } };
   let rows = '';
@@ -12027,7 +12066,7 @@ function renderOutCard0(el, fx) {
     rows = [...G.entries()].sort((a, b) => b[1].length - a[1].length || a[0].localeCompare(b[0])).map(([k, ixs]) => {
       const es = ixs.map(x => shown[x]), nb = es.filter(e => e.st === 'none' || e.st === 'unset').length, ppl = new Set(es.map(e => e.key)).size;
       const [c1, s1] = k.split(' › ');
-      return `<li class="ovx-gh"><span class="ovx-gn"><b>${esc(c1)}</b>${s1 ? `<span class="ovx-gs">› ${esc(s1)}</span>` : ''}</span><span class="ovx-gc">${ppl} ${OVP.f === 'late' ? 'late' : 'out'}${pz && OVP.f !== 'late' ? ' · ' + new Set(es.filter(ovBilled).map(e => e.key)).size + ' billed' : ''}${OVP.f !== 'late' && nb ? ` · <em>${nb} without backup</em>` : ''}</span></li>` + ixs.map(x => rowArr[x]).join('');
+      return `<li class="ovx-gh"><span class="ovx-gn"><b>${esc(c1)}</b>${s1 ? `<span class="ovx-gs">› ${esc(s1)}</span>` : ''}</span><span class="ovx-gc">${ppl} ${OVP.f === 'late' ? 'late' : 'out'}${!pz && OVP.f !== 'late' ? ' · ' + new Set(es.filter(ovBilled).map(e => e.key)).size + ' billed' : ''}${OVP.f !== 'late' && nb ? ` · <em>${nb} without backup</em>` : ''}</span></li>` + ixs.map(x => rowArr[x]).join('');
     }).join('');
   }
   const grpSel = `<div class="ovx-grp" role="group" aria-label="Group by">${[['none', 'List'], ['client', 'By client'], ['sub', 'By sub client']].map(([k, l]) => `<button type="button" data-ovg="${k}" aria-pressed="${gb === k}">${l}</button>`).join('')}</div>`;
@@ -12035,7 +12074,7 @@ function renderOutCard0(el, fx) {
   const T0 = ovDay(), ws = addDays(T0, -T0.getUTCDay()), days = [1, 2, 3, 4, 5].map(k => addDays(ws, k)), wk = days.map(dt => { const es = ovEntries(dt, dt).filter(e => ['backup', 'none', 'unset'].includes(e.st)); return { dt, cov: es.filter(e => e.st === 'backup').length, not: es.length - es.filter(e => e.st === 'backup').length, fut: dt > TODAY }; });
   const mx = Math.max(1, ...wk.map(x => x.cov + x.not));
   const week = `<div class="ovx-week"><div class="ovx-wh">${T0.getTime() === TODAY.getTime() ? 'This week' : 'That week'} <span><i class="g"></i>covered <i class="r"></i>no backup</span></div><div class="ovx-days">${wk.map(x => { const isT = x.dt.getTime() === T0.getTime(); return `<div class="ovx-day${isT ? ' on' : ''}${x.fut ? ' fut' : ''}" title="${esc(longDate(x.dt))}: ${x.cov} covered · ${x.not} without a backup"><div class="ovx-bars"><i class="g" style="height:${x.cov / mx * 100}%"></i><i class="r" style="height:${x.not / mx * 100}%"></i></div><small>${WEEKDAYS[x.dt.getUTCDay()]} ${x.dt.getUTCDate()}${x.fut && x.cov + x.not ? ' · ' + (x.cov + x.not) + ' planned' : ''}</small></div>`; }).join('')}</div></div>`;
-  el.innerHTML = `<div class="ovx-head"><h2>${fx === 'late' ? 'Late comings <b class="ovx-hn">' + n.late + '</b> <span class="ovx-hp" title="Share of the people tracked">' + pct('late') + '</span>' : 'Who is out'} <span class="ovx-sub">${esc(R.label)}${OVP.p === 'today' ? '' : ' · ' + esc(bkShortD(isoDate(R.from)) + ' – ' + bkShortD(isoDate(R.to)))}</span>${fx ? '' : ` <b class="ovx-hn ovx-emp" title="${esc(tipOf('abs'))}">${n.abs} ${n.abs === 1 ? 'employee' : 'employees'}</b> <span class="ovx-hp" title="Share of the people tracked">${pct('abs')}</span>${pz && n.abs ? (() => { const ab = live0.filter(isAbs), y = ab.filter(ovBilled).length; return ` <span class="ovx-sub ovx-bsp">${y} billed · ${ab.length - y} non-billed</span>`; })() : ''}`}</h2>${fx ? '' : seg}${fx ? '' : more}</div>${fx ? '' : `<div class="ovx-row2">${shown.length ? grpSel : ''}<span class="grow"></span>${namesBar}</div>`}
+  el.innerHTML = `<div class="ovx-head"><h2>${fx === 'late' ? 'Late comings <b class="ovx-hn">' + n.late + '</b> <span class="ovx-hp" title="Share of the people tracked">' + pct('late') + '</span>' : 'Who is out'} <span class="ovx-sub">${esc(R.label)}${OVP.p === 'today' ? '' : ' · ' + esc(bkShortD(isoDate(R.from)) + ' – ' + bkShortD(isoDate(R.to)))}</span>${fx ? '' : ` <b class="ovx-hn ovx-emp" title="${esc(tipOf('abs'))}">${n.abs} ${n.abs === 1 ? 'employee' : 'employees'}</b> <span class="ovx-hp" title="Share of the people tracked">${pct('abs')}</span>${!pz && n.abs ? (() => { const ab = live0.filter(isAbs), y = ab.filter(ovBilled).length; return ` <span class="ovx-sub ovx-bsp">${y} billed · ${ab.length - y} non-billed</span>`; })() : ''}`}</h2>${fx ? '' : seg}${fx ? '' : more}</div>${fx ? '' : `<div class="ovx-row2">${shown.length ? grpSel : ''}<span class="grow"></span>${namesBar}</div>`}
     ${OVP.f === 'late' && lates.length ? `<div class="ovx-grp ovx-ltf" role="group" aria-label="How late">${[['all', 'All'], ['min', 'Under 1 hour'], ['hr', '1 hour or more'], ['none', 'Time not given']].map(([k, l]) => `<button type="button" data-ovlt="${k}" aria-pressed="${LT === k}">${l} <b>${ltN[k]}</b></button>`).join('')}</div>` : ''}${fx && shown.length ? grpSel : ''}${rows ? `<ul class="ovx-list${gb !== 'none' ? ' grouped' : ''}">${rows}</ul>` : `<div class="ovx-empty">${OVP.f === 'abs' ? 'Nobody on leave.' : OVP.f === 'late' ? (lates.length ? 'Nobody in this group.' : 'No late comings.') : OVP.f === 'early' ? 'Nobody leaves early.' : OVP.p === 'today' ? (ovDay().getTime() === TODAY.getTime() ? 'Nobody is out today.' : 'Nobody was out on this day.') : 'Nobody is out in this period.'}</div>`}
 `;
   el.querySelectorAll('[data-ovf]').forEach(b => b.addEventListener('click', () => { OVP.f = b.dataset.ovf; OVP.all = false; renderOutCard(el); }));
@@ -13046,7 +13085,7 @@ async function poll() {
 }
 
 /* ============================== filtering ============================== */
-const APP = { title: "Blasters Deck", version: "3.148.0", released: "2026-12-12" };
+const APP = { title: "Blasters Deck", version: "3.149.0", released: "2026-12-12" };
 const BASE_DIMS = { status: "status_column", desig: "designation_column", client: "client_column", mode: "mode_column" };
 const STANDARD_STATUSES = ["Active", "Manager", "OJT", "Bench", "New", "Projected", "Left", "Moved"];
 const TILE_ORDER = ["Active", "Manager", "OJT", "Bench", "New", "Projected"];
@@ -13508,6 +13547,77 @@ const CAT_CARDS = [
   { id: "cardDist", title: "Distance from office", fkey: "distance", hue: "orange", get: XDIMS.distance.val, order: DIST_B.map(b => b[0]), cols: "distance_column", dist: true, color: ordinal("orange", DIST_B.length), scope: () => chartBase() + " · Office → current address · estimates when calculated" },
 ];
 
+/* v3.149.0: a cleaner Team composition report: summary tiles, Current team / Everyone, one calm colour, count + share on every line,
+   status split into "On the team" / "No longer here", top 6 with Show more, and one Team mix card for office/home, male/female and language */
+const REPX = { all: false, more: {} };
+const repClean = () => state.view === "reports" && ($("#reportGroup")?.value || "team") === "team";
+const repIsPastStatus = v => /^\s*(left|moved|inactive|terminated|absconded)/i.test(String(v || ""));
+const repIsPast = r => repIsPastStatus(gs(r, "status_column"));
+const repScoped = rows => REPX.all ? rows : rows.filter(r => !repIsPast(r));
+const repNone = l => /^(not set|unassigned|\(no designation\)|\(blank\)|no date of birth|)$/i.test(String(l || "").trim());
+const repPct = (v, t) => { if (!t) return ""; const p = v / t * 100; return (p > 0 && p < 1 ? p.toFixed(1) : Math.round(p)) + "%"; };
+function repRow(it, max, total, onPick, past) {
+  const w = it.value ? Math.max(1.5, it.value / max * 100) : 0;
+  return h("div", { class: "rp-r" + (past ? " past" : "") + (repNone(it.label) ? " none" : "") + (it.dim ? " dim" : "") + (it.picked ? " on" : ""), role: "button", tabindex: 0, title: it.label + ": " + fmtN(it.value) + (total ? " (" + repPct(it.value, total) + ")" : "") + " · click to filter every report, Ctrl+click to pick several",
+      onclick: ev => { ppHide(); onPick(it, ev); }, onkeydown: ev => { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); onPick(it, ev); } } },
+    h("span", { class: "l" }, it.label), h("span", { class: "t" }, h("i", { style: "width:" + w + "%" })), h("span", { class: "v" }, fmtN(it.value)), h("span", { class: "p" }, past ? "" : repPct(it.value, total)));
+}
+function repList(id, items, total, onPick, isStatus) {
+  if (!items.length) return h("div", { class: "empty" }, "No data for the current filters.");
+  if (isStatus) {
+    const on = items.filter(i => !repIsPastStatus(i.key)), past = items.filter(i => repIsPastStatus(i.key)), tOn = on.reduce((a, i) => a + i.value, 0), mx = Math.max(1, ...items.map(i => i.value));
+    return h("div", { class: "rp-list" }, on.length ? h("div", { class: "rp-grp" }, "On the team") : null, ...on.map(i => repRow(i, Math.max(1, ...on.map(x => x.value)), tOn, onPick)),
+      past.length ? h("div", { class: "rp-grp" }, "No longer here") : null, ...past.map(i => repRow(i, mx, 0, onPick, true)));
+  }
+  const max = Math.max(1, ...items.map(i => i.value)), open = REPX.more[id], N = 6, cut = items.length - N <= 1 ? items.length : N, shown = open ? items : items.slice(0, cut);
+  const more = items.length > cut ? h("button", { type: "button", class: "rp-more", onclick: () => { REPX.more[id] = !open; renderCharts(); } }, open ? "Show less ‹" : "Show " + (items.length - cut) + " more ›") : null;
+  return h("div", { class: "rp-list" }, ...shown.map(i => repRow(i, max, total, onPick)), more);
+}
+function repCols(items, onPick) {
+  if (!items.some(i => i.value)) return h("div", { class: "empty" }, "No data for the current filters.");
+  const max = Math.max(1, ...items.map(i => i.value));
+  return h("div", { class: "rp-cols" }, ...items.filter(i => i.value || !repNone(i.label)).map(it => h("div", { class: "rp-c" + (repNone(it.label) ? " none" : "") + (it.dim ? " dim" : "") + (it.picked ? " on" : ""), role: "button", tabindex: 0, title: it.label + ": " + fmtN(it.value),
+    onclick: ev => onPick(it, ev), onkeydown: ev => { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); onPick(it, ev); } } },
+    h("b", {}, fmtN(it.value)), h("i", { style: "height:" + (it.value ? Math.max(3, it.value / max * 120) : 0) + "px" }), h("span", {}, it.label))));
+}
+function renderRepTop(chosen) {
+  let top = $("#repTop");
+  if (!(state.view === "reports" && chosen === "team")) { if (top) top.hidden = true; return; }
+  if (!top) { top = h("div", { id: "repTop" }); $("#charts").prepend(top); }
+  top.hidden = false;
+  const base = rowsFor(null), cur = base.filter(r => !repIsPast(r)), sc = repScoped(base), n = sc.length;
+  const billed = cur.filter(r => /^\s*active\b/i.test(gs(r, "status_column"))).length, past = base.length - cur.length;
+  const has = k => state.schema && state.schema[k] && state.idx[state.schema[k]] != null;
+  const office = has("mode_column") ? sc.filter(r => /office/i.test(gs(r, "mode_column"))).length : null;
+  const gv = r => (XDIMS.gender ? String(XDIMS.gender.val(r) || "") : ""), fem = sc.filter(r => /^f/i.test(gv(r))).length, mal = sc.filter(r => /^m/i.test(gv(r))).length;
+  const tile = (lab, big, note, bars) => h("div", { class: "rp-k" }, h("small", {}, lab), h("div", {}, h("strong", {}, big), h("em", {}, note)), h("div", { class: "rp-mini" }, ...bars.map(([w, c]) => h("i", { style: "width:" + w + "%;background:" + c }))));
+  const seg = h("div", { class: "rp-seg", role: "group", "aria-label": "Who to count" }, ...[[false, "Current team"], [true, "Everyone (incl. left)"]].map(([v, l]) => h("button", { type: "button", "aria-pressed": String(REPX.all === v), onclick: () => { REPX.all = v; renderCharts(); } }, l)));
+  top.replaceChildren(
+    h("div", { class: "rp-bar" }, h("span", { class: "rp-hint" }, "Click any bar to filter every report · Ctrl+click to pick several"), h("span", { class: "grow" }), seg),
+    h("div", { class: "rp-kpis" },
+      tile("Headcount", fmtN(n), REPX.all ? "everyone" : "current team", [[100, "#007aff"]]),
+      tile("Billed", fmtN(billed), cur.length ? repPct(billed, cur.length) + " of the team" : "", [[cur.length ? billed / cur.length * 100 : 0, "#34c759"]]),
+      tile("Left or moved", fmtN(past), "all time", [[base.length ? past / base.length * 100 : 0, "#c7c7cc"]]),
+      office == null ? null : tile("Work from office", repPct(office, n) || "–", fmtN(office) + " of " + fmtN(n), [[n ? office / n * 100 : 0, "#ff9500"]]),
+      tile("Female", repPct(fem, n) || "–", fmtN(fem) + " of " + fmtN(n), [[n ? mal / n * 100 : 0, "#007aff"], [n ? fem / n * 100 : 0, "#ff2d55"]])));
+}
+function renderMix() {
+  const card = $("#cardMix"); if (!card) return;
+  const specs = ["cardMode", "cardGender", "cardLang"].map(id => CAT_CARDS.find(c => c.id === id)).filter(sp => sp && !(sp.cols && !(state.schema[sp.cols] && state.idx[state.schema[sp.cols]] != null)));
+  const PAL = { cardMode: ["#ff9500", "#5ac8fa", "#af52de"], cardGender: ["#007aff", "#ff2d55", "#af52de"], cardLang: ["#34c759", "#30b0c7", "#5856d6", "#ff9500"] };
+  const tRows = [];
+  const blocks = specs.map(sp => {
+    const rows = repScoped(rowsFor(sp.fkey)), m = groupBy(rows, sp.get), sel = reportScope.sel[sp.fkey] || new Set();
+    const items = [...m.entries()].map(([k, v]) => ({ key: k, label: k || sp.none || "Not set", value: v.length, people: peopleOf(v) })).sort((a, b) => repNone(a.label) - repNone(b.label) || b.value - a.value);
+    let ci = 0; items.forEach(i => { i.c = repNone(i.label) ? "#c7c7cc" : (PAL[sp.id][ci++] || "#8e8e93"); i.dim = sel.size > 0 && !sel.has(i.key); });
+    const total = rows.length, go = (it, ev) => { ppHide(); if (it.key == null || it.key === "") reportPeople(sp.title + ": " + it.label, it.people); else pick(sp.fkey, it.key, isMulti(ev)); };
+    items.forEach(i => tRows.push([sp.title + " · " + i.label, { n: i.value, people: i.people, title: sp.title + " – " + i.label, label: "people", color: i.c }, repPct(i.value, total)]));
+    return h("div", { class: "rp-st" }, h("div", { class: "lab" }, h("span", {}, sp.title), h("b", {}, fmtN(total))),
+      h("div", { class: "rp-split" }, ...items.filter(i => i.value).map(i => h("i", { class: i.dim ? "dim" : "", style: "flex:" + i.value + ";background:" + i.c, title: i.label + ": " + fmtN(i.value) + " (" + repPct(i.value, total) + ")", onclick: ev => go(i, ev) }))),
+      h("div", { class: "rp-lg" }, ...items.map(i => h("button", { type: "button", class: i.dim ? "dim" : "", style: "--c:" + i.c, onclick: ev => go(i, ev) }, i.label + " " + fmtN(i.value) + (total ? " · " + repPct(i.value, total) : "")))));
+  });
+  chartCard("cardMix", "Team mix", "", () => blocks.length ? h("div", { class: "rp-mix" }, ...blocks) : h("div", { class: "empty" }, "No data for the current filters."), ["Group", "People", "Share"], tRows, null, null, "var(--c-blue)");
+}
 function renderCat(spec) {
   const card = $("#" + spec.id);
   card.style.setProperty("--ac", "var(--c-" + spec.hue + ")");
@@ -13521,7 +13631,7 @@ function renderCat(spec) {
     card.replaceChildren(h("div", { class: "card-head" }, h("div", { class: "grow" }, h("h2", {}, spec.title))), h("div", { class: "empty" }, msg, btn ? h("div", { style: "margin-top:12px" }, btn) : null));
     return;
   }
-  const rows = rowsFor(spec.fkey), m = groupBy(rows, spec.get), sel = state.view === "reports" ? (reportScope.sel[spec.fkey]||new Set()) : selOf(spec.fkey);
+  const clean = repClean(), rows = clean && spec.fkey !== "status" ? repScoped(rowsFor(spec.fkey)) : rowsFor(spec.fkey), m = groupBy(rows, spec.get), sel = state.view === "reports" ? (reportScope.sel[spec.fkey]||new Set()) : selOf(spec.fkey);
   let items;
   if (spec.order) {
     items = spec.order.map(l => ({ key: l, label: l, value: (m.get(l) || []).length, people: peopleOf(m.get(l) || []), clickable: true }));
@@ -13529,11 +13639,17 @@ function renderCat(spec) {
   } else {
     items = [...m.entries()].map(([k, v]) => ({ key: k, label: k || spec.none, value: v.length, people: peopleOf(v), clickable: !!k }))
       .sort((a, b) => b.value - a.value || a.label.localeCompare(b.label));
-    if (spec.fold) items = foldTop(items, spec.fold, "Other");
+    if (spec.fold && !clean) items = foldTop(items, spec.fold, "Other");
+    if (clean) items.sort((a, b) => repNone(a.label) - repNone(b.label));
   }
   items.forEach((i, ix) => { if(state.view === "reports")i.clickable=true; i.dim = sel.size > 0 && !sel.has(i.key); i.picked = sel.size > 0 && sel.has(i.key); i.color = spec.color(i, ix); });
   const total = rows.length;
-  const scope = state.view === "reports" ? "Click a bar to filter all reports" : spec.scope ? spec.scope() : chartBase() + " · Ctrl+click to pick several";
+  const scope = clean ? "" : state.view === "reports" ? "Click a bar to filter all reports" : spec.scope ? spec.scope() : chartBase() + " · Ctrl+click to pick several";
+  const onPick = (it, ev) => { if (state.view === "reports" && it.key == null) reportPeople(spec.title + ": " + it.label, it.people); else { if (clean && spec.fkey === "status" && repIsPastStatus(it.key) && !REPX.all) REPX.all = true; pick(spec.fkey, it.key, isMulti(ev)); } };
+  if (clean) { chartCard(spec.id, spec.title.replace("Headcount by ", "By "), scope, () => spec.order ? repCols(items, onPick) : repList(spec.id, items, total, onPick, spec.fkey === "status"),
+      [spec.title.replace("Headcount by ", ""), "People", "Share"], items.map(i => [i.label, { n: i.value, people: i.people, title: spec.title + " – " + i.label, label: "people", color: i.color }, total ? Math.round((i.value / total) * 100) + "%" : ""]), null, action, "var(--c-" + spec.hue + ")");
+    const hd = $("#" + spec.id + " .card-head h2"); if (hd) hd.append(h("span", { class: "rp-n" }, spec.fkey === "status" || spec.order ? fmtN(total) : items.length + " " + (spec.fkey === "client" ? "clients" : spec.fkey === "desig" ? "roles" : "groups")));
+    return; }
   chartCard(spec.id, spec.title, scope,
     W => barChart(items, { aria: spec.title, unit: "people", total, onClick: (it, ev) => { if(state.view === "reports" && it.key==null)reportPeople(spec.title+": "+it.label,it.people);else pick(spec.fkey, it.key, isMulti(ev)); } }, W),
     [spec.title.replace("Headcount by ", ""), "People", "Share"], items.map(i => [i.label, { n: i.value, people: i.people, title: spec.title + " – " + i.label, label: "people", color: i.color }, total ? Math.round((i.value / total) * 100) + "%" : ""]), null, action, "var(--c-" + spec.hue + ")");
@@ -14071,7 +14187,7 @@ function renderCharts() {
   renderReportSelection(); syncReportToggle();
   if (window.REPORT_TABLES && !renderCharts._init) { renderCharts._init = true; for (const c of document.querySelectorAll("#charts > .card")) if (!state.chartView[c.id]) state.chartView[c.id] = "table"; }
   
-  const groups = { backups: [], team: ["cardStatus","cardClient","cardSub","cardDesig","cardMode","cardGender","cardLang","cardAge"], growth: ["cardTenure","cardTrend"], location: ["cardArea","cardDist"], attendance: [], custom: [] };
+  const groups = { backups: [], team: repClean() ? ["cardStatus","cardClient","cardSub","cardDesig","cardMix","cardAge"] : ["cardStatus","cardClient","cardSub","cardDesig","cardMode","cardGender","cardLang","cardAge"], growth: ["cardTenure","cardTrend"], location: ["cardArea","cardDist"], attendance: [], custom: [] };
   const ob = $("#optBackups"), okBk = false;   /* v3.53.0: Leave backups moved to its own page (Backup report) */ if (ob) ob.hidden = !okBk;
   if ($("#reportGroup").value === "backups" && !okBk) $("#reportGroup").value = "team";
   /* v3.85.0: Planner and Activities reports */
@@ -14086,7 +14202,9 @@ function renderCharts() {
   const cdBox = $("#customDash"); if (cdBox) { cdBox.hidden = chosen !== "custom"; if (chosen === "custom") { renderCustomDash(); return; } }
   const visible = id => chosen === "all" || groups[chosen].includes(id);
   document.querySelectorAll('#charts > .card').forEach(c => c.hidden = !visible(c.id));
+  renderRepTop(chosen);
   for (const spec of CAT_CARDS) if (visible(spec.id)) renderCat(spec);
+  if (visible('cardMix')) renderMix();
   if (visible('cardTrend')) renderTrend();
 }
 
@@ -21829,6 +21947,7 @@ window.bdSearch = (() => {
 /* v3.96.0: "What's new" once per person after each update (remembered in the database); again from More or the bell */
 window.bdWhatsNew = (() => {
   const NOTES = [
+    { v: '3.149.0', items: [['📊','A cleaner Team composition report','Summary tiles on top (Headcount, Billed, Left or moved, Work from office, Female) and a Current team / Everyone switch, so people who left or moved no longer swell every chart. Every list uses one calm colour with the count and share on each line, Not set in grey, the top 6 with Show more. Status is split into On the team and No longer here. Office/home, male/female and language sit together in one Team mix card; age bands are columns. Clicking any bar still filters every report.'],['🏷️','Who is out: billed only with Pseudo names','With Pseudo names only billed people are listed (non-billed and Team cover are left out). With Real names everyone is listed with a Billed or Non-billed tag, and the title and client headings show how many are billed.']] },
     { v: '3.148.0', items: [['🏷️','Billed / Non-billed in Who is out','With Pseudo names selected, everyone on leave is listed with a green Billed or grey Non-billed tag (billed = on a live, Active seat), and the title and client headings show how many are billed. Non-billed people show "No backup needed". People on Team cover are left out with Pseudo names, as the seat counts as present. With Real names everyone is still listed.']] },
     { v: '3.147.0', items: [['🎯','Clickable rings and a tidier Who is out','Who is out now shows "N employees" and the % beside the title, with Email, Attendance and History & upcoming on the same line. List / By client / By sub client sit on the row below with Pseudo/Real and 2nd line. The Leaves button is gone. On the Overview, click a ring or a legend line to see who is behind it: the others fade, the count shows in the middle, click a name to open the profile, click again or press Esc to clear.']] },
     { v: '3.146.3', items: [['📅', 'No P for days to come', 'In Attendance a blank day now shows P only up to today (ET). Days that haven’t come stay empty (weekends still show WO), in the grid, the profile’s month by month and the Seat grid; filling a new month with P also stops at today.']] },
