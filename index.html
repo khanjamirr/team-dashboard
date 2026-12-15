@@ -16,7 +16,7 @@
 <meta name="apple-mobile-web-app-title" content="Blasters Deck">
 <meta name="application-name" content="Blasters Deck">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<title>Blasters Deck · 3.146.0</title>
+<title>Blasters Deck · 3.146.1</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
 :root {
@@ -13023,7 +13023,7 @@ async function poll() {
 }
 
 /* ============================== filtering ============================== */
-const APP = { title: "Blasters Deck", version: "3.146.0", released: "2026-12-12" };
+const APP = { title: "Blasters Deck", version: "3.146.1", released: "2026-12-12" };
 const BASE_DIMS = { status: "status_column", desig: "designation_column", client: "client_column", mode: "mode_column" };
 const STANDARD_STATUSES = ["Active", "Manager", "OJT", "Bench", "New", "Projected", "Left", "Moved"];
 const TILE_ORDER = ["Active", "Manager", "OJT", "Bench", "New", "Projected"];
@@ -21789,6 +21789,7 @@ window.bdSearch = (() => {
 /* v3.96.0: "What's new" once per person after each update (remembered in the database); again from More or the bell */
 window.bdWhatsNew = (() => {
   const NOTES = [
+    { v: '3.146.1', items: [['📂', 'Sections inside the phone menu', 'On phones the section buttons under the title are gone. Tap the page title: the current page opens with its sections and views listed under it (✓ on where you are); tap › beside any other page to see its sections. A grey line under the title shows where you are, for example Backup report · Seat grid.']] },
     { v: '3.146.0', items: [['📱', 'iPhone-style menu on phones', 'On phones the page title is the menu: tap Today ▾ (or any page name) to jump to another page; a page’s sections sit under the title as a switch or a second ▾. A round + at the bottom right opens Record attendance, Sickroom, Add employee and Email who is out (only what you may use). The bottom tab bar is gone, Today stacks into one column, boxes no longer zoom in Safari and pop-ups slide up as sheets.']] },
     { v: '3.145.3', items: [['⬆️', 'A shorter Today band', 'In the iOS look Customize, the date picker and Day / Week / Month sit at the top right beside the Today title, so the band loses a row and the tiles start higher. On narrower screens they drop below.']] },
     { v: '3.145.2', items: [['🧹', 'A tidier Today band', 'In the iOS look the chips at the top right are gone: today’s date (ET) sits beside the Today title, and Half day is a fourth line in the ring legend. Out and Late were already in the legend.']] },
@@ -24967,7 +24968,7 @@ body.td-side #skPanel { right:auto; left:248px; top:16px; } body.td-side.td-side
   const veil = document.createElement('div'); veil.id = 'mVeil';
   const fab = document.createElement('div'); fab.id = 'mFab';
   let sig = '', popFor = null;
-  const closePop = () => { pop.classList.remove('on'); veil.classList.remove('on'); popFor = null; head.querySelectorAll('.open').forEach(x => x.classList.remove('open')); };
+  const closePop = () => { pop.classList.remove('on', 'tree'); veil.classList.remove('on'); popFor = null; head.querySelectorAll('.open').forEach(x => x.classList.remove('open')); };
   const closeFab = () => fab.classList.remove('open');
   veil.onclick = () => { closePop(); closeFab(); };
   function openPop(anchor, rows, id) {
@@ -24976,6 +24977,36 @@ body.td-side #skPanel { right:auto; left:248px; top:16px; } body.td-side.td-side
     pop.querySelectorAll('button').forEach(b => b.onclick = () => { const r = rows[+b.dataset.i]; closePop(); r.go(); setTimeout(() => { sig = ''; draw(); }, 350); setTimeout(() => { sig = ''; draw(); }, 1000); });
     const rc = anchor.getBoundingClientRect(); pop.style.top = Math.round(rc.bottom + 6) + 'px'; pop.style.left = Math.round(Math.max(12, rc.left - 4)) + 'px';
     pop.classList.add('on'); veil.classList.add('on');
+  }
+  /* v3.146.1: the title menu holds every page and, under each, its sections and views */
+  const expanded = new Set();
+  const after = () => { setTimeout(() => { sig = ''; draw(); }, 350); setTimeout(() => { sig = ''; draw(); }, 1000); };
+  function openTree(anchor, src, cur) {
+    if (popFor === 'pages') { closePop(); return; } closePop(); popFor = 'pages'; anchor.classList.add('open');
+    expanded.clear(); expanded.add(cur);
+    const paint = () => {
+      const rows = []; let html = '';
+      for (const t of src) {
+        const v = t.dataset.view; let gs = null; try { gs = window.tdMenuItems ? tdMenuItems(v) : null; } catch { }
+        const items = gs ? gs.flat() : [], has = items.length > 1, open = has && expanded.has(v), isCur = v === cur;
+        html += `<div class="tp${isCur ? ' on' : ''}"><button type="button" class="tp-go" data-v="${esc2(v)}"><span class="ic">${IC[v] || '•'}</span><span class="l">${esc2(nice(v, label(t)))}</span>${cnt(t) ? `<em>${esc2(cnt(t))}</em>` : ''}</button>${has ? `<button type="button" class="tp-ex${open ? ' open' : ''}" data-v="${esc2(v)}" aria-label="${open ? 'Hide' : 'Show'} the sections of ${esc2(label(t))}" aria-expanded="${open}">›</button>` : ''}</div>`;
+        if (!open) continue;
+        gs.forEach((g, gi) => { if (gi) html += '<hr>'; g.forEach(i => {
+          const on = isCur && i.on, showKids = i.kids && i.kids.length > 1 && (v !== 'settings' || on);
+          html += `<button type="button" class="ts${on && !(showKids && i.kids.some(k => k.on)) ? ' on' : on ? ' in' : ''}" data-v="${esc2(v)}" data-l="${esc2(i.label)}"><span class="l">${esc2(i.label)}</span>${i.badge ? `<em>${esc2(i.badge)}</em>` : ''}${on && !(showKids && i.kids.some(k => k.on)) ? '<span class="ck">✓</span>' : ''}</button>`;
+          if (showKids) i.kids.forEach(k => { const kon = on && k.on; html += `<button type="button" class="tk${kon ? ' on' : ''}" data-v="${esc2(v)}" data-l="${esc2(i.label)}" data-k="${esc2(k.label)}"><span class="l">${esc2(k.label)}</span>${kon ? '<span class="ck">✓</span>' : ''}</button>`; });
+        }); });
+      }
+      pop.innerHTML = html;
+      pop.querySelectorAll('.tp-go').forEach(b => b.onclick = () => { const t = src.find(x => x.dataset.view === b.dataset.v); closePop(); if (t) t.click(); after(); });
+      pop.querySelectorAll('.tp-ex').forEach(b => b.onclick = e => { e.stopPropagation(); const v = b.dataset.v; expanded.has(v) ? expanded.delete(v) : expanded.add(v); const st = pop.scrollTop; paint(); pop.scrollTop = st; });
+      pop.querySelectorAll('.ts').forEach(b => b.onclick = () => { closePop(); if (window.tdMenuGo) tdMenuGo(b.dataset.v, b.dataset.l); after(); });
+      pop.querySelectorAll('.tk').forEach(b => b.onclick = () => { closePop(); if (window.tdMenuGo) tdMenuGo(b.dataset.v, b.dataset.l, b.dataset.k); after(); });
+    };
+    paint();
+    const rc = anchor.getBoundingClientRect(); pop.style.top = Math.round(rc.bottom + 6) + 'px'; pop.style.left = '12px';
+    pop.classList.add('on', 'tree'); veil.classList.add('on');
+    setTimeout(() => pop.querySelector('.ts.on, .tk.on')?.scrollIntoView({ block: 'nearest' }), 30);
   }
   function draw() {
     const on = mq.matches && ios(); document.body.classList.toggle('m-ios', on);
@@ -24992,15 +25023,10 @@ body.td-side #skPanel { right:auto; left:248px; top:16px; } body.td-side.td-side
     const skN = sk && !sk.hidden ? ((sk.querySelector('.sk-n') || {}).textContent || '0').trim() : '';
     const s2 = cur + '|' + src.map(t => t.dataset.view + cnt(t)).join(',') + '|' + JSON.stringify(subs || []) + '|' + (rec && !rec.hidden) + (sk && !sk.hidden) + skN + (qa && !qa.hidden);
     if (s2 !== sig) { sig = s2;
-      const kids = act && act.kids && act.kids.length > 1 ? act.kids : null;
-      const segItems = kids || (flat.length > 1 && flat.length <= 4 && !flat.some(i => i.kids && i.kids.length > 1) ? flat : null);
-      const subLine = flat.length > 1 && (kids || !segItems) && act;
-      head.innerHTML = `<button type="button" class="mh-t" aria-haspopup="menu" aria-label="Switch page: ${esc2(nice(cur, label(curT)))}">${esc2(nice(cur, label(curT)))}<span class="cv" aria-hidden="true">▾</span></button>` +
-        (subLine ? `<button type="button" class="mh-s" aria-haspopup="menu">${esc2(act.label)}<span class="cv" aria-hidden="true">▾</span></button>` : '') +
-        (segItems ? `<div class="mh-seg" role="group">${segItems.map((i, k) => `<button type="button" data-k="${k}" aria-pressed="${i.on ? 'true' : 'false'}">${esc2(i.label)}</button>`).join('')}</div>` : '');
-      head.querySelector('.mh-t').onclick = e => openPop(e.currentTarget, src.map(t => ({ label: nice(t.dataset.view, label(t)), ic: IC[t.dataset.view] || '•', n: cnt(t), on: t === curT, go: () => t.click() })), 'pages');
-      head.querySelector('.mh-s')?.addEventListener('click', e => openPop(e.currentTarget, flat.map(i => ({ label: i.label, n: i.badge, on: i.on, go: () => window.tdMenuGo && tdMenuGo(cur, i.label) })), 'secs'));
-      head.querySelectorAll('.mh-seg button').forEach(b => b.onclick = () => { const i = segItems[+b.dataset.k]; if (window.tdMenuGo) { if (kids) tdMenuGo(cur, act.label, i.label); else tdMenuGo(cur, i.label); } setTimeout(() => { sig = ''; draw(); }, 350); setTimeout(() => { sig = ''; draw(); }, 1000); });
+      const kidOn = act && act.kids ? act.kids.find(k => k.on) : null;
+      const where = act && flat.length > 1 ? act.label + (kidOn ? ' · ' + kidOn.label : '') : '';
+      head.innerHTML = `<button type="button" class="mh-t" aria-haspopup="menu" aria-label="Menu: ${esc2(nice(cur, label(curT)))}">${esc2(nice(cur, label(curT)))}<span class="cv" aria-hidden="true">▾</span></button>` + (where ? `<p class="mh-w">${esc2(where)}</p>` : '');
+      head.querySelector('.mh-t').onclick = e => openTree(e.currentTarget, src, cur);
       /* the + button and its actions (only those this person may use) */
       const A = [];
       if (rec && !rec.hidden) A.push(['rec', '+', 'Record attendance', () => rec.click()]);
@@ -25073,6 +25099,20 @@ body.m-ios #pageSummary#pageSummary#pageSummary#pageSummary.ov { grid-template-c
 body.m-ios #pageSummary#pageSummary#pageSummary #cardAttendance#cardAttendance, body.m-ios #pageSummary#pageSummary#pageSummary #cardLate#cardLate { min-height:0 !important; }
 /* sheets slide up on phones */
 body.m-ios .pdlg, body.m-ios .drawer { border-radius:16px 16px 0 0 !important; }
+
+#mHead .mh-w { margin:0; font-size:15px; color:var(--muted,#8e8e93); }
+#mPop.tree { right:12px; max-height:calc(100vh - 170px); }
+#mPop .tp { display:flex; align-items:stretch; border-bottom:.5px solid var(--ios-sep, rgba(60,60,67,.16)); }
+#mPop .tp .tp-go { flex:1; border-bottom:0 !important; }
+#mPop .tp.on .tp-go { color:var(--accent,#007aff); font-weight:600; }
+#mPop .tp .tp-ex { flex:0 0 52px; min-height:48px; justify-content:center; border-bottom:0 !important; padding:0 !important; font-size:20px; color:var(--muted,#c7c7cc); transition:transform .15s; }
+#mPop .tp .tp-ex.open { transform:rotate(90deg); color:var(--accent,#007aff); }
+#mPop .ts { background:var(--surface-2,#f7f7fa); padding:11px 16px 11px 52px !important; font-size:16px !important; min-height:44px !important; }
+#mPop .ts.in { color:var(--accent,#007aff); font-weight:600; }
+#mPop .tk { background:var(--surface-2,#f7f7fa); padding:9px 16px 9px 70px !important; font-size:15px !important; min-height:40px !important; color:var(--ink-2,#3a3a3c) !important; }
+#mPop .tk.on, #mPop .ts.on { color:var(--accent,#007aff) !important; font-weight:600; }
+#mPop hr { border:0; border-top:.5px solid var(--ios-sep, rgba(60,60,67,.16)); margin:0; }
+#mPop.on ~ #mFab { display:none !important; }
 </style>
 </body>
 </html>
