@@ -16,7 +16,7 @@
 <meta name="apple-mobile-web-app-title" content="Blasters Deck">
 <meta name="application-name" content="Blasters Deck">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<title>Blasters Deck · 3.146.1</title>
+<title>Blasters Deck · 3.146.2</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
 :root {
@@ -13023,7 +13023,7 @@ async function poll() {
 }
 
 /* ============================== filtering ============================== */
-const APP = { title: "Blasters Deck", version: "3.146.1", released: "2026-12-12" };
+const APP = { title: "Blasters Deck", version: "3.146.2", released: "2026-12-12" };
 const BASE_DIMS = { status: "status_column", desig: "designation_column", client: "client_column", mode: "mode_column" };
 const STANDARD_STATUSES = ["Active", "Manager", "OJT", "Bench", "New", "Projected", "Left", "Moved"];
 const TILE_ORDER = ["Active", "Manager", "OJT", "Bench", "New", "Projected"];
@@ -21789,6 +21789,7 @@ window.bdSearch = (() => {
 /* v3.96.0: "What's new" once per person after each update (remembered in the database); again from More or the bell */
 window.bdWhatsNew = (() => {
   const NOTES = [
+    { v: '3.146.2', items: [['🧹', 'No section buttons on phones', 'The section buttons that still showed on phones (the bar under the top icons, Seat roster tabs, Planner and Activities switches, the Settings list) are hidden: sections are only in the title menu now.']] },
     { v: '3.146.1', items: [['📂', 'Sections inside the phone menu', 'On phones the section buttons under the title are gone. Tap the page title: the current page opens with its sections and views listed under it (✓ on where you are); tap › beside any other page to see its sections. A grey line under the title shows where you are, for example Backup report · Seat grid.']] },
     { v: '3.146.0', items: [['📱', 'iPhone-style menu on phones', 'On phones the page title is the menu: tap Today ▾ (or any page name) to jump to another page; a page’s sections sit under the title as a switch or a second ▾. A round + at the bottom right opens Record attendance, Sickroom, Add employee and Email who is out (only what you may use). The bottom tab bar is gone, Today stacks into one column, boxes no longer zoom in Safari and pop-ups slide up as sheets.']] },
     { v: '3.145.3', items: [['⬆️', 'A shorter Today band', 'In the iOS look Customize, the date picker and Day / Week / Month sit at the top right beside the Today title, so the band loses a row and the tiles start higher. On narrower screens they drop below.']] },
@@ -25113,6 +25114,16 @@ body.m-ios .pdlg, body.m-ios .drawer { border-radius:16px 16px 0 0 !important; }
 #mPop .tk.on, #mPop .ts.on { color:var(--accent,#007aff) !important; font-weight:600; }
 #mPop hr { border:0; border-top:.5px solid var(--ios-sep, rgba(60,60,67,.16)); margin:0; }
 #mPop.on ~ #mFab { display:none !important; }
+
+/* v3.146.2: on phones the section buttons live only in the title menu */
+html body.m-ios #pinnedHeader header.top .top-tabs, html body.m-ios .top-tabs { display:none !important; }
+html body.m-ios #pageSettings.tt-set-moved .set-page { grid-template-columns:minmax(0,1fr) !important; }
+html body.m-ios #pageSettings.tt-set-moved .set-page > .set-nav { display:none !important; }
+html body.m-ios #pageSettings.tt-set-moved .set-main > .set-pane > .pl-seg.set-subtabs { display:none !important; }
+html body.m-ios #pageSettings.tt-set-moved .set-main > .set-pane .ppl-tabs[aria-label="People & access"] { display:none !important; }
+html body.m-ios #psnPageHost.tt-moved-seg .psn-tabs { display:none !important; }
+html body.m-ios #plHost .pl-bar.tt-moved-seg > .pl-seg { display:none !important; }
+html body.m-ios #actHost.tt-moved-seg .act-viewseg { display:none !important; }
 </style>
 </body>
 </html>
