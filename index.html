@@ -16,7 +16,7 @@
 <meta name="apple-mobile-web-app-title" content="Blasters Deck">
 <meta name="application-name" content="Blasters Deck">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<title>Blasters Deck · 3.149.0</title>
+<title>Blasters Deck · 3.150.0</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
 :root {
@@ -7098,9 +7098,9 @@ const kv = { get: k => BE.kvGet('att:' + k).catch(() => null), set: (k, v) => BE
 /* The attendance UI lives in one shadow root that the host moves between pages. Mode says which page it is on:
    app = the Attendance page, health = Action center > Attendance data health, reports = Reports > Attendance. */
 const active = () => { try { return S.visible && !document.getElementById('app').hidden; } catch { return false; } };
-const APP_VIEWS = ['grid', 'people', 'hist'];   /* v3.97.3: the billing grid lives only in Backups › Backup report */   /* v3.28: Who's out was retired; its Applications ahead list now lives on the Overview */
+const APP_VIEWS = ['grid', 'agenda', 'people', 'hist'];   /* v3.97.3: the billing grid lives only in Backups › Backup report */   /* v3.28: Who's out was retired; its Applications ahead list now lives on the Overview */
 /* v3.12: Who's out and the grid / People views each need their own right */
-const viewAllowed = v => v === 'bk' ? (!window.PERM || PERM.canBkReport()) : v === 'who' ? can('att.who') : (v === 'grid' || v === 'people' || v === 'hist') ? can('att.grid') : true;
+const viewAllowed = v => v === 'bk' ? (!window.PERM || PERM.canBkReport()) : v === 'who' ? can('att.who') : (v === 'grid' || v === 'agenda' || v === 'people' || v === 'hist') ? can('att.grid') : true;
 const viewOf = () => { if (window.__attStartView) { S.ui.view = window.__attStartView; window.__attStartView = null; } if (S.mode === 'health') return 'health'; if (S.mode === 'reports') return 'reports'; let v = APP_VIEWS.includes(S.ui.view) ? S.ui.view : 'grid'; if (!viewAllowed(v)) v = APP_VIEWS.find(viewAllowed) || v; return v; };
 const CARD_KEY = 'att_card_ui_v1';
 try { const c = JSON.parse(localStorage.getItem(CARD_KEY) || '{}'); for (const k of ['past', 'next']) if (c[k] >= 1 && c[k] <= 180) S.ui.card[k] = c[k]; if (['all', 'approved', 'applied', 'sick', 'unplanned', 'half'].includes(c.kind)) S.ui.card.kind = c.kind; if (['today', 'history'].includes(c.view)) S.ui.card.view = c.view; if (['real', 'pseudo'].includes(c.names)) S.ui.card.names = c.names; } catch { }
@@ -7622,7 +7622,7 @@ function scopeCounts() {
 function shellHtml() {
   if (S.mode === 'reports') return `<div id="view"></div>`;
   const tab = (id, icon, label, extra = '') => `<button class="tab" data-act="nav" data-v="${id}">${ic(icon)}<span>${label}</span>${extra}</button>`;
-  const left = S.mode === 'health' ? `<h2 style="margin:0;font-size:16px">Attendance data health</h2>` : `<nav class="subnav" aria-label="Attendance sections">${can('att.grid') ? tab('grid', 'grid', 'Attendance') + (S.ui.view === 'people' ? tab('people', 'users', 'People') : '') + tab('hist', 'cal', 'History & upcoming') : ''}</nav>`;
+  const left = S.mode === 'health' ? `<h2 style="margin:0;font-size:16px">Attendance data health</h2>` : `<nav class="subnav" aria-label="Attendance sections">${can('att.grid') ? tab('grid', 'grid', 'Attendance') + tab('agenda', 'list', 'Agenda') + (S.ui.view === 'people' ? tab('people', 'users', 'People') : '') + tab('hist', 'cal', 'History & upcoming') : ''}</nav>`;
   return `<div class="topbar">
       ${left}
       <span class="grow"></span>
@@ -8698,7 +8698,333 @@ const HIST_ACTIONS = {
     toast((await copyAttendanceTable(data)) ? 'Copied. Paste into Excel or an email.' : 'The browser blocked copying.');
   },
 };
-const VIEWS = { bk: () => '', hist: histView, reports: reportsView, who: whoView, grid: gridView, people: peopleView, activity: activityView, health: healthView };
+/* ==================== v3.150.0: new Attendance report (Team / Person) and the Agenda view ==================== */
+const NARC = { approved: '#007aff', unplanned: '#ff9500', sick: '#30b0c7', half: '#ffcc00', applied: '#5856d6', late: '#ff2d55', present: '#e3f3e6' };
+const NARL = { approved: 'Approved', unplanned: 'Unplanned', sick: 'Sick', half: 'Half day', applied: 'Pending (LA)', late: 'Late' };
+const narUi = () => S.ui.nar || (S.ui.nar = { mode: 'team', per: 'year', anchor: isoDate(TODAY), person: null, fm: null, list: 'leave', all: false, grp: 'day', from: '', to: '' });
+const narCode = (r, i) => { const v = r.days[i]; return v == null || v === '' ? impliedCode(r.month, i) : up(v).trim(); };
+const narLv = c => c === 'half' ? .5 : (c === 'approved' || c === 'sick' || c === 'unplanned') ? 1 : 0;
+const narPct = (a, b) => b ? (Math.round(a / b * 1000) / 10) : null;
+const narF = n => n == null ? '–' : fmt(n);
+function narRange(u) {
+  const T = new Date(u.anchor + 'T00:00:00Z'), y = T.getUTCFullYear(), m = T.getUTCMonth();
+  if (u.per === 'cycle') { const { start, end } = cycParts(cycOf(T)); return { from: start, to: end, label: bkFmtD(isoDate(start)) + ' – ' + bkFmtD(isoDate(end)) }; }
+  if (u.per === 'month') return { from: new Date(Date.UTC(y, m, 1)), to: new Date(Date.UTC(y, m + 1, 0)), label: MONTHS[m] + ' ' + y };
+  if (u.per === 'quarter') { const q = Math.floor(m / 3); return { from: new Date(Date.UTC(y, q * 3, 1)), to: new Date(Date.UTC(y, q * 3 + 3, 0)), label: 'Q' + (q + 1) + ' ' + y }; }
+  if (u.per === 'custom' && u.from && u.to) { let f = new Date(u.from + 'T00:00:00Z'), t = new Date(u.to + 'T00:00:00Z'); if (f > t) [f, t] = [t, f]; return { from: f, to: t, label: bkFmtD(isoDate(f)) + ' – ' + bkFmtD(isoDate(t)) }; }
+  return { from: new Date(Date.UTC(y, 0, 1)), to: new Date(Date.UTC(y, 11, 31)), label: String(y) };
+}
+function narPrev(R, u) {
+  const len = Math.round((R.to - R.from) / 86400000) + 1;
+  if (u.per === 'year') return { from: new Date(Date.UTC(R.from.getUTCFullYear() - 1, 0, 1)), to: new Date(Date.UTC(R.from.getUTCFullYear() - 1, 11, 31)), label: String(R.from.getUTCFullYear() - 1) };
+  if (u.per === 'month' || u.per === 'quarter') { const k = u.per === 'month' ? 1 : 3, f = new Date(Date.UTC(R.from.getUTCFullYear(), R.from.getUTCMonth() - k, 1)), t = new Date(Date.UTC(R.from.getUTCFullYear(), R.from.getUTCMonth(), 0)); return { from: f, to: t, label: u.per === 'month' ? MONTHS[f.getUTCMonth()] : 'last quarter' }; }
+  if (u.per === 'cycle') { const { start, end } = cycParts(cycOf(addDays(R.from, -1))); return { from: start, to: end, label: 'last cycle' }; }
+  return { from: addDays(R.from, -len), to: addDays(R.from, -1), label: 'the period before' };
+}
+/* one pass over the tracker between two dates: per day, per person, totals. Future days only count as "booked". */
+function narScan(from, to, onlyKey) {
+  const d = D(), days = new Map(), ppl = new Map(), tot = { a: 0, u: 0, s: 0, h: 0, la: 0, lt: 0, lv: 0, wd: 0, bk: 0 };
+  const m0 = Engine.monthSerial(from.getUTCFullYear(), from.getUTCMonth()), m1 = Engine.monthSerial(to.getUTCFullYear(), to.getUTCMonth());
+  for (const ms of d.months) {
+    if (ms < m0 || ms > m1) continue; const dim = Engine.daysInMonth(ms), seen = new Set();
+    for (const r of d.byMonth.get(ms) || []) {
+      const k = personKey(r.name); if (seen.has(k) || (onlyKey && k !== onlyKey)) continue; seen.add(k);
+      let p = ppl.get(k); if (!p) ppl.set(k, p = { key: k, name: r.name.trim(), r, a: 0, u: 0, s: 0, h: 0, la: 0, lt: 0, lv: 0, wd: 0, recs: [] }); p.r = r;
+      for (let i = 0; i < dim; i++) {
+        const dt = dateOf(ms, i); if (dt < from || dt > to || !trackedOn(r, i)) continue;
+        const code = narCode(r, i), c = catOf(code); if (!code || !c || c === 'off' || c === 'na' || c === 'moved' || c === 'unknown') continue;
+        const iso = isoDate(dt), fut = dt > TODAY; let x = days.get(iso); if (!x) days.set(iso, x = { dt, a: 0, u: 0, s: 0, h: 0, la: 0, lt: 0, n: 0, fut });
+        x.n++; const lv = narLv(c);
+        if (c === 'approved') x.a++; else if (c === 'unplanned') x.u++; else if (c === 'sick') x.s++; else if (c === 'half') x.h++; else if (c === 'applied') x.la++; else if (c === 'late') x.lt++;
+        p.recs.push({ dt, iso, code, c, fut });
+        if (fut) { if (lv) tot.bk += lv; continue; }
+        p.wd++; tot.wd++; p.lv += lv; tot.lv += lv;
+        if (c === 'approved') { p.a++; tot.a++; } else if (c === 'unplanned') { p.u++; tot.u++; } else if (c === 'sick') { p.s++; tot.s++; } else if (c === 'half') { p.h += .5; tot.h += .5; } else if (c === 'applied') { p.la++; tot.la++; } else if (c === 'late') { p.lt++; tot.lt++; }
+      }
+    }
+  }
+  for (const p of ppl.values()) p.recs.sort((a, b) => a.dt - b.dt);
+  return { days, ppl, tot, heads: [...ppl.values()].filter(p => p.wd > 0).length };
+}
+/* stretches of leave in a row (non-working days do not break them) */
+function narRuns(recs) {
+  const out = []; let cur = null;
+  for (const x of recs) { const lv = narLv(x.c); if (lv) { if (!cur) out.push(cur = { from: x.dt, to: x.dt, days: 0, cats: new Set(), fut: x.fut }); cur.to = x.dt; cur.days += lv; cur.cats.add(x.c); } else cur = null; }
+  return out;
+}
+function narSeason() {
+  const d = D(), by = Array.from({ length: 12 }, () => ({ lv: 0, heads: 0 }));
+  for (const ms of d.months) { if (ms >= TODAY_MS) continue; const rows = d.byMonth.get(ms) || [], dim = Engine.daysInMonth(ms), mi = Engine.serialToDate(ms).getUTCMonth(); let lv = 0;
+    for (const r of rows) for (let i = 0; i < dim; i++) { if (dateOf(ms, i) > TODAY) break; lv += narLv(catOf(r.days[i])); }
+    if (rows.length) { by[mi].lv += lv / rows.length; by[mi].heads++; } }
+  const avg = by.map((x, i) => ({ i, v: x.heads ? Math.round(x.lv / x.heads * 10) / 10 : null })).filter(x => x.v != null);
+  return avg;
+}
+function narCss() {
+  if (ROOT.getElementById('nar150')) return; const st = document.createElement('style'); st.id = 'nar150'; st.textContent = `
+.nar{--ink:#1c1c1e;--mut:#8e8e93;--bg2:#f2f2f7;font-size:14px;color:var(--ink)}
+.nar .top{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 14px}
+.nar .ttl{font-size:22px;font-weight:750;letter-spacing:-.3px;margin-right:6px}
+.nar .grow{flex:1}
+.nar-seg{display:inline-flex;background:#e5e5ea;border-radius:9px;padding:2px;flex:none}
+.nar-seg button{border:0;background:none;font:inherit;font-size:13px;font-weight:600;padding:6px 11px;border-radius:7px;color:#3a3a3c;cursor:pointer;white-space:nowrap}
+.nar-seg button[aria-pressed="true"]{background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.12);color:var(--ink)}
+.nar-pill{border:0;background:#fff;border-radius:9px;padding:7px 11px;font:inherit;font-size:13px;font-weight:600;color:#3a3a3c;box-shadow:0 0 0 1px #e5e5ea;cursor:pointer}
+.nar input[type=date],.nar select{font:inherit;font-size:13px;border:0;border-radius:9px;padding:6px 9px;box-shadow:0 0 0 1px #e5e5ea;background:#fff}
+.nar-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:14px}
+.nar-k{background:var(--surface,#fff);border-radius:14px;padding:14px 16px;box-shadow:0 0 0 1px rgba(0,0,0,.04)}
+.nar-k small{display:block;color:var(--mut);font-size:12px;font-weight:600}.nar-k strong{font-size:26px;font-weight:750;letter-spacing:-.5px}.nar-k em{font-style:normal;color:var(--mut);font-size:12px;margin-left:6px}
+.nar-k .d{font-size:12px;font-weight:700;margin-top:6px;color:var(--mut)}.nar .good{color:#1a7f37}.nar .bad{color:#d70015}
+.nar-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.nar-c{background:var(--surface,#fff);border-radius:16px;padding:16px 18px;box-shadow:0 0 0 1px rgba(0,0,0,.04);min-width:0}.nar-c.w2{grid-column:span 2}.nar-c.w3{grid-column:1/-1}
+.nar-c h3{margin:0 0 4px;font-size:15px;font-weight:700;display:flex;align-items:center;gap:8px;flex-wrap:wrap}.nar-c h3 .n{color:var(--mut);font-weight:600;font-size:12px}.nar-c h3 .r{margin-left:auto}
+.nar-lg{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;color:#3a3a3c;font-weight:500}.nar-lg span{white-space:nowrap}.nar-lg span:before{content:"";display:inline-block;width:9px;height:9px;border-radius:3px;background:var(--c);margin-right:5px;vertical-align:-1px}
+.nar-cols{display:flex;align-items:flex-end;gap:10px;height:210px;margin-top:10px;border-bottom:1px solid #eceef1}
+.nar-col{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;cursor:pointer;border-radius:10px 10px 0 0;min-width:0}
+.nar-col:hover{background:#f7f7f9}.nar-col.on{background:#eef5ff}
+.nar-col .stk{width:58%;max-width:70px;display:flex;flex-direction:column-reverse;border-radius:6px 6px 0 0;overflow:hidden}.nar-col .stk i{display:block}
+.nar-col b{font-size:12px;margin-bottom:3px}.nar-col .rt{font-size:11px;color:var(--mut);margin-bottom:1px}.nar-col.fut .stk{opacity:.3}
+.nar-xl{display:flex;gap:10px;padding-top:6px}.nar-xl span{flex:1;text-align:center;font-size:12px;color:var(--mut)}.nar-xl span.on{color:#007aff;font-weight:700}
+.nar-days{display:flex;align-items:flex-end;gap:3px;height:130px;margin-top:10px}
+.nar-days>div{flex:1;display:flex;flex-direction:column-reverse;border-radius:3px 3px 0 0;overflow:hidden;min-width:0}.nar-days>div.we{background:#f5f5f7;height:100%!important}.nar-days>div.fut{opacity:.35}.nar-days i{display:block}
+.nar-dx{display:flex;gap:3px;font-size:9.5px;color:var(--mut);margin-top:4px}.nar-dx span{flex:1;text-align:center;min-width:0;overflow:hidden}.nar-dx span.on{color:#007aff;font-weight:700}
+.nar-note{background:#fff8e6;border-radius:10px;padding:8px 12px;font-size:12.5px;color:#7a5b00;margin-top:12px}
+.nar-r{display:grid;grid-template-columns:minmax(80px,40%) 1fr 44px 42px;align-items:center;gap:10px;padding:5px 4px;font-size:13px}
+.nar-r .t{height:8px;background:var(--bg2);border-radius:4px;overflow:hidden}.nar-r .t i{display:block;height:100%;border-radius:4px}
+.nar-r .v{text-align:right;font-weight:700}.nar-r .p{text-align:right;color:var(--mut);font-size:12px}
+.nar-cap{font-size:12px;font-weight:700;color:var(--mut);margin:14px 0 4px 2px;text-transform:uppercase;letter-spacing:.4px}
+.nar-pr{display:grid;grid-template-columns:30px minmax(0,1fr) 34% 34px 92px;gap:10px;align-items:center;padding:7px 4px;border-bottom:1px solid #f2f2f7;font-size:13px;cursor:pointer;border-radius:8px}
+.nar-pr:hover{background:#f7f7f9}.nar-av{width:30px;height:30px;border-radius:50%;background:#e5e5ea;font-size:11px;font-weight:700;display:grid;place-items:center;color:#3a3a3c}
+.nar-pr .nm{min-width:0}.nar-pr .nm b{display:block;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.nar-pr small{display:block;color:var(--mut);font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nar-bar{height:8px;border-radius:4px;display:flex;overflow:hidden;background:var(--bg2)}.nar-bar i{display:block}
+.nar-tag{font-size:11px;font-weight:700;border-radius:6px;padding:2px 7px;white-space:nowrap;justify-self:end;background:#eceef1;color:#5f6368}.nar-tag.red{background:#fde8e7;color:#b42318}
+.nar-more{border:0;background:none;color:#007aff;font:inherit;font-size:12.5px;font-weight:600;margin:8px 4px 0;padding:0;cursor:pointer}
+.nar-wk{display:flex;gap:10px;align-items:flex-end;height:130px;margin-top:10px}.nar-wk div{flex:1;text-align:center;font-size:12px;color:var(--mut)}.nar-wk i{display:block;background:#007aff;border-radius:5px 5px 0 0;margin:0 auto 4px;width:60%}.nar-wk i.hi{background:#ff9500}.nar-wk b{display:block;color:var(--ink);font-size:12px;margin-bottom:3px}
+.nar-ph{display:flex;align-items:center;gap:14px;background:var(--surface,#fff);border-radius:16px;padding:14px 18px;margin-bottom:14px;box-shadow:0 0 0 1px rgba(0,0,0,.04)}
+.nar-ph .big{width:50px;height:50px;border-radius:50%;background:#dbe9ff;color:#0a58ca;font-weight:750;font-size:17px;display:grid;place-items:center}.nar-ph h2{margin:0;font-size:19px}.nar-ph small{color:var(--mut);font-size:13px}
+.nar-yr{display:grid;grid-template-columns:repeat(6,auto);justify-content:space-between;gap:16px 10px;margin-top:10px}
+.nar-mo h5{margin:0 0 5px;font-size:12px;color:#3a3a3c}.nar-mo .g{display:grid;grid-template-columns:repeat(7,18px);grid-auto-rows:18px;gap:3px}.nar-mo .g i{display:block;border-radius:4px;background:#e3f3e6}
+.nar-mo .g i.e{background:transparent}.nar-mo .g i.w{background:#f2f2f7}.nar-mo .g i.f{background:#fafafa;box-shadow:inset 0 0 0 1px #f0f0f3}.nar-mo .g i.x{background:transparent;box-shadow:inset 0 0 0 1px #eee}
+.nar-li{display:grid;grid-template-columns:minmax(150px,auto) 1fr 64px;gap:10px;padding:8px 4px;border-bottom:1px solid #f2f2f7;font-size:13px;align-items:center}
+.nar-ty{font-size:11px;font-weight:700;border-radius:6px;padding:2px 7px;justify-self:start}
+.nar-empty{color:var(--mut);padding:20px 4px;text-align:center}
+@media(max-width:1100px){.nar-grid{grid-template-columns:1fr}.nar-c.w2,.nar-c.w3{grid-column:auto}.nar-yr{grid-template-columns:repeat(3,auto)}}
+/* agenda */
+.ag-wrap{display:grid;grid-template-columns:290px minmax(0,1fr);gap:14px;align-items:start}
+.ag-side{display:flex;flex-direction:column;gap:14px;position:sticky;top:8px}
+.ag-strip{display:flex;gap:4px;margin-top:10px}.ag-sd{flex:1;text-align:center;border-radius:10px;padding:6px 0 4px;display:flex;flex-direction:column;align-items:center;height:96px;cursor:pointer;border:0;background:none;font:inherit}
+.ag-sd:hover{background:#f2f2f7}.ag-sd small{color:var(--mut);font-size:11px}.ag-sd b{font-size:15px;margin-bottom:auto}.ag-sd i{display:block;width:10px;background:#ff9500;border-radius:3px}.ag-sd em{font-style:normal;font-size:11px;color:var(--mut);height:14px}
+.ag-sd.on{background:#007aff}.ag-sd.on small,.ag-sd.on b,.ag-sd.on em{color:#fff}.ag-sd.on i{background:#fff}.ag-sd.we b{color:#c7c7cc}.ag-sd.tdy:not(.on) b{color:#007aff}
+.ag-fl label{display:flex;align-items:center;gap:8px;font-size:13px;padding:5px 2px;cursor:pointer}.ag-fl label i{width:10px;height:10px;border-radius:3px;display:inline-block}.ag-fl label b{margin-left:auto;color:var(--mut);font-weight:600}
+.ag-list{background:var(--surface,#fff);border-radius:16px;box-shadow:0 0 0 1px rgba(0,0,0,.04);overflow:hidden}
+.ag-day{display:grid;grid-template-columns:150px minmax(0,1fr);border-bottom:1px solid #f2f2f7;padding:12px 18px;scroll-margin-top:80px}
+.ag-day.tdy{background:linear-gradient(90deg,#f2f7ff,transparent 45%)}.ag-day.sel{box-shadow:inset 3px 0 0 #007aff}
+.ag-dd{display:flex;align-items:baseline;gap:6px}.ag-dw{font-size:13px;color:var(--mut);font-weight:600}.ag-dn{font-size:28px;font-weight:750;letter-spacing:-.5px}.ag-mo{font-size:13px;color:var(--mut)}
+.ag-day.tdy .ag-dn,.ag-day.tdy .ag-dw{color:#007aff}
+.ag-tg{font-size:12px;font-weight:700;color:#007aff;margin:2px 0 6px}.ag-sts{display:flex;flex-direction:column;gap:2px;font-size:12px;font-weight:700}
+.ag-r{display:grid;grid-template-columns:30px minmax(0,1.2fr) 50px minmax(0,1fr) auto;gap:12px;align-items:center;padding:6px 8px;border-radius:10px}
+.ag-r:hover{background:#f7f7f9}.ag-nm{min-width:0;cursor:pointer}.ag-nm b{display:block;font-size:13.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ag-nm small{display:block;color:var(--mut);font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ag-cd{font-size:11.5px;font-weight:750;border-radius:7px;padding:3px 0;text-align:center}
+.ag-wt{font-size:13px;color:#3a3a3c;min-width:0}
+.ag-rt{justify-self:end;font-size:11.5px;font-weight:700;border-radius:99px;padding:3px 10px;white-space:nowrap;border:0;font-family:inherit}
+.ag-rt.ok{background:#e3f4e8;color:#1a7f37}.ag-rt.gr{background:#eceef1;color:#5f6368}.ag-rt.tc{background:#e5edff;color:#1d4ed8}.ag-rt.bad{background:#fde8e7;color:#b42318}.ag-rt.lt{background:#ffe0e6;color:#c2185b}.ag-rt.act{background:#007aff;color:#fff}
+button.ag-rt{cursor:pointer}
+.ag-foot{font-size:12.5px;color:#007aff;font-weight:600;padding:6px 8px 0;border:0;background:none;font-family:inherit;cursor:pointer;display:block}
+.ag-none{color:var(--mut);font-size:13px;padding:8px}
+@media(max-width:900px){.ag-wrap{grid-template-columns:1fr}.ag-side{position:static}.ag-day{grid-template-columns:1fr}.ag-r{grid-template-columns:30px minmax(0,1fr) 46px;}.ag-wt{grid-column:2/4}.ag-rt{grid-column:2/4;justify-self:start}}
+`; ROOT.appendChild(st);
+}
+function narBind(b, v) {
+  const u = narUi();
+  if (b === 'nar-person') { u.person = v; u.mode = 'person'; }
+  else if (b === 'nar-from') { u.from = v; u.per = 'custom'; } else if (b === 'nar-to') { u.to = v; u.per = 'custom'; }
+  render();
+}
+const NAR_ACT = {
+  mode(el) { narUi().mode = el.dataset.v; }, per(el) { const u = narUi(); u.per = el.dataset.v; u.fm = null; if (u.per === 'custom' && !u.from) { const R = narRange({ ...u, per: 'month' }); u.from = isoDate(R.from); u.to = isoDate(R.to); } },
+  step(el) { const u = narUi(), k = +el.dataset.v, T = new Date(u.anchor + 'T00:00:00Z'); u.fm = null;
+    if (u.per === 'year') u.anchor = isoDate(new Date(Date.UTC(T.getUTCFullYear() + k, T.getUTCMonth(), 1)));
+    else if (u.per === 'quarter') u.anchor = isoDate(new Date(Date.UTC(T.getUTCFullYear(), T.getUTCMonth() + 3 * k, 1)));
+    else if (u.per === 'month') u.anchor = isoDate(new Date(Date.UTC(T.getUTCFullYear(), T.getUTCMonth() + k, 1)));
+    else if (u.per === 'cycle') { const R = narRange(u); u.anchor = isoDate(k < 0 ? addDays(R.from, -1) : addDays(R.to, 1)); } },
+  today() { const u = narUi(); u.anchor = isoDate(TODAY); u.fm = null; },
+  fm(el) { narUi().fm = +el.dataset.v; }, list(el) { narUi().list = el.dataset.v; }, all() { const u = narUi(); u.all = !u.all; }, grp(el) { narUi().grp = el.dataset.v; },
+  person(el) { const u = narUi(); u.person = el.dataset.k; u.mode = 'person'; window.scrollTo({ top: 0, behavior: 'smooth' }); },
+  profile(el) { try { const p = D().people.get(el.dataset.k); const w = p && rosterOfPerson(p); if (w && window.tdProfile) window.tdProfile(w.row); else navTo('people', el.dataset.k); } catch { navTo('people', el.dataset.k); } },
+  classic() { const u = narUi(); u.classic = !u.classic; }
+};
+function narView() {
+  narCss(); const u = narUi(); if (u.classic) return `<div style="margin:0 0 10px"><button class="nar-pill" data-act="nar" data-f="classic" style="font-size:12px">← Back to the new report</button></div>` + reportsView();
+  const R = narRange(u), d = D(); if (!d.months.length) return `<div class="card"><div class="empty">No attendance yet.</div></div>`;
+  const seg = (f, cur, opts) => `<span class="nar-seg">${opts.map(([v, l]) => `<button type="button" data-act="nar" data-f="${f}" data-v="${v}" aria-pressed="${cur === v}">${l}</button>`).join('')}</span>`;
+  const sc = narScan(R.from, R.to), pv0 = narScan(narPrev(R, u).from, narPrev(R, u).to), pv = pv0.tot.wd ? pv0 : null, PL = narPrev(R, u).label;
+  const people = [...sc.ppl.values()].filter(p => p.wd > 0 || p.recs.length).sort((a, b) => a.name.localeCompare(b.name));
+  if (u.mode === 'person' && (!u.person || !sc.ppl.has(u.person))) { const top = people.slice().sort((a, b) => b.lv - a.lv)[0]; u.person = u.person && d.people.has(u.person) ? u.person : top ? top.key : null; }
+  const personSel = u.mode === 'person' ? `<select data-bind="nar-person" aria-label="Person" style="max-width:260px">${[...d.people.values()].sort((a, b) => a.name.localeCompare(b.name)).map(p => `<option value="${esc(p.key)}"${p.key === u.person ? ' selected' : ''}>${esc(p.name)}</option>`).join('')}</select>` : '';
+  const custom = u.per === 'custom' ? `<input type="date" data-bind="nar-from" value="${esc(u.from)}"> – <input type="date" data-bind="nar-to" value="${esc(u.to)}">` : `<button class="nar-pill" data-act="nar" data-f="step" data-v="-1" aria-label="Previous">‹</button><b style="font-size:13px;min-width:90px;text-align:center">${esc(R.label)}</b><button class="nar-pill" data-act="nar" data-f="step" data-v="1" aria-label="Next">›</button>${R.from <= TODAY && R.to >= TODAY ? '' : `<button class="nar-pill" data-act="nar" data-f="today" style="color:#007aff">Today</button>`}`;
+  const top = `<div class="top">${seg('mode', u.mode, [['team', 'Team'], ['person', 'Person']])}${personSel}<span class="grow"></span>${seg('per', u.per, [['cycle', 'Cycle (26–25)'], ['month', 'Month'], ['quarter', 'Quarter'], ['year', 'Year'], ['custom', 'Custom']])}${custom}</div>`;
+  const body = u.mode === 'person' && u.person ? narPerson(u, R, sc, d) : narTeam(u, R, sc, pv, PL);
+  return `<div class="nar">${top}${body}<div style="margin-top:14px;text-align:right"><button class="nar-more" data-act="nar" data-f="classic">Open the older attendance report ›</button></div></div>`;
+}
+function narDelta(cur, old, unit, goodUp, label) {
+  if (cur == null || old == null || !isFinite(cur - old)) return `<div class="d">&nbsp;</div>`; const x = Math.round((cur - old) * 10) / 10;
+  if (!x) return `<div class="d">same as ${esc(label)}</div>`; const good = goodUp ? x > 0 : x < 0;
+  return `<div class="d ${good ? 'good' : 'bad'}">${x > 0 ? '▲' : '▼'} ${fmt(Math.abs(x))}${unit} vs ${esc(label)}</div>`;
+}
+const narTile = (lab, big, note, delta) => `<div class="nar-k"><small>${lab}</small><div><strong>${big}</strong><em>${note}</em></div>${delta}</div>`;
+function narMonthCols(u, Y, sc, onlyKey) {
+  const R = narRange(u), cols = [], xl = [];
+  const mx = Math.max(1, ...Array.from({ length: 12 }, (_, m) => { let s = 0; for (const x of sc.days.values()) if (x.dt.getUTCMonth() === m && x.dt.getUTCFullYear() === Y) s += x.a + x.u + x.s + x.h * .5; return s; }));
+  for (let m = 0; m < 12; m++) {
+    let a = 0, uu = 0, s = 0, hh = 0, n = 0, fut = true;
+    for (const x of sc.days.values()) { if (x.dt.getUTCMonth() !== m || x.dt.getUTCFullYear() !== Y) continue; a += x.a; uu += x.u; s += x.s; hh += x.h * .5; if (!x.fut) { n += x.n; fut = false; } }
+    const tot = a + uu + s + hh, rate = n ? narPct(n - tot, n) : null, mFrom = new Date(Date.UTC(Y, m, 1)), mTo = new Date(Date.UTC(Y, m + 1, 0));
+    const on = u.fm != null ? u.fm === m : (mFrom <= R.to && mTo >= R.from && (u.per !== 'year' || (TODAY >= mFrom && TODAY <= mTo) || (R.to < TODAY && m === 11) || (R.from > TODAY && m === 0)));
+    const H = 150, seg = [[a, NARC.approved], [uu, NARC.unplanned], [s, NARC.sick], [hh, NARC.half]].filter(x => x[0]).map(([v, c]) => `<i style="height:${Math.max(1, v / mx * H)}px;background:${c}"></i>`).join('');
+    cols.push(`<div class="nar-col${on ? ' on' : ''}${fut && tot ? ' fut' : ''}" data-act="nar" data-f="fm" data-v="${m}" title="${MONTHS[m]} ${Y}: ${fmt(tot)} leave days${rate != null && !onlyKey ? ' · ' + rate + '% attendance' : ''} · click to see it day by day">${rate != null && !onlyKey ? `<span class="rt">${rate}%</span>` : ''}<b>${tot ? fmt(tot) : '–'}</b><div class="stk">${seg}</div></div>`);
+    xl.push(`<span class="${on ? 'on' : ''}">${MONTHS[m]}</span>`);
+  }
+  return `<div class="nar-cols">${cols.join('')}</div><div class="nar-xl">${xl.join('')}</div>`;
+}
+function narTeam(u, R, sc, pv, PL) {
+  const t = sc.tot, P = pv ? pv.tot : {}, rate = narPct(t.wd - t.lv, t.wd), prate = pv ? narPct(P.wd - P.lv, P.wd) : null, heads = sc.heads || 1;
+  const unS = t.lv ? Math.round(t.u / t.lv * 100) : null, punS = P.lv ? Math.round(P.u / P.lv * 100) : null;
+  const ppl = [...sc.ppl.values()].filter(p => p.wd > 0), perfect = ppl.filter(p => !p.lv).length;
+  const kpis = `<div class="nar-kpis">${narTile('Attendance rate', rate == null ? '–' : rate + '%', esc(R.label), narDelta(rate, prate, ' pts', true, PL))}${narTile('Leave days', narF(t.lv), fmt(t.lv / heads) + ' per person', narDelta(t.lv, pv ? P.lv : null, '', false, PL))}${narTile('Unplanned', unS == null ? '–' : unS + '%', 'of all leave', narDelta(unS, punS, ' pts', false, PL))}${narTile('Late marks', narF(t.lt), fmt(t.lt / heads) + ' per person', narDelta(t.lt, pv ? P.lt : null, '', false, PL))}${narTile('Perfect attendance', String(perfect), 'people, no leave', `<div class="d">of ${ppl.length} tracked${t.bk ? ' · ' + fmt(t.bk) + ' days booked ahead' : ''}</div>`)}</div>`;
+  /* month by month for the year of the period */
+  const Y = (u.fm != null || u.per === 'year' ? R.from : R.to).getUTCFullYear(), yFrom = new Date(Date.UTC(Y, 0, 1)), yTo = new Date(Date.UTC(Y, 11, 31));
+  const ys = u.per === 'year' ? sc : narScan(yFrom, yTo);
+  const lg = `<span class="r nar-lg">${['approved', 'unplanned', 'sick', 'half'].map(k => `<span style="--c:${NARC[k]}">${NARL[k]}</span>`).join('')}</span>`;
+  const mbm = `<div class="nar-c w3"><h3>Month by month <span class="n">${Y} · leave days by type · attendance rate above each month · click a month to see it day by day</span>${lg}</h3>${narMonthCols(u, Y, ys)}</div>`;
+  /* day by day: the chosen month, the cycle, or the month of today */
+  let dFrom, dTo; if (u.fm != null) { dFrom = new Date(Date.UTC(Y, u.fm, 1)); dTo = new Date(Date.UTC(Y, u.fm + 1, 0)); } else if (u.per === 'cycle' || u.per === 'month' || (u.per === 'custom' && (R.to - R.from) / 864e5 < 45)) { dFrom = R.from; dTo = R.to; } else { const T = TODAY >= R.from && TODAY <= R.to ? TODAY : R.to; dFrom = new Date(Date.UTC(T.getUTCFullYear(), T.getUTCMonth(), 1)); dTo = new Date(Date.UTC(T.getUTCFullYear(), T.getUTCMonth() + 1, 0)); }
+  const ds = dFrom >= R.from && dTo <= R.to ? sc : narScan(dFrom, dTo);
+  const dayList = []; for (let t2 = dFrom; t2 <= dTo; t2 = addDays(t2, 1)) dayList.push(t2);
+  let bars, xs; const val = x => x ? x.a + x.u + x.s + x.h * .5 : 0;
+  if (u.grp === 'week') { const wks = []; for (const dt of dayList) { const k = isoDate(addDays(dt, -((dt.getUTCDay() + 6) % 7))); let w = wks.find(x => x.k === k); if (!w) wks.push(w = { k, dt, a: 0, u: 0, s: 0, h: 0, fut: true }); const x = ds.days.get(isoDate(dt)); if (x) { w.a += x.a; w.u += x.u; w.s += x.s; w.h += x.h; if (!x.fut) w.fut = false; } }
+    const mx = Math.max(1, ...wks.map(val)); bars = wks.map(w => `<div class="${w.fut ? 'fut' : ''}" title="Week of ${bkFmtD(w.k)}: ${fmt(val(w))} leave days" style="height:${val(w) / mx * 120}px">${[[w.a, 'approved'], [w.u, 'unplanned'], [w.s, 'sick'], [w.h * .5, 'half']].filter(x => x[0]).map(([v, k]) => `<i style="height:${v / mx * 120}px;background:${NARC[k]}"></i>`).join('')}</div>`).join(''); xs = wks.map(w => `<span>${bkFmtD(w.k)}</span>`).join('');
+  } else { const mx = Math.max(1, ...dayList.map(dt => val(ds.days.get(isoDate(dt)))));
+    bars = dayList.map(dt => { const x = ds.days.get(isoDate(dt)), we = dt.getUTCDay() % 6 === 0; if (we && !val(x)) return '<div class="we"></div>'; const v = val(x); return `<div class="${x && x.fut ? 'fut' : ''}" title="${shortDay(dt)}: ${fmt(v)} out${x && x.lt ? ' · ' + x.lt + ' late' : ''}" style="height:${v / mx * 120}px">${x ? [[x.a, 'approved'], [x.u, 'unplanned'], [x.s, 'sick'], [x.h * .5, 'half']].filter(y => y[0]).map(([vv, k]) => `<i style="height:${vv / mx * 120}px;background:${NARC[k]}"></i>`).join('') : ''}</div>`; }).join('');
+    xs = dayList.map(dt => `<span class="${dt.getTime() === TODAY.getTime() ? 'on' : ''}">${dt.getUTCDate()}</span>`).join(''); }
+  const wdays = dayList.filter(dt => dt.getUTCDay() % 6 && dt <= TODAY), outs = wdays.map(dt => ({ dt, v: val(ds.days.get(isoDate(dt))) })), busiest = outs.reduce((m, x) => x.v > (m ? m.v : -1) ? x : m, null), avg = outs.length ? outs.reduce((a, x) => a + x.v, 0) / outs.length : 0;
+  const ahead = dayList.filter(dt => dt > TODAY && val(ds.days.get(isoDate(dt))) > 0).length;
+  const dLabel = u.fm != null || u.per !== 'cycle' ? MONTHS[dFrom.getUTCMonth()] + ' ' + dFrom.getUTCFullYear() : R.label;
+  const dbd = `<div class="nar-c w2"><h3>${esc(dLabel)} · ${u.grp === 'week' ? 'week by week' : 'day by day'} <span class="n">people out</span><span class="r">${`<span class="nar-seg"><button type="button" data-act="nar" data-f="grp" data-v="day" aria-pressed="${u.grp !== 'week'}">Day</button><button type="button" data-act="nar" data-f="grp" data-v="week" aria-pressed="${u.grp === 'week'}">Week</button></span>`}</span></h3>
+    <div class="nar-days">${bars}</div><div class="nar-dx">${xs}</div>
+    ${busiest && busiest.v ? `<div class="nar-note">💡 Busiest day: <b>${shortDay(busiest.dt)}</b> (${fmt(busiest.v)} out). Average <b>${fmt(avg)}</b> out per working day.${ahead ? ` Leave already booked on <b>${ahead}</b> day${ahead === 1 ? '' : 's'} ahead.` : ''}</div>` : ''}</div>`;
+  /* types and lengths */
+  const types = [['approved', t.a], ['unplanned', t.u], ['sick', t.s], ['half', t.h], ['applied', t.la]], tmx = Math.max(1, ...types.map(x => x[1])), tsum = t.lv + t.la;
+  const runs = ppl.flatMap(p => narRuns(p.recs.filter(x => !x.fut))), b1 = runs.filter(r => r.days <= 1).length, b2 = runs.filter(r => r.days > 1 && r.days <= 3).length, b4 = runs.filter(r => r.days > 3).length, rmx = Math.max(1, b1, b2, b4), rs = runs.length || 1;
+  const row = (l, v, mx, tt, c, p) => `<div class="nar-r"><span>${l}</span><span class="t"><i style="width:${v / mx * 100}%;background:${c}"></i></span><span class="v">${fmt(v)}</span><span class="p">${p != null ? p : tt ? Math.round(v / tt * 100) + '%' : ''}</span></div>`;
+  const typ = `<div class="nar-c"><h3>By leave type <span class="n">${fmt(t.lv)} days</span></h3>${types.map(([k, v]) => row(NARL[k], v, tmx, tsum, NARC[k])).join('')}
+    <div class="nar-cap">How long each leave lasts</div>${row('1 day', b1, rmx, rs, '#8e8e93')}${row('2–3 days', b2, rmx, rs, '#8e8e93')}${row('4+ days', b4, rmx, rs, '#8e8e93')}</div>`;
+  /* people */
+  const key = u.list === 'unpl' ? p => p.u : u.list === 'late' ? p => p.lt : p => p.lv;
+  const sorted = ppl.slice().sort((a, b) => key(b) - key(a) || a.name.localeCompare(b.name)).filter(p => key(p) > 0), shown = u.all ? sorted : sorted.slice(0, 6), pmx = Math.max(1, ...sorted.map(key));
+  const sub = p => { const w = rowRoster(p.r); return [clientGroup(p.r.client), w ? gs(w, 'designation_column') : ''].filter(Boolean).join(' · '); };
+  const ini = n => n.trim().split(/\s+/).slice(0, 2).map(x => x[0]).join('').toUpperCase();
+  const prow = p => { const un = p.lv ? Math.round(p.u / p.lv * 100) : 0, w = key(p) / pmx * 100;
+    const bar = u.list === 'late' ? `<i style="flex:1;background:${NARC.late}"></i>` : [[p.a, 'approved'], [p.u, 'unplanned'], [p.s, 'sick'], [p.h, 'half']].filter(x => x[0]).map(([v, k]) => `<i style="flex:${v};background:${NARC[k]}"></i>`).join('');
+    return `<div class="nar-pr" data-act="nar" data-f="person" data-k="${esc(p.key)}" title="Open ${esc(p.name)}’s attendance"><span class="nar-av">${esc(ini(p.name))}</span><span class="nm"><b>${esc(p.name)}</b><small>${esc(sub(p))}</small></span><span class="nar-bar" style="width:${Math.max(4, w)}%">${bar}</span><b style="text-align:right">${fmt(key(p))}</b>${u.list === 'late' ? `<span class="nar-tag">${p.wd ? Math.round(p.lt / p.wd * 100) : 0}% of days</span>` : `<span class="nar-tag${un >= 40 ? ' red' : ''}">${un}% unpl.</span>`}</div>`; };
+  const pc = `<div class="nar-c w2"><h3>People <span class="n">click a name to open their attendance</span><span class="r nar-seg">${[['leave', 'Most leave'], ['unpl', 'Most unplanned'], ['late', 'Most late']].map(([v, l]) => `<button type="button" data-act="nar" data-f="list" data-v="${v}" aria-pressed="${(u.list || 'leave') === v}">${l}</button>`).join('')}</span></h3>
+    ${shown.length ? shown.map(prow).join('') : '<div class="nar-empty">Nobody in this period.</div>'}${sorted.length > 6 ? `<button class="nar-more" data-act="nar" data-f="all">${u.all ? 'Show fewer ‹' : 'Show all ' + sorted.length + ' ›'}</button>` : ''}</div>`;
+  /* weekday + season */
+  const wk = [0, 0, 0, 0, 0]; for (const x of sc.days.values()) { if (x.fut) continue; const w = x.dt.getUTCDay(); if (w >= 1 && w <= 5) wk[w - 1] += x.a + x.u + x.s + x.h * .5; }
+  const wmx = Math.max(1, ...wk), wav = wk.reduce((a, b) => a + b, 0) / 5, hi = wk.indexOf(Math.max(...wk)), more = wav ? Math.round((wk[hi] / wav - 1) * 100) : 0;
+  const sea = narSeason(), top3 = sea.slice().sort((a, b) => b.v - a.v).slice(0, 3), low = sea.slice().sort((a, b) => a.v - b.v)[0];
+  const wkc = `<div class="nar-c"><h3>By weekday <span class="n">leave days</span></h3><div class="nar-wk">${['Mon', 'Tue', 'Wed', 'Thu', 'Fri'].map((l, i) => `<div><b>${fmt(wk[i])}</b><i class="${i === hi && more >= 15 ? 'hi' : ''}" style="height:${wk[i] / wmx * 90}px"></i>${l}</div>`).join('')}</div>
+    ${more >= 15 ? `<div class="nar-note">${['Mondays', 'Tuesdays', 'Wednesdays', 'Thursdays', 'Fridays'][hi]} have <b>${more}% more</b> leave than a typical weekday.</div>` : ''}
+    ${top3.length ? `<div class="nar-cap">Busiest months, all years</div><div style="font-size:13px;line-height:1.7">${top3.map(x => `${MONTHS[x.i]} <b>${fmt(x.v)}</b>`).join(' · ')} days per person<br><span style="color:var(--mut)">Quietest: ${MONTHS[low.i]} ${fmt(low.v)}</span></div>` : ''}</div>`;
+  return kpis + `<div class="nar-grid">${mbm}${dbd}${typ}${pc}${wkc}</div>`;
+}
+function narPerson(u, R, sc, d) {
+  const p0 = d.people.get(u.person), me = sc.ppl.get(u.person) || { key: u.person, name: p0 ? p0.name : '', r: p0 ? p0.latest : null, a: 0, u: 0, s: 0, h: 0, la: 0, lt: 0, lv: 0, wd: 0, recs: [] };
+  const team = sc.tot, heads = sc.heads || 1, trate = narPct(team.wd - team.lv, team.wd), rate = narPct(me.wd - me.lv, me.wd);
+  const w = p0 ? rosterOfPerson(p0) : null, row = w && w.row, nm = me.name || (p0 && p0.name) || '';
+  let ps = ''; try { ps = row && window.tdPseudoOf ? tdPseudoOf(row) : ''; } catch { } try { if (!ps && me.r) ps = bkPseudoAt(me.r, isoDate(TODAY)) || ''; } catch { }
+  let billed = null; try { billed = bkActive(u.person); } catch { }
+  if (ps && personKey(ps) === u.person) ps = '';
+  const bits = [ps ? ps + ' (pseudo)' : '', me.r ? clientGroup(me.r.client) : '', row ? gs(row, 'designation_column') : ''].filter(Boolean);
+  const ini = nm.trim().split(/\s+/).slice(0, 2).map(x => x[0]).join('').toUpperCase();
+  const runs = narRuns(me.recs), past = runs.filter(r => !r.fut), longest = past.reduce((m, r) => r.days > (m ? m.days : 0) ? r : m, null);
+  const byM = Array(12).fill(0); for (const r of (p0 ? p0.rows : [])) { const dim = Engine.daysInMonth(r.month), mi = Engine.serialToDate(r.month).getUTCMonth(); for (let i = 0; i < dim; i++) { if (dateOf(r.month, i) > TODAY) break; byM[mi] += narLv(catOf(r.days[i])); } }
+  const usual = byM.some(x => x) ? MONTHS[byM.indexOf(Math.max(...byM))] : '';
+  const lateMon = me.recs.filter(x => x.c === 'late' && x.dt.getUTCDay() === 1).length;
+  const ph = `<div class="nar-ph"><span class="big">${esc(ini)}</span><div><h2>${esc(nm)}</h2><small>${esc(bits.join(' · '))}</small></div><span class="grow"></span>${billed == null ? '' : `<span class="nar-tag" style="font-size:12px;padding:4px 10px;${billed ? 'background:#e3f4e8;color:#1a7f37' : ''}">${billed ? 'Billed' : 'Non-billed'}</span>`}<button class="nar-pill" style="color:#007aff" data-act="nar" data-f="profile" data-k="${esc(u.person)}">Open profile ›</button></div>`;
+  const cmp = (a, b) => a == null || b == null ? '' : Math.abs(a - b) < 0.5 ? 'about the same as the team' : a > b ? 'above the team' : 'below the team';
+  const kpis = `<div class="nar-kpis">${narTile('Attendance rate', rate == null ? '–' : rate + '%', 'team ' + (trate == null ? '–' : trate + '%'), `<div class="d ${rate != null && trate != null ? (rate >= trate ? 'good' : 'bad') : ''}">${cmp(rate, trate)}</div>`)}${narTile('Leave days', fmt(me.lv), 'team avg ' + fmt(team.lv / heads), `<div class="d ${me.lv > team.lv / heads + .5 ? 'bad' : 'good'}">${me.lv > team.lv / heads + .5 ? 'more than' : 'not more than'} a typical person</div>`)}${narTile('Unplanned', fmt(me.u), me.lv ? Math.round(me.u / me.lv * 100) + '% of their leave' : 'of their leave', `<div class="d">team ${team.lv ? Math.round(team.u / team.lv * 100) : 0}%</div>`)}${narTile('Late marks', fmt(me.lt), 'team avg ' + fmt(team.lt / heads), `<div class="d ${lateMon >= 2 ? 'bad' : ''}">${lateMon ? lateMon + ' on Mondays' : '&nbsp;'}</div>`)}${narTile('Longest stretch', longest ? fmt(longest.days) + (longest.days === 1 ? ' day' : ' days') : '–', longest ? (longest.from.getTime() === longest.to.getTime() ? bkFmtD(isoDate(longest.from)) : bkFmtD(isoDate(longest.from)) + ' – ' + bkFmtD(isoDate(longest.to))) : '', `<div class="d">${usual ? 'usual month: ' + usual : '&nbsp;'}</div>`)}</div>`;
+  /* the year at a glance */
+  const Y = (R.to < TODAY ? R.to : R.from > TODAY ? R.from : TODAY).getUTCFullYear(), ysc = narScan(new Date(Date.UTC(Y, 0, 1)), new Date(Date.UTC(Y, 11, 31)), u.person), ym = ysc.ppl.get(u.person), byIso = new Map((ym ? ym.recs : []).map(x => [x.iso, x]));
+  const months = []; for (let m = 0; m < 12; m++) { const first = new Date(Date.UTC(Y, m, 1)), nd = new Date(Date.UTC(Y, m + 1, 0)).getUTCDate(); let g = '<i class="e"></i>'.repeat(first.getUTCDay());
+    for (let dd = 1; dd <= nd; dd++) { const dt = new Date(Date.UTC(Y, m, dd)), iso = isoDate(dt), x = byIso.get(iso), we = dt.getUTCDay() % 6 === 0; let cls = '', st = '';
+      if (x && (narLv(x.c) || x.c === 'late' || x.c === 'applied')) st = `background:${NARC[x.c]}${x.fut ? ';opacity:.45' : ''}`; else if (we) cls = 'w'; else if (dt > TODAY) cls = 'f'; else if (!x) cls = 'x';
+      g += `<i class="${cls}" style="${st}" title="${shortDay(dt)}${x ? ' · ' + esc(x.code) + ' · ' + esc(labelOf(x.code)) : we ? ' · weekend' : dt > TODAY ? '' : ' · not tracked'}"></i>`; }
+    months.push(`<div class="nar-mo"><h5>${MONTHS[m]}</h5><div class="g">${g}</div></div>`); }
+  const lg = `<span class="r nar-lg">${['approved', 'unplanned', 'sick', 'half', 'late'].map(k => `<span style="--c:${NARC[k]}">${NARL[k]}</span>`).join('')}<span style="--c:${NARC.present}">Present</span></span>`;
+  const yr = `<div class="nar-c w3"><h3>${Y} at a glance <span class="n">every day of the year · hover a day for details</span>${lg}</h3><div class="nar-yr">${months.join('')}</div></div>`;
+  const mbm = `<div class="nar-c w2"><h3>Month by month <span class="n">${Y} · leave days</span></h3>${narMonthCols(u, Y, ysc, u.person)}</div>`;
+  const tyOf = r => { const c = [...r.cats]; const lab = c.map(k => NARL[k]).join(' + '); const col = NARC[c[0]]; return { lab: lab + (r.fut ? ' · booked ahead' : ''), col }; };
+  const list = runs.slice().reverse(), rng = r => r.from.getTime() === r.to.getTime() ? bkFmtD(isoDate(r.from)) : bkFmtD(isoDate(r.from)) + ' – ' + bkFmtD(isoDate(r.to));
+  const lv = `<div class="nar-c"><h3>Every leave <span class="n">${runs.length} leave${runs.length === 1 ? '' : 's'} · ${fmt(runs.reduce((a, r) => a + r.days, 0))} days · ${esc(R.label)}</span></h3>${list.length ? list.slice(0, 30).map(r => { const t = tyOf(r); return `<div class="nar-li"><b>${rng(r)}</b><span><span class="nar-ty" style="background:${t.col}22;color:${t.col === NARC.half ? '#8a6d00' : t.col}">${esc(t.lab)}</span></span><span style="text-align:right;font-weight:700">${r.days === .5 ? '½ day' : fmt(r.days) + (r.days === 1 ? ' day' : ' days')}</span></div>`; }).join('') : '<div class="nar-empty">No leave in this period.</div>'}</div>`;
+  return ph + kpis + `<div class="nar-grid">${yr}${mbm}${lv}</div>`;
+}
+
+/* ---------- Agenda: the attendance grid as a list of days ---------- */
+const agUi = () => S.ui.ag || (S.ui.ag = { day: isoDate(TODAY), order: 'new', off: new Set(), open: new Set() });
+const AG_KIND = e => e.st === 'late' ? 'late' : e.st === 'applied' ? 'applied' : e.c;
+const AG_CHIP = { approved: ['#dbe9ff', '#0a58ca'], sick: ['#d9f2f6', '#0e7490'], unplanned: ['#ffe8cc', '#b45309'], half: ['#fff6cc', '#8a6d00'], late: ['#ffe0e6', '#c2185b'], applied: ['#ebe9ff', '#4b44c4'] };
+const AG_ACT = {
+  day(el) { agUi().day = el.dataset.v; setTimeout(() => { const t = $(`.ag-day[data-iso="${el.dataset.v}"]`); if (t) t.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 30); },
+  wk(el) { const a = agUi(); a.day = isoDate(addDays(new Date(a.day + 'T00:00:00Z'), 7 * +el.dataset.v)); }, today() { agUi().day = isoDate(TODAY); },
+  kind(el) { const a = agUi(), k = el.dataset.v; a.off.has(k) ? a.off.delete(k) : a.off.add(k); }, order(el) { agUi().order = el.dataset.v; },
+  more(el) { const a = agUi(), k = el.dataset.v; a.open.has(k) ? a.open.delete(k) : a.open.add(k); },
+  person(el) { navTo('people', el.dataset.k); return 'nav'; },
+  bk(el) { openBackupBox(el.dataset.k, el.dataset.iso, () => render()); return 'nav'; },
+  la(el) { const ok = laWithBackup([el.dataset.c], 'AL'); if (ok !== false) toast(el.dataset.n + ': approved as AL · ' + bkFmtD(el.dataset.iso) + '.'); }
+};
+function agendaView() {
+  narCss(); const g = S.ui.grid, a = agUi(), A = new Date(a.day + 'T00:00:00Z');
+  const q = (g.q || '').trim().toLowerCase(), cl = g.client || 'all';
+  const pass = r => (cl === 'all' || clientGroup(r.client) === cl) && (!q || tdMatch(r.name + ' ' + (r.client || '') + ' ' + (r.id || ''), q));
+  const from = addDays(A, -10), to = addDays(A, 14), all = ovEntries(from, to).filter(e => pass(e.r) && e.st !== 'rejected');
+  const byDay = new Map(); for (const e of all) { (byDay.get(e.iso) || byDay.set(e.iso, []).get(e.iso)).push(e); }
+  const d = D(), countOn = dt => { const rows = (d.byMonth.get(Engine.monthSerial(dt.getUTCFullYear(), dt.getUTCMonth())) || []).filter(pass), i = dt.getUTCDate() - 1; let tr = 0, pr = 0; for (const r of rows) { if (!trackedOn(r, i)) continue; const c = catOf(narCode(r, i)); if (!c || c === 'off' || c === 'na' || c === 'moved') continue; tr++; if (c === 'present' || c === 'late' || c === 'remote') pr++; } return { tr, pr }; };
+  const kinds = ['approved', 'unplanned', 'sick', 'half', 'late', 'applied'], kc = {}; for (const k of kinds) kc[k] = 0; for (const e of all) kc[AG_KIND(e)] = (kc[AG_KIND(e)] || 0) + 1;
+  const ws = addDays(A, -((A.getUTCDay() + 6) % 7)), strip = Array.from({ length: 7 }, (_, i) => addDays(ws, i)).map(dt => { const iso = isoDate(dt), n = (byDay.get(iso) || ovEntries(dt, dt).filter(e => pass(e.r))).filter(e => e.st !== 'late' && e.st !== 'applied').length;
+    return `<button type="button" class="ag-sd${iso === a.day ? ' on' : ''}${dt.getUTCDay() % 6 === 0 ? ' we' : ''}${dt.getTime() === TODAY.getTime() ? ' tdy' : ''}" data-act="ag" data-f="day" data-v="${iso}"><small>${WEEKDAYS[dt.getUTCDay()][0]}</small><b>${dt.getUTCDate()}</b><i style="height:${Math.min(40, n * 4)}px"></i><em>${n || ''}</em></button>`; }).join('');
+  const side = `<div class="ag-side"><div class="nar-c"><h3>${MONTHS[A.getUTCMonth()]} ${A.getUTCFullYear()}<span class="r" style="display:flex;gap:4px"><button class="nar-pill" data-act="ag" data-f="wk" data-v="-1" aria-label="Previous week">‹</button><button class="nar-pill" data-act="ag" data-f="today" style="color:#007aff">Today</button><button class="nar-pill" data-act="ag" data-f="wk" data-v="1" aria-label="Next week">›</button></span></h3><div class="ag-strip">${strip}</div><div style="color:var(--mut);font-size:12px;margin-top:8px">Bars show people out each day · click a day to jump to it</div></div>
+    <div class="nar-c ag-fl"><h3>Show</h3>${kinds.map(k => `<label data-act="ag" data-f="kind" data-v="${k}"><input type="checkbox"${a.off.has(k) ? '' : ' checked'} tabindex="-1" style="pointer-events:none"><i style="background:${NARC[k]}"></i>${k === 'approved' ? 'Approved / Casual' : k === 'unplanned' ? 'Unplanned / Absent' : k === 'late' ? 'Late / cab late' : k === 'applied' ? 'Applied (LA)' : NARL[k]}<b>${kc[k] || ''}</b></label>`).join('')}</div>
+    <div class="nar-c"><h3>Order</h3><div style="margin-top:6px"><span class="nar-seg"><button type="button" data-act="ag" data-f="order" data-v="new" aria-pressed="${a.order !== 'old'}">Newest first</button><button type="button" data-act="ag" data-f="order" data-v="old" aria-pressed="${a.order === 'old'}">Oldest first</button></span></div><div style="color:var(--mut);font-size:12px;margin-top:8px">Showing 10 days before and 14 days after the chosen day.</div></div></div>`;
+  const days = []; for (let t = from; t <= to; t = addDays(t, 1)) days.push(t); if (a.order !== 'old') days.reverse();
+  const tag = dt => { const n = Math.round((dt - TODAY) / 864e5); return n === 0 ? 'Today' : n === 1 ? 'Tomorrow' : n === -1 ? 'Yesterday' : n > 1 && n < 8 ? 'In ' + n + ' days' : ''; };
+  const ini = n => n.trim().split(/\s+/).slice(0, 2).map(x => x[0]).join('').toUpperCase();
+  const right = e => {
+    if (e.st === 'late') { const t = window.tdTimeOf ? tdTimeOf(e.r.name, e.iso, 'late') : null; return t && t.minutes ? `<span class="ag-rt lt">${esc(window.tdDur ? tdDur(t.minutes) : t.minutes + ' min')} late</span>` : `<span class="ag-rt lt">Late</span>`; }
+    if (e.st === 'applied') return can('att.approve') && e.r.uid != null ? `<button type="button" class="ag-rt act" data-act="ag" data-f="la" data-c="${esc(e.r.uid + ':' + (e.dt.getUTCDate() - 1))}" data-n="${esc(e.r.name.trim())}" data-iso="${e.iso}" title="Approve as AL">Approve ›</button>` : `<span class="ag-rt gr">Waiting</span>`;
+    const lab = { backup: ['Backup provided', 'ok'], live: ['Team cover', 'tc'], none: ['No backup', 'bad'], unset: [e.dt > TODAY ? 'Backup not set' : 'Not updated', 'bad'], off: ['Non-billed', 'gr'] }[e.st] || ['', 'gr'];
+    return canBackup() && e.st !== 'off' ? `<button type="button" class="ag-rt ${lab[1]}" data-act="ag" data-f="bk" data-k="${esc(e.key)}" data-iso="${e.iso}" title="Set or change the backup">${lab[0]}</button>` : `<span class="ag-rt ${lab[1]}">${lab[0]}</span>`; };
+  const what = e => { if (e.st === 'late') { const t = window.tdTimeOf ? tdTimeOf(e.r.name, e.iso, 'late') : null; return 'Late' + (t && t.at_time && window.tdT12 ? ' · in at ' + tdT12(t.at_time) + ' ET' : ''); } if (e.st === 'applied') return 'Applied · waiting for approval'; return labelOf(e.v) + (e.half ? ' · cover for half a day' : ''); };
+  const rowHtml = e => { const k = AG_KIND(e), [bg, fg] = AG_CHIP[k] || ['#eee', '#555'], w = rowRoster(e.r), sub = [clientGroup(e.r.client), w ? gs(w, 'designation_column') : ''].filter(Boolean).join(' · ');
+    return `<div class="ag-r"><span class="nar-av">${esc(ini(e.r.name))}</span><span class="ag-nm" data-act="ag" data-f="person" data-k="${esc(e.key)}" title="Open ${esc(e.r.name.trim())}"><b>${esc(e.r.name.trim())}</b><small>${esc(sub)}</small></span><span class="ag-cd" style="background:${bg};color:${fg}">${esc(e.v)}</span><span class="ag-wt">${esc(what(e))}</span>${right(e)}</div>`; };
+  const sections = days.map(dt => { const iso = isoDate(dt), list = (byDay.get(iso) || []).filter(e => !a.off.has(AG_KIND(e))).sort((x, y) => (x.st === 'late') - (y.st === 'late') || x.r.name.localeCompare(y.r.name)), we = dt.getUTCDay() % 6 === 0;
+    if (we && !list.length) return '';
+    const out = (byDay.get(iso) || []).filter(e => e.st !== 'late' && e.st !== 'applied').length, late = (byDay.get(iso) || []).filter(e => e.st === 'late').length, cnt = dt <= TODAY ? countOn(dt) : null, tg = tag(dt), open = a.open.has(iso), N = 8;
+    const stats = `${out ? `<span style="color:#b42318">${out} out</span>` : `<span style="color:var(--mut)">Nobody out</span>`}${late ? `<span style="color:#b45309">${late} late</span>` : ''}${cnt && cnt.tr ? `<span style="color:#1a7f37">${Math.round(cnt.pr / cnt.tr * 100)}% present</span>` : ''}`;
+    const rowsH = list.length ? (open ? list : list.slice(0, N)).map(rowHtml).join('') : `<div class="ag-none">${we ? 'Weekend' : dt > TODAY ? 'No leave booked yet' : 'Everyone in'}</div>`;
+    const foot = list.length > N ? `<button class="ag-foot" data-act="ag" data-f="more" data-v="${iso}">${open ? 'Show fewer ‹' : '+ ' + (list.length - N) + ' more'}${cnt ? ' · ' + cnt.pr + ' present' : ''} ›</button>` : cnt && cnt.pr && list.length ? `<div class="ag-foot" style="cursor:default;color:var(--mut)">${cnt.pr} present</div>` : '';
+    return `<section class="ag-day${dt.getTime() === TODAY.getTime() ? ' tdy' : ''}${iso === a.day ? ' sel' : ''}" data-iso="${iso}"><div><div class="ag-dd"><span class="ag-dw">${WEEKDAYS[dt.getUTCDay()]}</span><span class="ag-dn">${dt.getUTCDate()}</span><span class="ag-mo">${MONTHS[dt.getUTCMonth()]}</span></div>${tg ? `<div class="ag-tg">${tg}</div>` : '<div style="height:8px"></div>'}<div class="ag-sts">${stats}</div></div><div>${rowsH}${foot}</div></section>`; }).join('');
+  return `<div class="nar">${agToolbar()}<div class="ag-wrap">${side}<div class="ag-list">${sections || '<div class="nar-empty">Nothing in these days.</div>'}</div></div></div>`;
+}
+function agToolbar() {
+  const g = S.ui.grid;
+  return `<div class="toolbar">
+      <input type="search" placeholder="Search name, ID or client" value="${esc(g.q || '')}" data-bind="gq" style="width:230px">
+      <select data-bind="gclient">${clientOptions(g.client)}</select>
+      <span class="grow"></span>
+      ${hasRoster() && gonePlan().list.length ? `<button class="btn" data-act="mark-gone">${ic('users')} Mark Left / Moved <span class="badge">${gonePlan().list.length}</span></button>` : ''}
+      ${canLog() ? `<button class="btn primary" data-act="log-leave">${ic('plus')} Record attendance</button>` : ''}</div>`;
+}
+const VIEWS = { bk: () => '', hist: histView, agenda: agendaView, reports: narView, who: whoView, grid: gridView, people: peopleView, activity: activityView, health: healthView };
 
 /* ==========================================================================
    FIX PEOPLE - link names, Emp IDs and clients for many people in one table, then apply once
@@ -10072,6 +10398,8 @@ function navTo(view, key) {
 }
 const ACTIONS = {
   nav(el) { navTo(el.dataset.v); },
+  nar(el) { const f = NAR_ACT[el.dataset.f]; if (f) { f(el); render(); } },   /* v3.150.0 */
+  ag(el) { const f = AG_ACT[el.dataset.f]; if (f && f(el) !== 'nav') render(); },
   save() { save(); }, undo() { undo(); }, autosave() { setAuto(!S.auto); if (S.auto) autoTick(); },
   'sync-panel'() { window.openSyncPanel && window.openSyncPanel(); },
   'log-field'(el) { openFieldLog(el.dataset.field, el.dataset.r); },
@@ -10226,6 +10554,7 @@ function refocus(sel, caret) { render(); const i = $(sel); if (i) { i.focus(); c
 function onBind(e) {
   const fx = e.target.closest('[data-fix]'); if (fx) { fixInput(fx, e); return; }
   const el = e.target.closest('[data-bind]'); if (!el) return; const b = el.dataset.bind, v = el.value, isInput = e.type === 'input';
+  if (b.startsWith('nar-')) { if (!isInput) narBind(b, v); return; }
   if (isInput && !['gq', 'pq', 'aq', 'hq', 'tlq', 'wdq', 'hiq', 'lbq'].includes(b) && el.type !== 'number') return; if (!isInput && ['gq', 'pq', 'aq', 'hq', 'tlq', 'wdq', 'hiq', 'lbq'].includes(b)) return;
   const u = S.ui;
   switch (b) {
@@ -13085,7 +13414,7 @@ async function poll() {
 }
 
 /* ============================== filtering ============================== */
-const APP = { title: "Blasters Deck", version: "3.149.0", released: "2026-12-12" };
+const APP = { title: "Blasters Deck", version: "3.150.0", released: "2026-12-12" };
 const BASE_DIMS = { status: "status_column", desig: "designation_column", client: "client_column", mode: "mode_column" };
 const STANDARD_STATUSES = ["Active", "Manager", "OJT", "Bench", "New", "Projected", "Left", "Moved"];
 const TILE_ORDER = ["Active", "Manager", "OJT", "Bench", "New", "Projected"];
@@ -21947,6 +22276,7 @@ window.bdSearch = (() => {
 /* v3.96.0: "What's new" once per person after each update (remembered in the database); again from More or the bell */
 window.bdWhatsNew = (() => {
   const NOTES = [
+    { v: '3.150.0', items: [['📅','Agenda, a new section under Attendance','Attendance › Agenda lists each day with who is out or late: the leave code and type, backup status (click to set it), Team cover, Non-billed, minutes late, and Approve for leave applications. Coming days sit on top; a week strip shows how many are out each day (click a day to jump), with tick boxes for each leave type. Search and client groups work as in the grid.'],['📈','A new Attendance report','Reports › Attendance now has Team and Person views and a period picker (Cycle 26–25, Month, Quarter, Year or Custom dates). Team: attendance rate, leave days, unplanned share, late marks and perfect attendance with the change from the period before; month by month (click a month to see it day by day); leave by type and by length; people with most leave, unplanned or late (click to open them); and leave by weekday. Person: their numbers against the team, the whole year day by day, month by month and every leave they took. The older report is a link at the bottom.']] },
     { v: '3.149.0', items: [['📊','A cleaner Team composition report','Summary tiles on top (Headcount, Billed, Left or moved, Work from office, Female) and a Current team / Everyone switch, so people who left or moved no longer swell every chart. Every list uses one calm colour with the count and share on each line, Not set in grey, the top 6 with Show more. Status is split into On the team and No longer here. Office/home, male/female and language sit together in one Team mix card; age bands are columns. Clicking any bar still filters every report.'],['🏷️','Who is out: billed only with Pseudo names','With Pseudo names only billed people are listed (non-billed and Team cover are left out). With Real names everyone is listed with a Billed or Non-billed tag, and the title and client headings show how many are billed.']] },
     { v: '3.148.0', items: [['🏷️','Billed / Non-billed in Who is out','With Pseudo names selected, everyone on leave is listed with a green Billed or grey Non-billed tag (billed = on a live, Active seat), and the title and client headings show how many are billed. Non-billed people show "No backup needed". People on Team cover are left out with Pseudo names, as the seat counts as present. With Real names everyone is still listed.']] },
     { v: '3.147.0', items: [['🎯','Clickable rings and a tidier Who is out','Who is out now shows "N employees" and the % beside the title, with Email, Attendance and History & upcoming on the same line. List / By client / By sub client sit on the row below with Pseudo/Real and 2nd line. The Leaves button is gone. On the Overview, click a ring or a legend line to see who is behind it: the others fade, the count shows in the middle, click a name to open the profile, click again or press Esc to clear.']] },
@@ -24160,7 +24490,7 @@ html body #pageSummary .ovl-rz { position:absolute !important; right:3px !import
     let n = 0; const step = () => { const t = setTabsEl(), b = t ? [...t.querySelectorAll('button')].find(x => norm(x.textContent) === norm(kid)) : null; if (!b) { if (++n < 40) setTimeout(step, 80); return; } if (!(b.getAttribute('aria-pressed') === 'true' || b.classList.contains('on'))) b.click(); };
     setTimeout(step, 60);
   }
-  const DEF = { planner: [[{ label: 'Board' }, { label: 'List' }, { label: 'Report' }]], attendance: [[{ label: 'Attendance' }, { label: 'History & upcoming' }]], backups: [[{ label: 'Seat roster', kids: [{ label: 'Seat roster' }, { label: 'History' }] }, { label: 'Backup report', kids: [{ label: 'Calendar' }, { label: 'Seat grid' }, { label: 'History' }, { label: 'Revenue' }] }]], activities: [[{ label: 'Activities', kids: [{ label: 'Cards' }, { label: 'List' }] }, { label: 'People' }, { label: 'Report' }]] };
+  const DEF = { planner: [[{ label: 'Board' }, { label: 'List' }, { label: 'Report' }]], attendance: [[{ label: 'Attendance' }, { label: 'Agenda' }, { label: 'History & upcoming' }]], backups: [[{ label: 'Seat roster', kids: [{ label: 'Seat roster' }, { label: 'History' }] }, { label: 'Backup report', kids: [{ label: 'Calendar' }, { label: 'Seat grid' }, { label: 'History' }, { label: 'Revenue' }] }]], activities: [[{ label: 'Activities', kids: [{ label: 'Cards' }, { label: 'List' }] }, { label: 'People' }, { label: 'Report' }]] };
   const cache = {};
   const norm = t => String(t || '').replace(/\s+/g, ' ').replace(/\d+$/, '').trim().toLowerCase();
   const plain = gs => (gs || []).map(g => g.map(i => ({ label: String(i.label || '').trim(), on: !!i.on, badge: i.badge || '', kids: i.kids ? i.kids.map(k => ({ label: String(k.label || '').trim(), on: !!k.on })) : null })));
