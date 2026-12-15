@@ -16,7 +16,7 @@
 <meta name="apple-mobile-web-app-title" content="Blasters Deck">
 <meta name="application-name" content="Blasters Deck">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<title>Blasters Deck · 3.150.0</title>
+<title>Blasters Deck · 3.150.1</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
 :root {
@@ -8017,72 +8017,7 @@ function leaderCard(ppl, label) {
       ${L.length > 25 ? `<div style="text-align:center;margin-top:8px"><button class="btn sm" type="button" data-act="lb-all">${u.all ? 'Show the top 25' : 'Show all ' + L.length}</button></div>` : ''}` : `<div class="empty">${u.q ? 'Nobody matches “' + esc(u.q) + '”.' : 'Nothing to show for this selection.'}</div>`}
   </div>`;
 }
-function reportsView() {
-  const d = D(), rows = periodRows(), a = agg(rows), p = S.ui.period, isMonth = p.startsWith('m:');
-  const timelineHtml = attTimelineCard(rows), weekdayHtml = weekdayLeaveCard();
-  const thr = S.ui.thr[isMonth ? 'month' : 'long'];
-  let prev = null; if (isMonth) { const i = d.months.indexOf(+p.slice(2)); if (i > 0) { const pr = d.byMonth.get(d.months[i - 1]); prev = { a: agg(S.ui.client === 'all' ? pr : pr.filter(r => clientGroup(r.client) === S.ui.client)), label: monthLabel(d.months[i - 1]) }; } }
-  const dl = (cur, old, label) => { if (!prev) return `<div class="delta">&nbsp;</div>`; const x = cur - old; const cls = x > 0 ? 'up' : x < 0 ? 'down' : ''; return `<div class="delta"><span class="${cls}">${x > 0 ? '▲' : x < 0 ? '▼' : '='} ${x > 0 ? '+' : ''}${fmt(x)}</span> vs ${prev.label.slice(0, 3)}</div>`; };
-  const todayRows = (d.byMonth.get(TODAY_MS) || []).filter(r => S.ui.client === 'all' || clientGroup(r.client) === S.ui.client);
-  const out = todayRows.filter(r => isLeaveCode(r.days[TODAY_IDX])), hasToday = todayRows.length > 0;
-  const pending = pendingApplications();
-  const tile = (lbl, val, sub, act = '') => `<div class="card tile click" role="button" tabindex="0" data-act="report-select" data-kind="metric" data-value="${esc(lbl)}"><div class="lbl">${lbl}</div><div class="val">${val}</div>${sub}</div>`;
-  const tiles = [
-    tile('PEOPLE TRACKED', a.headcount, `<div class="delta">${a.n} attendance rows</div>`),
-    tile('LEAVE DAYS', fmt(a.total), dl(a.total, prev?.a.total)),
-    tile('UNPLANNED / ABSENT', fmt(a.unpl), dl(a.unpl, prev?.a.unpl)),
-    tile('AWAITING APPROVAL (LA)', a.applied, `<div class="delta">${pending.length} for days ahead · ${staleApplications().length} older never actioned</div>`, 'data-act="nav" data-v="who"'),
-    tile('LATE / CAB LATE', a.late, dl(a.late, prev?.a.late)),
-    tile('OUT TODAY', hasToday ? out.length : '–', `<div class="delta">${longDate(TODAY)}</div>`, 'data-act="nav" data-v="who"'),
-  ].join('');
-
-  const monthly = d.months.map(m => ({ month: m, rows: (d.byMonth.get(m) || []).filter(r => S.ui.client === 'all' || clientGroup(r.client) === S.ui.client) }));
-  const byPerson = new Map(); rows.forEach(r => { const k = personKey(r.name); const o = byPerson.get(k) || { k, label: r.name.trim(), v: 0, u: 0, late: 0, la: 0, ap: 0, sk: 0, hf: 0, client: '' }; const s = rowStats(r); o.v += s.total; o.u += s.unpl; o.late += s.late; o.la += s.applied; o.ap += s.approved; o.sk += s.sick; o.hf += s.half * 0.5; if (r.client) o.client = r.client; byPerson.set(k, o); });
-  const ppl = [...byPerson.values()], LB = lbFromRange(tlRange(rows));
-  const top = ppl.filter(x => x.v > 0).sort((x, y) => y.v - x.v).slice(0, 10).map(x => ({ ...x, tip: `<b>${esc(x.label)}</b><br>${fmt(x.v)} leave days<br>${fmt(x.u)} unplanned · ${x.late} late` }));
-  const byClient = new Map(); rows.forEach(r => { const g = clientGroup(r.client); const o = byClient.get(g) || { label: g, v: 0, people: new Set() }; o.v += rowStats(r).total; o.people.add(personKey(r.name)); byClient.set(g, o); });
-  const cl = [...byClient.values()].filter(x => x.v > 0).sort((x, y) => y.v - x.v).slice(0, 9).map(x => ({ ...x, tip: `<b>${esc(x.label)}</b><br>${fmt(x.v)} leave days<br>${x.people.size} people · ${fmt(x.v / x.people.size)} per person` }));
-  const flags = ppl.map(x => { const f = []; if (x.u >= thr.ul) f.push(['crit', `${fmt(x.u)} unplanned`]); if (x.v >= thr.total) f.push(['', `${fmt(x.v)} leave days`]); return { x, f }; }).filter(o => o.f.length).sort((a, b) => b.x.u - a.x.u || b.x.v - a.x.v);
-
-  window.attendanceExportData=[
- ...(window.attendanceTimelineExport ? [window.attendanceTimelineExport] : []),
- {title:'Leave days by month',headers:['Month',...SERIES.map(s=>s.name),'Total'],rows:monthly.map(m=>{const v=SERIES.map(s=>m.rows.reduce((a,r)=>a+s.f(rowStats(r)),0));return [monthLabel(m.month),...v,v.reduce((a,b)=>a+b,0)];})},
- {title:'Most leave days · '+periodLabel(),headers:['Employee','Leave days','Unplanned','Late'],rows:top.map(x=>[x.label,x.v,x.u,x.late])},
- (()=>{const L=lbList(LB.ppl);return {title:'Who took the most leave · '+(LB.label||periodLabel()),headers:['Rank','Employee','Client','Leave days','Approved (AL, CL)','Sick (SL)','Unplanned / absent (UL, AB)','Half days','Late','Applications (LA)'],rows:L.map((x,i)=>[i+1,x.label,x.client,x.v,x.ap,x.sk,x.u,x.hf,x.late,x.la])};})(),
- {title:'Leave days by client group',headers:['Client group','Leave days','People'],rows:cl.map(x=>[x.label,x.v,x.people.size])},
- ...(window.attendanceWeekdayExport ? [window.attendanceWeekdayExport] : []),
- (()=>{const z=leaveSeasonality();return {title:'Leave by month of the year',headers:['Month','Leave days per person','Leave days','Person-months'],rows:z.cal.map(c=>[c.name,Math.round(c.avg*100)/100,c.days,c.rows])};})(),
- {title:'Needs attention · '+periodLabel(),headers:['Employee','Unplanned','Leave days','Late','Applications'],rows:flags.map(o=>[o.x.label,o.x.u,o.x.v,o.x.late,o.x.la])}
- ];
- if(isMonth){const m=+p.slice(2);window.attendanceExportData.push({title:'People out each day · '+periodLabel(),headers:['Date','People out'],rows:Array.from({length:Engine.daysInMonth(m)},(_,i)=>[isoDate(dateOf(m,i)),rows.filter(r=>isLeaveCode(r.days[i])).length])});}
- else window.attendanceExportData.push({title:'Leave mix',headers:['Leave type','Days'],rows:SERIES.map(s=>[s.name,rows.reduce((a,r)=>a+s.f(rowStats(r)),0)])});
-  const EX = pre => (window.attendanceExportData || []).find(x => x.title.startsWith(pre));
-  const T = asTables();
-  return `<div class="toolbar">
-      <label>Period <select data-bind="period">${monthOptions(p, true)}</select></label>
-      <label>Client group <select data-bind="oclient">${clientOptions(S.ui.client)}</select></label>
-      <span class="grow"></span><span class="sm muted">${isMonth && +p.slice(2) === TODAY_MS ? '<b>This month is still in progress</b>, so it will read low against full months. ' : ''}Leave days follow the sheet’s “Total Leaves” formula (UL, AL, SL, CL, AB + 0.5 per half day).</span>
-    </div>
-    ${!a.total && !a.late ? `<div class="card" style="margin-bottom:14px;border-left:4px solid var(--orange);display:flex;gap:12px;align-items:center;flex-wrap:wrap"><div style="flex:1;min-width:220px"><b>No leave recorded in ${esc(periodLabel())}${isMonth && +p.slice(2) > TODAY_MS ? ' yet: it is still ahead' : ''}.</b><div class="sm muted">That is why the charts below are empty. Pick another period above${isMonth && +p.slice(2) !== TODAY_MS && d.months.includes(TODAY_MS) ? ', or jump to this month' : ''}.</div></div>${isMonth && +p.slice(2) !== TODAY_MS && d.months.includes(TODAY_MS) ? `<button class="btn primary sm" type="button" data-act="pick-month" data-m="${TODAY_MS}">Show ${esc(monthLabel(TODAY_MS))}</button>` : ''}<button class="btn sm" type="button" data-act="pick-period" data-v="all">All time</button></div>` : ''}
-    ${timelineHtml}
-    ${seasonalityCard()}
-    ${weekdayHtml}
-    <div class="grid g2" style="margin-bottom:14px">
-      <div class="card"><h2>Leave days by month</h2><div class="sub">Click a month to focus the whole dashboard on it.</div>${T ? rtable(EX('Leave days by month')) : stackChart(monthly, { selectable: true, sel: isMonth ? +p.slice(2) : null })}</div>
-      <div class="card"><h2>Most leave days · ${esc(periodLabel())}</h2><div class="sub">Top 10 people. Click a bar to filter all reports to that person.</div>${T ? rtable(EX('Most leave days')) : hbars(top, { link: true })}</div>
-    </div>
-    ${leaderCard(LB.ppl, LB.label)}
-    <div class="grid g2e" style="margin-bottom:14px">
-      <div class="card"><h2>${isMonth ? 'People out each day · ' + esc(periodLabel()) : 'Leave days by client group'}</h2><div class="sub">${isMonth ? 'Approved, sick, unplanned and half-day absences.' : 'Sum over the selected period.'}</div>${T ? rtable(isMonth ? EX('People out each day') : EX('Leave days by client group'), ['People']) : isMonth ? dailyChart(+p.slice(2), rows) : hbars(cl, { reportKind:'client', color: 'var(--aqua)' })}</div>
-      <div class="card"><h2>${isMonth ? 'Leave days by client group' : 'Leave mix'}</h2><div class="sub">${isMonth ? 'Total leave days per group this month.' : 'Days by type across the period.'}</div>${T ? rtable(isMonth ? EX('Leave days by client group') : EX('Leave mix'), ['People']) : isMonth ? hbars(cl, { reportKind:'client', color: 'var(--aqua)' }) : hbars(SERIES.map(s => ({ label: s.name, v: rows.reduce((t, r) => t + s.f(rowStats(r)), 0) })), { reportKind:'mix', color: 'var(--blue)' })}</div>
-    </div>
-    <div class="card"><div style="display:flex;gap:12px;align-items:baseline;flex-wrap:wrap"><h2 style="margin:0">Needs attention · ${esc(periodLabel())}</h2><span class="grow"></span>
-      <label class="sm muted">Flag unplanned ≥ <input type="number" min="1" style="width:56px;padding:2px 6px" value="${thr.ul}" data-bind="thr-ul"></label>
-      <label class="sm muted">or leave days ≥ <input type="number" min="1" style="width:56px;padding:2px 6px" value="${thr.total}" data-bind="thr-total"></label></div>
-      <div class="sub" style="margin-top:2px">People whose absences in this period cross the thresholds.</div>
-      ${flags.length ? `<div class="list">${flags.slice(0, 12).map(o => `<div class="li"><div class="main-t"><b>${esc(o.x.label)}</b><span class="sm muted">${o.x.late ? o.x.late + ' late arrivals · ' : ''}${o.x.la ? o.x.la + ' leave applications' : 'no pending applications'}</span></div>${o.f.map(([c, t]) => `<span class="tag ${c}">${t}</span>`).join('')}<button class="btn sm" data-act="person" data-k="${esc(o.x.k)}">Open</button></div>`).join('')}</div>${flags.length > 12 ? `<div class="sm muted" style="padding:6px">+${flags.length - 12} more. Raise the thresholds to narrow the list.</div>` : ''}` : '<div class="empty">Nobody crosses the thresholds in this period.</div>'}
-    </div>`;
-}
+/* v3.150.1: the older attendance report was removed; Reports › Attendance is narView (Team / Person) */
 
 /* ---------- WHO'S OUT ---------- */
 function pendingApplications(all = false) {
@@ -8851,10 +8786,9 @@ const NAR_ACT = {
   fm(el) { narUi().fm = +el.dataset.v; }, list(el) { narUi().list = el.dataset.v; }, all() { const u = narUi(); u.all = !u.all; }, grp(el) { narUi().grp = el.dataset.v; },
   person(el) { const u = narUi(); u.person = el.dataset.k; u.mode = 'person'; window.scrollTo({ top: 0, behavior: 'smooth' }); },
   profile(el) { try { const p = D().people.get(el.dataset.k); const w = p && rosterOfPerson(p); if (w && window.tdProfile) window.tdProfile(w.row); else navTo('people', el.dataset.k); } catch { navTo('people', el.dataset.k); } },
-  classic() { const u = narUi(); u.classic = !u.classic; }
 };
 function narView() {
-  narCss(); const u = narUi(); if (u.classic) return `<div style="margin:0 0 10px"><button class="nar-pill" data-act="nar" data-f="classic" style="font-size:12px">← Back to the new report</button></div>` + reportsView();
+  narCss(); const u = narUi();
   const R = narRange(u), d = D(); if (!d.months.length) return `<div class="card"><div class="empty">No attendance yet.</div></div>`;
   const seg = (f, cur, opts) => `<span class="nar-seg">${opts.map(([v, l]) => `<button type="button" data-act="nar" data-f="${f}" data-v="${v}" aria-pressed="${cur === v}">${l}</button>`).join('')}</span>`;
   const sc = narScan(R.from, R.to), pv0 = narScan(narPrev(R, u).from, narPrev(R, u).to), pv = pv0.tot.wd ? pv0 : null, PL = narPrev(R, u).label;
@@ -8862,9 +8796,9 @@ function narView() {
   if (u.mode === 'person' && (!u.person || !sc.ppl.has(u.person))) { const top = people.slice().sort((a, b) => b.lv - a.lv)[0]; u.person = u.person && d.people.has(u.person) ? u.person : top ? top.key : null; }
   const personSel = u.mode === 'person' ? `<select data-bind="nar-person" aria-label="Person" style="max-width:260px">${[...d.people.values()].sort((a, b) => a.name.localeCompare(b.name)).map(p => `<option value="${esc(p.key)}"${p.key === u.person ? ' selected' : ''}>${esc(p.name)}</option>`).join('')}</select>` : '';
   const custom = u.per === 'custom' ? `<input type="date" data-bind="nar-from" value="${esc(u.from)}"> – <input type="date" data-bind="nar-to" value="${esc(u.to)}">` : `<button class="nar-pill" data-act="nar" data-f="step" data-v="-1" aria-label="Previous">‹</button><b style="font-size:13px;min-width:90px;text-align:center">${esc(R.label)}</b><button class="nar-pill" data-act="nar" data-f="step" data-v="1" aria-label="Next">›</button>${R.from <= TODAY && R.to >= TODAY ? '' : `<button class="nar-pill" data-act="nar" data-f="today" style="color:#007aff">Today</button>`}`;
-  const top = `<div class="top">${seg('mode', u.mode, [['team', 'Team'], ['person', 'Person']])}${personSel}<span class="grow"></span>${seg('per', u.per, [['cycle', 'Cycle (26–25)'], ['month', 'Month'], ['quarter', 'Quarter'], ['year', 'Year'], ['custom', 'Custom']])}${custom}</div>`;
+  const top = `<div class="top">${personSel}<span class="grow"></span>${seg('per', u.per, [['cycle', 'Cycle (26–25)'], ['month', 'Month'], ['quarter', 'Quarter'], ['year', 'Year'], ['custom', 'Custom']])}${custom}</div>`;
   const body = u.mode === 'person' && u.person ? narPerson(u, R, sc, d) : narTeam(u, R, sc, pv, PL);
-  return `<div class="nar">${top}${body}<div style="margin-top:14px;text-align:right"><button class="nar-more" data-act="nar" data-f="classic">Open the older attendance report ›</button></div></div>`;
+  return `<div class="nar">${top}${body}</div>`;
 }
 function narDelta(cur, old, unit, goodUp, label) {
   if (cur == null || old == null || !isFinite(cur - old)) return `<div class="d">&nbsp;</div>`; const x = Math.round((cur - old) * 10) / 10;
@@ -12952,6 +12886,7 @@ return {
   /* v3.19: every recorded code between two dates (UTC ms, null = open), for custom dashboards; follows the attendance scope */
   entries: (from, to) => { if (S.status !== 'ready' || !S.ctx) return null; const d = D(), out = []; for (const m of d.months) { const dim = Engine.daysInMonth(m); for (const r of d.byMonth.get(m) || []) for (let i = 0; i < dim; i++) { const v = r.days[i]; if (v == null || v === '') continue; const dt = dateOf(m, i), t = dt.getTime(); if ((from != null && t < from) || (to != null && t > to)) continue; const cat = catOf(v); out.push({ name: r.name.trim(), empId: r.empId, client: r.client ? String(r.client).trim() : '', date: dt, code: String(v).trim().toUpperCase(), cat, catLabel: CATS[cat] || 'Other' }); } } return out; },
   bkDueNow: () => { BKDUE.snooze = 0; bkDueCheck(true); }, laDueNow: () => { LAP.snooze = 0; laDueCheck(true); },
+  narMode: v => { const u = narUi(); if (v === 'team' || v === 'person') { u.mode = v; render(); } return u.mode; },   /* v3.150.1: Team / Person live in the menu */
   dayPeople: () => { try { return dayPeople(); } catch (e) { console.error(e); return null; } },   /* v3.147.0: who is behind each ring */
   personInfo: n => { try { return personInfo(n); } catch (e) { console.error(e); return null; } }, openPeople: k => { try { navTo('people', personKey(k)); } catch (e) { console.error(e); } }, recordFor: n => { try { openLogLeave(personKey(n)); } catch (e) { console.error(e); } },
   ovDate: v => { if (v !== undefined) { OVP.d = v && v !== isoDate(TODAY) ? v : null; OVP.all = false; } return isoDate(ovDay()); },
@@ -13414,7 +13349,7 @@ async function poll() {
 }
 
 /* ============================== filtering ============================== */
-const APP = { title: "Blasters Deck", version: "3.150.0", released: "2026-12-12" };
+const APP = { title: "Blasters Deck", version: "3.150.1", released: "2026-12-12" };
 const BASE_DIMS = { status: "status_column", desig: "designation_column", client: "client_column", mode: "mode_column" };
 const STANDARD_STATUSES = ["Active", "Manager", "OJT", "Bench", "New", "Projected", "Left", "Moved"];
 const TILE_ORDER = ["Active", "Manager", "OJT", "Bench", "New", "Projected"];
@@ -22276,6 +22211,7 @@ window.bdSearch = (() => {
 /* v3.96.0: "What's new" once per person after each update (remembered in the database); again from More or the bell */
 window.bdWhatsNew = (() => {
   const NOTES = [
+    { v: '3.150.1', items: [['🧭','Team / Person in the menu','Reports › Attendance now has Team and Person as sub menus in the left menu (and the phone title menu) instead of buttons on the page. The older attendance report has been removed.']] },
     { v: '3.150.0', items: [['📅','Agenda, a new section under Attendance','Attendance › Agenda lists each day with who is out or late: the leave code and type, backup status (click to set it), Team cover, Non-billed, minutes late, and Approve for leave applications. Coming days sit on top; a week strip shows how many are out each day (click a day to jump), with tick boxes for each leave type. Search and client groups work as in the grid.'],['📈','A new Attendance report','Reports › Attendance now has Team and Person views and a period picker (Cycle 26–25, Month, Quarter, Year or Custom dates). Team: attendance rate, leave days, unplanned share, late marks and perfect attendance with the change from the period before; month by month (click a month to see it day by day); leave by type and by length; people with most leave, unplanned or late (click to open them); and leave by weekday. Person: their numbers against the team, the whole year day by day, month by month and every leave they took. The older report is a link at the bottom.']] },
     { v: '3.149.0', items: [['📊','A cleaner Team composition report','Summary tiles on top (Headcount, Billed, Left or moved, Work from office, Female) and a Current team / Everyone switch, so people who left or moved no longer swell every chart. Every list uses one calm colour with the count and share on each line, Not set in grey, the top 6 with Show more. Status is split into On the team and No longer here. Office/home, male/female and language sit together in one Team mix card; age bands are columns. Clicking any bar still filters every report.'],['🏷️','Who is out: billed only with Pseudo names','With Pseudo names only billed people are listed (non-billed and Team cover are left out). With Real names everyone is listed with a Billed or Non-billed tag, and the title and client headings show how many are billed.']] },
     { v: '3.148.0', items: [['🏷️','Billed / Non-billed in Who is out','With Pseudo names selected, everyone on leave is listed with a green Billed or grey Non-billed tag (billed = on a live, Active seat), and the title and client headings show how many are billed. Non-billed people show "No backup needed". People on Team cover are left out with Pseudo names, as the seat counts as present. With Real names everyone is still listed.']] },
@@ -24458,6 +24394,8 @@ html body #pageSummary .ovl-rz { position:absolute !important; right:3px !import
     const gs = window.tdSections ? tdSections(v) : null; if (!gs) return gs;
     if (v === 'backups') { const host = document.getElementById('psnPageHost'); const seat = gs.flat().find(i => /seat roster|pseudo/i.test(i.label));
       if (seat) { const k = host && !host.hidden ? kidsFrom('#psnPageHost .psn-tabs > button', !!seat.on) : []; if (host) host.classList.add('tt-moved-seg'); seat.kids = k.length > 1 ? k : [{ label: 'Seat roster' }, { label: 'History' }]; } }
+    if (v === 'reports' && window.ATT && ATT.narMode) { const it = gs.flat().find(i => /^attendance$/i.test(String(i.label).trim())); if (it) { const m = ATT.narMode(), go = k => () => { ATT.narMode(k); if (!it.on && it.go) it.go(); };
+      it.kids = [{ label: 'Team', on: !!it.on && m === 'team', go: go('team') }, { label: 'Person', on: !!it.on && m === 'person', go: go('person') }]; } }
     if (v === 'activities') { const it = gs.flat().find(i => /^activities$/i.test(String(i.label).trim())); const vs = kidsFrom('#actHost .act-viewseg > button', !!(it && it.on)); if (it) it.kids = vs.length > 1 ? vs : [{ label: 'Cards' }, { label: 'List' }]; document.getElementById('actHost')?.classList.add('tt-moved-seg'); }
     return gs;
   }
