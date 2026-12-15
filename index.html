@@ -16,7 +16,7 @@
 <meta name="apple-mobile-web-app-title" content="Blasters Deck">
 <meta name="application-name" content="Blasters Deck">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<title>Blasters Deck · 3.144.0</title>
+<title>Blasters Deck · 3.145.1</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
 :root {
@@ -13023,7 +13023,7 @@ async function poll() {
 }
 
 /* ============================== filtering ============================== */
-const APP = { title: "Blasters Deck", version: "3.144.0", released: "2026-12-12" };
+const APP = { title: "Blasters Deck", version: "3.145.1", released: "2026-12-12" };
 const BASE_DIMS = { status: "status_column", desig: "designation_column", client: "client_column", mode: "mode_column" };
 const STANDARD_STATUSES = ["Active", "Manager", "OJT", "Bench", "New", "Projected", "Left", "Moved"];
 const TILE_ORDER = ["Active", "Manager", "OJT", "Bench", "New", "Projected"];
@@ -14448,7 +14448,16 @@ function renderGlance() {
           return [stat(st.full, "Out" + pc(st.full), st.full ? "red" : ""), stat(st.half, "Half day" + pc(st.half), st.half ? "amber" : ""), stat(st.late, "Late" + pc(st.late), st.late ? "blue" : "")]; })()
       : [];
     const btn = h("div", { class: "ovb-stats" }, todayStat, ...stats);
-    return h("div", { class: "ovx-band" + (bWk ? " wk" : ""), role: "region", "aria-label": "Today" }, ring, ring._leg,
+    /* v3.145.1: birthdays and work anniversaries today or tomorrow (India time, or the zone set for reminders) beside the rings */
+    const cel = (() => { let L = []; try { L = [...upcoming("dob_column", "bday", 1).map(x => ({ ...x, k: "bd" })), ...upcoming("doj_column", "anniv", 1).map(x => ({ ...x, k: "an" }))].sort((a, b) => a.diff - b.diff || a.name.localeCompare(b.name)); } catch { }
+      if (!L.length) return null;
+      const zone = (() => { try { return celZone(); } catch { return "IST"; } })();
+      return h("div", { class: "ovb-cel", role: "list", "aria-label": "Birthdays and anniversaries today and tomorrow" },
+        h("small", { class: "ovb-cel-h" }, "Celebrations · " + zone),
+        ...L.slice(0, 5).map(x => h("button", { type: "button", role: "listitem", class: "ovb-cel-r" + (x.diff === 0 ? " now" : ""), title: "Open " + x.name, onclick: () => { try { window.tdProfile ? tdProfile(x.r) : openDrawer(x.r); } catch { } } },
+          h("span", { class: "i", "aria-hidden": "true" }, x.k === "bd" ? "🎂" : "🎉"), h("b", {}, x.name), h("span", { class: "w" }, (x.k === "bd" ? "Birthday" : x.years + (x.years === 1 ? " year" : " years")) + " · " + (x.diff === 0 ? "Today" : "Tomorrow")))),
+        L.length > 5 ? h("small", { class: "ovb-cel-more" }, "+" + (L.length - 5) + " more") : null); })();
+    return h("div", { class: "ovx-band" + (bWk ? " wk" : ""), role: "region", "aria-label": "Today" }, ring, ring._leg, cel,
       h("div", { class: "ovb-txt" }, h("h2", {}, h("span", { class: "ovb-greet" }, (hr < 12 ? "Good morning" : hr < 17 ? "Good afternoon" : "Good evening") + (first ? ", " + first : "")), h("span", { class: "ovb-todayh" }, "Today")), h("p", { class: "ovb-point" }, point), h("p", { class: "ovb-sub" }, subBits.join(" · "))),
       btn);
   })();
@@ -21780,6 +21789,8 @@ window.bdSearch = (() => {
 /* v3.96.0: "What's new" once per person after each update (remembered in the database); again from More or the bell */
 window.bdWhatsNew = (() => {
   const NOTES = [
+    { v: '3.145.1', items: [['🎂', 'Celebrations beside the rings', 'In the iOS look, the space beside today’s rings lists birthdays and work anniversaries today and tomorrow (India time, or the zone set for reminders). Today is highlighted; click a name to open the profile. Nothing shows when there are none.']] },
+    { v: '3.145.0', items: [['➕', 'Record and Sickroom in the sidebar', 'Record attendance and Sickroom now sit at the top of the left menu on every page (the Sickroom button shows how many are in). Press R to record and S for the sickroom when you are not typing. With the menu folded they are the two buttons at the top. On phones a round + Record button floats at the bottom right.']] },
     { v: '3.144.0', items: [['📚', 'Menu on the left', 'On a computer the main menu is now a sidebar on the left: every page with its icon and count, and the current page’s sections and views listed under it (for example Backups › Backup report › Calendar, Seat grid, History). Fold menu shrinks it to icons; your choice is saved to your account. Phones and small windows keep the menu as before.']] },
     { v: '3.143.1', items: [['⛅', 'Weather next to the clocks', 'In the iOS look the weather for all your cities (up to 5) is listed to the right of the clocks, in °C and °F, instead of the drop-down chip. Edit cities opens the list to add, remove or use your location.']] },
     { v: '3.143.0', items: [['', 'iOS style', 'A new Apple-like look: system font, light grey page with white rounded cards, a translucent top bar, grey segmented controls, filled inputs, blue buttons and sheets for pop-ups. The Overview reads Today with Activity-style rings, a legend, the clocks in a column, quiet tiles, then Who is out and Late comings on the left and My tasks on the right. It is on for everyone; switch to Classic in Settings › Preferences › Look (saved to your account).']] },
@@ -24690,7 +24701,7 @@ html[data-look="ios"][data-look] body table th { color:var(--muted); font-weight
 html[data-look="ios"][data-look] body .tablewrap table td, html[data-look="ios"][data-look] body .tablewrap table th { border-color:var(--ios-sep) !important; }
 
 /* ---- Overview, as in the mockup ---- */
-html[data-look="ios"][data-look] body #ovGlance#ovGlance .ovx-band { background:var(--surface) !important; border:0 !important; border-radius:16px !important; box-shadow:none !important; grid-template-columns:auto auto minmax(0,1fr) auto !important; align-items:center !important; grid-template-rows:auto auto auto !important; gap:14px 22px !important; padding:18px 22px !important; }
+html[data-look="ios"][data-look] body #ovGlance#ovGlance .ovx-band { background:var(--surface) !important; border:0 !important; border-radius:16px !important; box-shadow:none !important; grid-template-columns:auto auto minmax(0,1fr) auto auto !important; align-items:center !important; grid-template-rows:auto auto auto !important; gap:14px 22px !important; padding:18px 22px !important; }
 html[data-look="ios"][data-look] body #ovGlance#ovGlance .ovx-band::before, html[data-look="ios"][data-look] body #ovGlance#ovGlance .ovx-band::after { display:none !important; }
 html[data-look="ios"][data-look] body #ovGlance#ovGlance .ovb-rings { width:120px !important; height:120px !important; }
 html[data-look="ios"][data-look] body #ovGlance#ovGlance .ovb-rings svg { width:120px !important; height:120px !important; }
@@ -24731,9 +24742,10 @@ html[data-look="ios"][data-look] body #ovTasks#ovTasks .btn.mini.primary { backg
 /* dark-mode band text */
 html[data-look="ios"][data-look][data-theme="dark"] body #ovGlance#ovGlance .ovb-txt h2 { color:#fff !important; }
 html[data-look="ios"][data-look] body #ovGlance#ovGlance .ovb-txt { grid-column:1 / 4 !important; grid-row:1 !important; }
+html[data-look="ios"][data-look] body #ovGlance#ovGlance .ovb-stats { grid-column:4 / -1 !important; justify-self:end !important; }
 html[data-look="ios"][data-look] body #ovGlance#ovGlance .ovb-stats { grid-column:4 !important; grid-row:1 !important; align-self:start !important; }
 html[data-look="ios"][data-look] body #ovGlance#ovGlance .ovb-rings { grid-column:1 !important; grid-row:2 !important; }
-html[data-look="ios"][data-look] body #ovGlance#ovGlance .ovb-leg { grid-column:2 / -1 !important; grid-row:2 !important; }
+html[data-look="ios"][data-look] body #ovGlance#ovGlance .ovb-leg { grid-column:2 !important; grid-row:2 !important; }
 html[data-look="ios"][data-look] body #ovGlance#ovGlance .ovb-foot { grid-row:3 !important; flex-wrap:wrap !important; gap:10px !important; }
 html[data-look="ios"][data-look] body #ovGlance#ovGlance .ovb-foot .tzbar { flex-wrap:wrap !important; }
 html[data-look="ios"][data-look] body #pageSummary#pageSummary #cardLate#cardLate { border-top:0 !important; }
@@ -24773,13 +24785,24 @@ html[data-look="ios"][data-look] body #ovGlance#ovGlance .ovb-foot .tzbar { just
 
 .wx-list { display:none; }
 html[data-look="ios"][data-look] body #ovGlance#ovGlance .wx-chip { display:none !important; }
-html[data-look="ios"][data-look] body #ovGlance#ovGlance .wx-list { display:grid; grid-column:4 !important; grid-row:2 !important; align-self:center; gap:3px; min-width:220px; padding-left:20px; border-left:.5px solid var(--ios-sep); }
-html[data-look="ios"][data-look] body #ovGlance#ovGlance .ovb-foot .tzbar { grid-column:3 !important; justify-self:end !important; }
+html[data-look="ios"][data-look] body #ovGlance#ovGlance .wx-list { display:grid; grid-column:5 !important; grid-row:2 !important; align-self:center; gap:3px; min-width:220px; padding-left:20px; border-left:.5px solid var(--ios-sep); }
+html[data-look="ios"][data-look] body #ovGlance#ovGlance .ovb-foot .tzbar { grid-column:4 !important; justify-self:end !important; }
 .wx-li { display:grid; grid-template-columns:22px minmax(0,1fr) auto auto; align-items:baseline; gap:6px; font-size:12.5px; }
 .wx-li .i { font-size:15px; } .wx-li .n { color:var(--muted,#8e8e93); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 .wx-li b { font-size:14px; font-weight:600; color:var(--ink,#1c1c1e); } .wx-li em { font-style:normal; font-size:11px; color:var(--muted,#8e8e93); min-width:34px; text-align:right; }
 .wx-edit { appearance:none; border:0; background:none; font:inherit; font-size:12px; color:var(--accent,#007aff); cursor:pointer; padding:4px 0 0; justify-self:end; }
 @media (max-width:900px) { html[data-look="ios"][data-look] body #ovGlance#ovGlance .wx-list { grid-column:1 / -1 !important; grid-row:auto !important; border-left:0; padding-left:0; } }
+html:not([data-look="ios"]) #ovGlance .ovb-cel { display:none !important; }
+html[data-look="ios"][data-look] body #ovGlance#ovGlance .ovb-cel { grid-column:3 !important; grid-row:2 !important; align-self:center; justify-self:start; display:grid; gap:4px; min-width:0; max-width:360px; padding-left:20px; border-left:.5px solid var(--ios-sep); }
+.ovb-cel-h { font-size:11px; font-weight:600; color:var(--muted,#8e8e93); letter-spacing:.02em; margin-bottom:2px; }
+.ovb-cel-r { appearance:none; border:0; background:none; font:inherit; text-align:left; cursor:pointer; display:grid; grid-template-columns:22px minmax(0,1fr); column-gap:6px; padding:5px 8px; border-radius:10px; }
+.ovb-cel-r:hover { background:var(--ios-fill, rgba(118,118,128,.12)); }
+.ovb-cel-r .i { grid-row:1 / span 2; font-size:17px; align-self:center; }
+.ovb-cel-r b { font-size:13.5px; font-weight:600; color:var(--ink,#1c1c1e); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.ovb-cel-r .w { font-size:11.5px; color:var(--muted,#8e8e93); }
+.ovb-cel-r.now { background:rgba(255,45,85,.08); } .ovb-cel-r.now .w { color:#d7264f; font-weight:600; }
+.ovb-cel-more { font-size:11.5px; color:var(--muted,#8e8e93); padding-left:8px; }
+@media (max-width:900px) { html[data-look="ios"][data-look] body #ovGlance#ovGlance .ovb-cel { grid-column:1 / -1 !important; grid-row:auto !important; border-left:0; padding-left:0; max-width:none; } }
 </style>
 <script>
 /* v3.144.0: on a computer the main menu is a sidebar on the left: every page, and the current page's sections under it */
@@ -24815,10 +24838,15 @@ html[data-look="ios"][data-look] body #ovGlance#ovGlance .ovb-foot .tzbar { grid
     const src = [...nav.querySelectorAll('.tab[data-view]')].filter(t => !t.hidden && t.dataset.view !== 'actions');
     const curV = (typeof state !== 'undefined' && state.view) || (nav.querySelector('.tab.on') || {}).dataset?.view || '', cur = curV === 'actions' ? 'settings' : curV;
     let subs = null; try { subs = window.tdMenuItems ? tdMenuItems(cur) : null; } catch { }
-    const s2 = fold + '|' + src.map(t => t.dataset.view + ':' + label(t) + ':' + cnt(t)).join(',') + '|' + cur + '|' + JSON.stringify(subs || []);
+    const recB = document.getElementById('recBtn'), skB = document.getElementById('skBtn'), recOk = !!recB && !recB.hidden, skOk = !!skB && !skB.hidden, skN = skOk ? ((skB.querySelector('.sk-n') || {}).textContent || '0').trim() : '0';
+    const s2 = recOk + ':' + skOk + ':' + skN + '|' + fold + '|' + src.map(t => t.dataset.view + ':' + label(t) + ':' + cnt(t)).join(',') + '|' + cur + '|' + JSON.stringify(subs || []);
     if (s2 === sig) return; sig = s2;
     const brand = ((document.getElementById('title') || {}).textContent || 'Blasters Deck').trim();
-    let html = `<div class="sd-top"><span class="sd-logo" aria-hidden="true"></span><b class="sd-brand">${esc2(brand)}</b></div><nav class="sd-nav">`;
+    let html = `<div class="sd-top"><span class="sd-logo" aria-hidden="true"></span><b class="sd-brand">${esc2(brand)}</b></div>`;
+    /* v3.145.0: the everyday actions at the top: Record attendance and Sickroom (keys R and S) */
+    if (recOk || skOk) html += '<div class="sd-acts">' + (recOk ? `<button type="button" class="sd-rec" title="Record attendance: leave, late, remote or a half day (R)">${SV('<path d="M12 5v14M5 12h14"/>')}<span class="sd-l">Record attendance</span><kbd>R</kbd></button>` : '') +
+      (skOk ? `<button type="button" class="sd-sick${skN !== '0' ? ' live' : ''}" title="${skN !== '0' ? skN + ' in the sickroom now' : 'Sickroom'} (S)">${SV('<path d="M6 3v6a4 4 0 0 0 8 0V3"/><path d="M10 13v2a5 5 0 0 0 10 0v-2"/><circle cx="20" cy="11" r="2"/>')}<span class="sd-l">Sickroom</span>${skN !== '0' ? `<em class="sd-skn">${esc2(skN)}</em>` : ''}<kbd>S</kbd></button>` : '') + '</div>';
+    html += '<nav class="sd-nav">';
     for (const t of src) {
       const v = t.dataset.view, isOn = v === cur, n = cnt(t), lab = label(t);
       html += `<button type="button" class="sd-row${isOn ? ' on' : ''}" data-v="${esc2(v)}" title="${esc2(lab)}" aria-current="${isOn ? 'page' : 'false'}">${SV(ICON[v] || ICON.dot)}<span class="sd-l">${esc2(lab)}</span>${n ? `<em class="sd-n">${esc2(n)}</em>` : ''}</button>`;
@@ -24834,10 +24862,25 @@ html[data-look="ios"][data-look] body #ovGlance#ovGlance .ovb-foot .tzbar { grid
     side.querySelectorAll('.sd-sub').forEach(b => b.onclick = () => { if (window.tdMenuGo) tdMenuGo(cur, b.dataset.l); setTimeout(() => { sig = ''; draw(); }, 300); setTimeout(() => { sig = ''; draw(); }, 900); });
     side.querySelectorAll('.sd-kid').forEach(b => b.onclick = () => { if (window.tdMenuGo) tdMenuGo(cur, b.dataset.l, b.dataset.k); setTimeout(() => { sig = ''; draw(); }, 300); setTimeout(() => { sig = ''; draw(); }, 900); });
     side.querySelector('.sd-fold').onclick = () => setFold(!fold, true);
+    side.querySelector('.sd-rec')?.addEventListener('click', () => document.getElementById('recBtn')?.click());
+    const sk2 = side.querySelector('.sd-sick'); if (sk2) { sk2.addEventListener('mousedown', e => e.stopPropagation()); sk2.addEventListener('click', () => document.getElementById('skBtn')?.click()); }
   }
   mq.addEventListener ? mq.addEventListener('change', draw) : mq.addListener(draw);
   setInterval(draw, 700); setTimeout(draw, 300);
   window.tdSideRedraw = () => { sig = ''; draw(); };
+  /* keys: R = Record attendance, S = Sickroom (not while typing, and not over another box) */
+  document.addEventListener('keydown', e => {
+    if (e.ctrlKey || e.metaKey || e.altKey || e.repeat) return; const k = (e.key || '').toLowerCase(); if (k !== 'r' && k !== 's') return;
+    const t = e.target, tag = t && t.tagName; if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (t && t.isContentEditable)) return;
+    if (e.composedPath && e.composedPath().some(n => n && (n.tagName === 'INPUT' || n.tagName === 'TEXTAREA' || n.tagName === 'SELECT' || n.isContentEditable))) return;
+    if (document.querySelector('.pdlg-veil, dialog[open], .psn-veil, .drawer:not([hidden]) .emp2-head')) return;
+    const b = document.getElementById(k === 'r' ? 'recBtn' : 'skBtn'); if (!b || b.hidden) return;
+    e.preventDefault(); b.click(); });
+  /* phones: a floating + Record button, bottom right */
+  const fab = document.createElement('button'); fab.type = 'button'; fab.id = 'recFab'; fab.innerHTML = SV('<path d="M12 5v14M5 12h14"/>') + '<span>Record</span>'; fab.setAttribute('aria-label', 'Record attendance'); fab.hidden = true;
+  fab.onclick = () => document.getElementById('recBtn')?.click(); document.body.append(fab);
+  const mqP = matchMedia('(max-width: 760px)');
+  setInterval(() => { const r = document.getElementById('recBtn'); const show = mqP.matches && !!r && !r.hidden; if (fab.hidden === show) fab.hidden = !show; document.body.classList.toggle('has-fab', show); }, 800);
 })();
 </script>
 <style id="side144">
@@ -24875,6 +24918,24 @@ html[data-look="ios"][data-look] .sd-row.on .sd-n { background:#fff; color:var(-
 html[data-look="ios"][data-look] .sd-sub.on, html[data-look="ios"][data-look] .sd-kid.on { color:var(--accent,#007aff); background:rgba(0,122,255,.08); }
 html[data-look="ios"][data-look] .sd-logo { background:var(--accent,#007aff); }
 html[data-look="ios"][data-look] .sd-subs { border-left-color:var(--ios-sep, rgba(60,60,67,.16)); }
+
+/* v3.145.0: Record attendance and Sickroom at the top of the sidebar */
+body.td-side #recBtn, body.td-side #skBtn, body.td-side #topDiv { display:none !important; }
+.sd-acts { display:flex; flex-direction:column; gap:6px; margin:0 2px 10px; padding-bottom:12px; border-bottom:1px solid var(--border,#e7e9f1); }
+.sd-rec, .sd-sick { appearance:none; border:0; font:inherit; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:8px; border-radius:10px; padding:9px 10px; font-weight:650; font-size:13.5px; width:100%; box-sizing:border-box; }
+.sd-rec { background:#534ab7; color:#fff; } .sd-rec:hover { filter:brightness(1.08); }
+.sd-sick { background:#e1f5ee; color:#085041; } .sd-sick:hover { background:#cfeee2; } .sd-sick.live { background:#1d9e75; color:#fff; }
+.sd-rec .sd-l, .sd-sick .sd-l { flex:0 1 auto; }
+.sd-acts kbd { font:inherit; font-size:10.5px; font-weight:600; opacity:.7; border:1px solid currentColor; border-radius:4px; padding:0 4px; margin-left:auto; }
+.sd-skn { font-style:normal; font-size:11px; font-weight:700; background:#1d9e75; color:#fff; border-radius:999px; padding:0 7px; } .sd-sick.live .sd-skn { background:#fff; color:#085041; }
+body.td-side-fold .sd-acts { align-items:center; margin:0 0 10px; } body.td-side-fold .sd-rec, body.td-side-fold .sd-sick { width:42px; height:42px; padding:0; }
+body.td-side-fold .sd-acts kbd, body.td-side-fold .sd-rec .sd-l, body.td-side-fold .sd-sick .sd-l, body.td-side-fold .sd-skn { display:none; }
+html[data-look="ios"][data-look] .sd-rec { background:var(--accent,#007aff); }
+html[data-look="ios"][data-look] .sd-acts { border-bottom-color:var(--ios-sep, rgba(60,60,67,.16)); }
+body.td-side #skPanel { right:auto; left:248px; top:16px; } body.td-side.td-side-fold #skPanel { left:80px; }
+#recFab { position:fixed; right:16px; bottom:calc(84px + env(safe-area-inset-bottom)); z-index:55; display:flex; align-items:center; gap:6px; border:0; border-radius:999px; padding:12px 18px; background:#534ab7; color:#fff; font:inherit; font-weight:700; font-size:15px; box-shadow:0 8px 24px rgba(0,0,0,.22); cursor:pointer; }
+#recFab[hidden] { display:none; } html[data-look="ios"][data-look] #recFab { background:var(--accent,#007aff); }
+@media (max-width:760px) { body.has-fab #recBtn { display:none !important; } }
 </style>
 </body>
 </html>
