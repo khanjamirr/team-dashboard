@@ -16,7 +16,7 @@
 <meta name="apple-mobile-web-app-title" content="Blasters Deck">
 <meta name="application-name" content="Blasters Deck">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<title>Blasters Deck · 3.145.2</title>
+<title>Blasters Deck · 3.145.3</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
 :root {
@@ -13023,7 +13023,7 @@ async function poll() {
 }
 
 /* ============================== filtering ============================== */
-const APP = { title: "Blasters Deck", version: "3.145.2", released: "2026-12-12" };
+const APP = { title: "Blasters Deck", version: "3.145.3", released: "2026-12-12" };
 const BASE_DIMS = { status: "status_column", desig: "designation_column", client: "client_column", mode: "mode_column" };
 const STANDARD_STATUSES = ["Active", "Manager", "OJT", "Bench", "New", "Projected", "Left", "Moved"];
 const TILE_ORDER = ["Active", "Manager", "OJT", "Bench", "New", "Projected"];
@@ -21789,6 +21789,7 @@ window.bdSearch = (() => {
 /* v3.96.0: "What's new" once per person after each update (remembered in the database); again from More or the bell */
 window.bdWhatsNew = (() => {
   const NOTES = [
+    { v: '3.145.3', items: [['⬆️', 'A shorter Today band', 'In the iOS look Customize, the date picker and Day / Week / Month sit at the top right beside the Today title, so the band loses a row and the tiles start higher. On narrower screens they drop below.']] },
     { v: '3.145.2', items: [['🧹', 'A tidier Today band', 'In the iOS look the chips at the top right are gone: today’s date (ET) sits beside the Today title, and Half day is a fourth line in the ring legend. Out and Late were already in the legend.']] },
     { v: '3.145.1', items: [['🎂', 'Celebrations beside the rings', 'In the iOS look, the space beside today’s rings lists birthdays and work anniversaries today and tomorrow (India time, or the zone set for reminders). Today is highlighted; click a name to open the profile. Nothing shows when there are none.']] },
     { v: '3.145.0', items: [['➕', 'Record and Sickroom in the sidebar', 'Record attendance and Sickroom now sit at the top of the left menu on every page (the Sickroom button shows how many are in). Press R to record and S for the sickroom when you are not typing. With the menu folded they are the two buttons at the top. On phones a round + Record button floats at the bottom right.']] },
@@ -24810,6 +24811,11 @@ html[data-look="ios"][data-look] body #ovGlance#ovGlance .ovb-txt { grid-column:
 html[data-look="ios"][data-look] body #ovGlance#ovGlance .ovb-dt { font-size:16px; font-weight:600; color:var(--ink-2); margin-left:12px; letter-spacing:-.01em; }
 html[data-look="ios"][data-look] body #ovGlance#ovGlance .ovb-dt small { font-size:14px; font-weight:500; color:var(--muted); }
 html[data-look="ios"][data-look] body #ovGlance#ovGlance .ovb-subd { display:none; }
+/* v3.145.3: the date controls go up into the title row; the band loses a row */
+html[data-look="ios"][data-look] body #ovGlance#ovGlance .ovb-txt { grid-column:1 / 4 !important; }
+html[data-look="ios"][data-look] body #ovGlance#ovGlance .ovx-ctrls { grid-column:4 / -1 !important; grid-row:1 !important; align-self:start !important; justify-self:end !important; justify-content:flex-end !important; flex-wrap:nowrap !important; margin:4px 0 0 !important; padding:0 !important; border:0 !important; }
+html[data-look="ios"][data-look] body #ovGlance#ovGlance .ovl-open { font-size:0 !important; } html[data-look="ios"][data-look] body #ovGlance#ovGlance .ovl-open::after { content:"⊞ Customize"; font-size:12.5px; }
+@media (max-width:1300px) { html[data-look="ios"][data-look] body #ovGlance#ovGlance .ovx-ctrls { grid-column:1 / -1 !important; grid-row:3 !important; justify-self:stretch !important; flex-wrap:wrap !important; margin-top:6px !important; } html[data-look="ios"][data-look] body #ovGlance#ovGlance .ovb-txt { grid-column:1 / -1 !important; } }
 </style>
 <script>
 /* v3.144.0: on a computer the main menu is a sidebar on the left: every page, and the current page's sections under it */
