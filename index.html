@@ -16,7 +16,7 @@
 <meta name="apple-mobile-web-app-title" content="Blasters Deck">
 <meta name="application-name" content="Blasters Deck">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<title>Blasters Deck · 3.145.3</title>
+<title>Blasters Deck · 3.146.0</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
 :root {
@@ -13023,7 +13023,7 @@ async function poll() {
 }
 
 /* ============================== filtering ============================== */
-const APP = { title: "Blasters Deck", version: "3.145.3", released: "2026-12-12" };
+const APP = { title: "Blasters Deck", version: "3.146.0", released: "2026-12-12" };
 const BASE_DIMS = { status: "status_column", desig: "designation_column", client: "client_column", mode: "mode_column" };
 const STANDARD_STATUSES = ["Active", "Manager", "OJT", "Bench", "New", "Projected", "Left", "Moved"];
 const TILE_ORDER = ["Active", "Manager", "OJT", "Bench", "New", "Projected"];
@@ -21789,6 +21789,7 @@ window.bdSearch = (() => {
 /* v3.96.0: "What's new" once per person after each update (remembered in the database); again from More or the bell */
 window.bdWhatsNew = (() => {
   const NOTES = [
+    { v: '3.146.0', items: [['📱', 'iPhone-style menu on phones', 'On phones the page title is the menu: tap Today ▾ (or any page name) to jump to another page; a page’s sections sit under the title as a switch or a second ▾. A round + at the bottom right opens Record attendance, Sickroom, Add employee and Email who is out (only what you may use). The bottom tab bar is gone, Today stacks into one column, boxes no longer zoom in Safari and pop-ups slide up as sheets.']] },
     { v: '3.145.3', items: [['⬆️', 'A shorter Today band', 'In the iOS look Customize, the date picker and Day / Week / Month sit at the top right beside the Today title, so the band loses a row and the tiles start higher. On narrower screens they drop below.']] },
     { v: '3.145.2', items: [['🧹', 'A tidier Today band', 'In the iOS look the chips at the top right are gone: today’s date (ET) sits beside the Today title, and Half day is a fourth line in the ring legend. Out and Late were already in the legend.']] },
     { v: '3.145.1', items: [['🎂', 'Celebrations beside the rings', 'In the iOS look, the space beside today’s rings lists birthdays and work anniversaries today and tomorrow (India time, or the zone set for reminders). Today is highlighted; click a name to open the profile. Nothing shows when there are none.']] },
@@ -24949,6 +24950,129 @@ body.td-side #skPanel { right:auto; left:248px; top:16px; } body.td-side.td-side
 #recFab { position:fixed; right:16px; bottom:calc(84px + env(safe-area-inset-bottom)); z-index:55; display:flex; align-items:center; gap:6px; border:0; border-radius:999px; padding:12px 18px; background:#534ab7; color:#fff; font:inherit; font-weight:700; font-size:15px; box-shadow:0 8px 24px rgba(0,0,0,.22); cursor:pointer; }
 #recFab[hidden] { display:none; } html[data-look="ios"][data-look] #recFab { background:var(--accent,#007aff); }
 @media (max-width:760px) { body.has-fab #recBtn { display:none !important; } }
+</style>
+<script>
+/* v3.146.0: phones (iOS look): the page title is the menu (tap it to switch page), sections sit under it, and a round + opens the everyday actions */
+(() => {
+  const mq = matchMedia('(max-width: 760px)');
+  const ios = () => document.documentElement.getAttribute('data-look') === 'ios';
+  const esc2 = t => String(t ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  const navEl = () => document.querySelector('.sidebar nav.tabs');
+  const label = t => [...t.childNodes].filter(n => n.nodeType === 3).map(n => n.textContent).join('').trim() || t.dataset.short || t.dataset.view;
+  const cnt = t => { const n = t.querySelector('.tabn'); return n && !n.hidden && n.textContent.trim() && getComputedStyle(n).display !== 'none' ? n.textContent.trim() : ''; };
+  const nice = (v, l) => v === 'summary' ? 'Today' : l;
+  const IC = { summary: '⌂', employees: '👥', attendance: '📅', reports: '📊', backups: '🛡', planner: '☑', activities: '〰', playbook: '📘', settings: '⚙' };
+  const head = document.createElement('div'); head.id = 'mHead';
+  const pop = document.createElement('div'); pop.id = 'mPop'; pop.setAttribute('role', 'menu');
+  const veil = document.createElement('div'); veil.id = 'mVeil';
+  const fab = document.createElement('div'); fab.id = 'mFab';
+  let sig = '', popFor = null;
+  const closePop = () => { pop.classList.remove('on'); veil.classList.remove('on'); popFor = null; head.querySelectorAll('.open').forEach(x => x.classList.remove('open')); };
+  const closeFab = () => fab.classList.remove('open');
+  veil.onclick = () => { closePop(); closeFab(); };
+  function openPop(anchor, rows, id) {
+    if (popFor === id) { closePop(); return; } closePop(); popFor = id; anchor.classList.add('open');
+    pop.innerHTML = rows.map((r, i) => `<button type="button" role="menuitem" class="${r.on ? 'on' : ''}" data-i="${i}">${r.ic ? `<span class="ic">${r.ic}</span>` : ''}<span class="l">${esc2(r.label)}</span>${r.n ? `<em>${esc2(r.n)}</em>` : ''}${r.on ? '<span class="ck">✓</span>' : ''}</button>`).join('');
+    pop.querySelectorAll('button').forEach(b => b.onclick = () => { const r = rows[+b.dataset.i]; closePop(); r.go(); setTimeout(() => { sig = ''; draw(); }, 350); setTimeout(() => { sig = ''; draw(); }, 1000); });
+    const rc = anchor.getBoundingClientRect(); pop.style.top = Math.round(rc.bottom + 6) + 'px'; pop.style.left = Math.round(Math.max(12, rc.left - 4)) + 'px';
+    pop.classList.add('on'); veil.classList.add('on');
+  }
+  function draw() {
+    const on = mq.matches && ios(); document.body.classList.toggle('m-ios', on);
+    if (!on) { [head, pop, veil, fab].forEach(x => x.isConnected && x.remove()); return; }
+    const ph = document.getElementById('pinnedHeader'), nav = navEl(); if (!ph || !nav) return;
+    if (!head.isConnected) { const top = ph.querySelector('header.top'); (top || ph).after(head); }
+    if (!pop.isConnected) document.body.append(veil, pop, fab);
+    const src = [...nav.querySelectorAll('.tab[data-view]')].filter(t => !t.hidden && t.dataset.view !== 'actions');
+    const curV = (typeof state !== 'undefined' && state.view) || '', cur = curV === 'actions' ? 'settings' : curV;
+    const curT = src.find(t => t.dataset.view === cur) || src[0]; if (!curT) return;
+    let subs = null; try { subs = window.tdMenuItems ? tdMenuItems(cur) : null; } catch { }
+    const flat = subs ? subs.flat() : [], act = flat.find(i => i.on) || null;
+    const rec = document.getElementById('recBtn'), sk = document.getElementById('skBtn'), qa = document.getElementById('quickAdd');
+    const skN = sk && !sk.hidden ? ((sk.querySelector('.sk-n') || {}).textContent || '0').trim() : '';
+    const s2 = cur + '|' + src.map(t => t.dataset.view + cnt(t)).join(',') + '|' + JSON.stringify(subs || []) + '|' + (rec && !rec.hidden) + (sk && !sk.hidden) + skN + (qa && !qa.hidden);
+    if (s2 !== sig) { sig = s2;
+      const kids = act && act.kids && act.kids.length > 1 ? act.kids : null;
+      const segItems = kids || (flat.length > 1 && flat.length <= 4 && !flat.some(i => i.kids && i.kids.length > 1) ? flat : null);
+      const subLine = flat.length > 1 && (kids || !segItems) && act;
+      head.innerHTML = `<button type="button" class="mh-t" aria-haspopup="menu" aria-label="Switch page: ${esc2(nice(cur, label(curT)))}">${esc2(nice(cur, label(curT)))}<span class="cv" aria-hidden="true">▾</span></button>` +
+        (subLine ? `<button type="button" class="mh-s" aria-haspopup="menu">${esc2(act.label)}<span class="cv" aria-hidden="true">▾</span></button>` : '') +
+        (segItems ? `<div class="mh-seg" role="group">${segItems.map((i, k) => `<button type="button" data-k="${k}" aria-pressed="${i.on ? 'true' : 'false'}">${esc2(i.label)}</button>`).join('')}</div>` : '');
+      head.querySelector('.mh-t').onclick = e => openPop(e.currentTarget, src.map(t => ({ label: nice(t.dataset.view, label(t)), ic: IC[t.dataset.view] || '•', n: cnt(t), on: t === curT, go: () => t.click() })), 'pages');
+      head.querySelector('.mh-s')?.addEventListener('click', e => openPop(e.currentTarget, flat.map(i => ({ label: i.label, n: i.badge, on: i.on, go: () => window.tdMenuGo && tdMenuGo(cur, i.label) })), 'secs'));
+      head.querySelectorAll('.mh-seg button').forEach(b => b.onclick = () => { const i = segItems[+b.dataset.k]; if (window.tdMenuGo) { if (kids) tdMenuGo(cur, act.label, i.label); else tdMenuGo(cur, i.label); } setTimeout(() => { sig = ''; draw(); }, 350); setTimeout(() => { sig = ''; draw(); }, 1000); });
+      /* the + button and its actions (only those this person may use) */
+      const A = [];
+      if (rec && !rec.hidden) A.push(['rec', '+', 'Record attendance', () => rec.click()]);
+      if (sk && !sk.hidden) A.push(['sk', '🩺', 'Sickroom' + (skN && skN !== '0' ? ' · ' + skN + ' in' : ''), () => sk.click()]);
+      if (qa && !qa.hidden) A.push(['qa', '👤', 'Add employee', () => qa.click()]);
+      A.push(['ml', '✉', 'Email who is out', () => { const find = () => [...document.querySelectorAll('#cardAttendance button, #cardAttendance a')].find(b => /mail/i.test(b.textContent + ' ' + (b.title || '') + ' ' + (b.getAttribute('aria-label') || '')));
+        let b = find(); if (b) { b.click(); return; } const t = navEl().querySelector('.tab[data-view="summary"]'); if (t) t.click(); setTimeout(() => { b = find(); if (b) b.click(); else toast('Open Today to email who is out.'); }, 500); }]);
+      fab.innerHTML = `<div class="mf-acts">${A.slice().reverse().map(([k, ic, l]) => `<button type="button" class="mf-a mf-${k}" data-k="${k}"><span class="l">${esc2(l)}</span><span class="b" aria-hidden="true">${ic}</span></button>`).join('')}</div><button type="button" class="mf-main" aria-label="Actions" aria-expanded="false"><span>+</span></button>`;
+      fab.querySelector('.mf-main').onclick = () => { const o = !fab.classList.contains('open'); closePop(); fab.classList.toggle('open', o); veil.classList.toggle('on', o); fab.querySelector('.mf-main').setAttribute('aria-expanded', String(o)); };
+      fab.querySelectorAll('.mf-a').forEach(b => b.onclick = () => { const a = A.find(x => x[0] === b.dataset.k); closeFab(); veil.classList.remove('on'); if (a) a[3](); });
+      fab.hidden = !A.length;
+    }
+  }
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') { closePop(); closeFab(); veil.classList.remove('on'); } });
+  addEventListener('scroll', () => { if (pop.classList.contains('on')) closePop(); }, { passive: true });
+  mq.addEventListener ? mq.addEventListener('change', () => { sig = ''; draw(); }) : mq.addListener(draw);
+  setInterval(draw, 700); setTimeout(draw, 300);
+})();
+</script>
+<style id="mob146">
+/* v3.146.0: phones in the iOS look */
+html body.m-ios.m-ios .sidebar nav.tabs, html body.m-ios.m-ios.ios .sidebar nav.tabs, html body.m-ios #iosTitle, body.m-ios #recFab, body.m-ios .workspace-heading, body.m-ios #recBtn, body.m-ios #skBtn, body.m-ios #topDiv, body.m-ios #quickAdd { display:none !important; }
+body.m-ios #app, body.m-ios main#mainContent { padding-bottom:calc(110px + env(safe-area-inset-bottom)) !important; }
+body.m-ios #pinnedHeader header.top { padding-top:calc(6px + env(safe-area-inset-top)) !important; justify-content:flex-end !important; min-height:44px !important; }
+#mHead { padding:0 0 10px; display:grid; gap:6px; grid-column:1 / -1 !important; grid-row:auto !important; order:10; width:100%; box-sizing:border-box; }
+body.m-ios #ovGlance#ovGlance .ovb-foot .tzbar { position:static !important; box-shadow:none !important; background:none !important; }
+#mHead .mh-t { appearance:none; border:0; background:none; font:inherit; font-size:32px; font-weight:700; letter-spacing:-.03em; color:var(--ink,#1c1c1e); padding:0; text-align:left; display:inline-flex; align-items:center; gap:8px; justify-self:start; cursor:pointer; }
+#mHead .mh-t .cv { font-size:17px; color:var(--accent,#007aff); transition:transform .15s; } #mHead .open .cv { transform:rotate(180deg); }
+#mHead .mh-s { appearance:none; border:0; background:none; font:inherit; font-size:15px; font-weight:500; color:var(--muted,#8e8e93); padding:0; display:inline-flex; gap:5px; align-items:center; justify-self:start; cursor:pointer; }
+#mHead .mh-s .cv { font-size:12px; color:var(--accent,#007aff); }
+#mHead .mh-seg { display:flex; background:var(--ios-fill, rgba(118,118,128,.12)); border-radius:10px; padding:2px; overflow-x:auto; scrollbar-width:none; }
+#mHead .mh-seg::-webkit-scrollbar { display:none; }
+#mHead .mh-seg button { appearance:none; border:0; background:none; font:inherit; font-size:13.5px; font-weight:500; color:var(--ink,#1c1c1e); padding:7px 12px; border-radius:8px; flex:1 0 auto; white-space:nowrap; min-height:34px; cursor:pointer; }
+#mHead .mh-seg button[aria-pressed="true"] { background:var(--ios-sel,#fff); font-weight:600; box-shadow:0 3px 8px rgba(0,0,0,.12), 0 0 0 .5px rgba(0,0,0,.04); }
+#mVeil { position:fixed; inset:0; z-index:1290; background:rgba(0,0,0,.32); opacity:0; pointer-events:none; transition:opacity .15s; } #mVeil.on { opacity:1; pointer-events:auto; }
+#mPop { position:fixed; z-index:1300; min-width:250px; max-width:calc(100vw - 24px); max-height:70vh; overflow:auto; background:var(--surface,#fff); border-radius:16px; box-shadow:0 18px 50px rgba(0,0,0,.3); display:none; }
+#mPop.on { display:block; }
+#mPop button { appearance:none; border:0; background:none; font:inherit; width:100%; display:flex; align-items:center; gap:12px; padding:13px 16px; font-size:17px; color:var(--ink,#1c1c1e); border-bottom:.5px solid var(--ios-sep, rgba(60,60,67,.16)); text-align:left; min-height:48px; cursor:pointer; }
+#mPop button:last-child { border-bottom:0; } #mPop button.on { color:var(--accent,#007aff); font-weight:600; }
+#mPop .ic { width:24px; text-align:center; } #mPop .l { flex:1; } #mPop em { font-style:normal; font-size:12.5px; font-weight:700; background:#ff3b30; color:#fff; border-radius:999px; padding:1px 8px; } #mPop .ck { color:var(--accent,#007aff); }
+#mFab { position:fixed; right:18px; bottom:calc(22px + env(safe-area-inset-bottom)); z-index:1310; display:flex; flex-direction:column; align-items:flex-end; gap:12px; }
+#mFab[hidden] { display:none; }
+#mFab .mf-main { appearance:none; border:0; width:60px; height:60px; border-radius:50%; background:var(--accent,#007aff); color:#fff; font-size:34px; font-weight:300; line-height:1; display:grid; place-items:center; box-shadow:0 8px 24px rgba(0,122,255,.4); cursor:pointer; }
+#mFab .mf-main span { transition:transform .2s; display:block; margin-top:-3px; } #mFab.open .mf-main { background:#3a3a3c; box-shadow:none; } #mFab.open .mf-main span { transform:rotate(45deg); }
+#mFab .mf-acts { display:none; flex-direction:column; align-items:flex-end; gap:12px; }
+#mFab.open .mf-acts { display:flex; }
+#mFab .mf-a { appearance:none; border:0; background:none; font:inherit; display:flex; align-items:center; gap:12px; padding:0; cursor:pointer; }
+#mFab .mf-a .l { background:var(--surface,#fff); color:var(--ink,#1c1c1e); border-radius:12px; padding:8px 14px; font-size:15px; font-weight:600; box-shadow:0 4px 14px rgba(0,0,0,.2); }
+#mFab .mf-a .b { width:50px; height:50px; border-radius:50%; background:var(--surface,#fff); display:grid; place-items:center; font-size:22px; margin-right:5px; box-shadow:0 4px 14px rgba(0,0,0,.2); }
+#mFab .mf-rec .b { background:var(--accent,#007aff); color:#fff; font-size:28px; font-weight:300; }
+/* finger-sized controls, no zoom on focus in Safari */
+body.m-ios input, body.m-ios select, body.m-ios textarea { font-size:16px !important; }
+body.m-ios .btn { min-height:40px; }
+/* Today on a phone: one column */
+body.m-ios #ovGlance#ovGlance .ovx-band { grid-template-columns:auto minmax(0,1fr) !important; grid-template-rows:auto !important; padding:14px 16px !important; gap:12px 14px !important; }
+body.m-ios #ovGlance#ovGlance .ovb-txt { grid-column:1 / -1 !important; grid-row:auto !important; }
+body.m-ios #ovGlance#ovGlance .ovb-todayh { display:none !important; } body.m-ios #ovGlance#ovGlance .ovb-dt { margin-left:0 !important; font-size:15px !important; }
+body.m-ios #ovGlance#ovGlance .ovb-txt h2 { font-size:17px !important; }
+body.m-ios #ovGlance#ovGlance .ovb-rings { grid-column:1 !important; grid-row:auto !important; width:96px !important; height:96px !important; } body.m-ios #ovGlance#ovGlance .ovb-rings svg { width:96px !important; height:96px !important; }
+body.m-ios #ovGlance#ovGlance .ovb-leg { grid-column:2 !important; grid-row:auto !important; min-width:0 !important; }
+body.m-ios #ovGlance#ovGlance .ovb-lr b { font-size:17px !important; min-width:44px !important; }
+body.m-ios #ovGlance#ovGlance .ovb-cel { grid-column:1 / -1 !important; grid-row:auto !important; border-left:0 !important; padding-left:0 !important; max-width:none !important; border-top:.5px solid var(--ios-sep) !important; padding-top:10px !important; }
+body.m-ios #ovGlance#ovGlance .ovb-foot .tzbar { grid-column:1 !important; grid-row:auto !important; justify-self:start !important; justify-items:start !important; border-top:.5px solid var(--ios-sep); padding-top:10px !important; }
+body.m-ios #ovGlance#ovGlance .wx-list { grid-column:2 !important; grid-row:auto !important; min-width:0 !important; border-left:0 !important; padding-left:0 !important; border-top:.5px solid var(--ios-sep); padding-top:10px !important; }
+body.m-ios #ovGlance#ovGlance .ovx-ctrls { grid-column:1 / -1 !important; grid-row:auto !important; justify-self:stretch !important; justify-content:space-between !important; flex-wrap:wrap !important; margin:0 !important; gap:8px !important; }
+body.m-ios #ovGlance#ovGlance .ovl-open { display:none !important; }
+body.m-ios #ovGlance#ovGlance .ovx-datebox { flex:1 1 auto; }
+body.m-ios #ovGlance#ovGlance .ovx-tiles { grid-template-columns:repeat(2, minmax(0,1fr)) !important; }
+body.m-ios #pageSummary#pageSummary#pageSummary#pageSummary.ov { grid-template-columns:minmax(0,1fr) !important; grid-template-areas:"glance" "att" "late" "tasks" !important; gap:12px !important; }
+body.m-ios #pageSummary#pageSummary#pageSummary #cardAttendance#cardAttendance, body.m-ios #pageSummary#pageSummary#pageSummary #cardLate#cardLate { min-height:0 !important; }
+/* sheets slide up on phones */
+body.m-ios .pdlg, body.m-ios .drawer { border-radius:16px 16px 0 0 !important; }
 </style>
 </body>
 </html>
