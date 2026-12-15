@@ -16,7 +16,7 @@
 <meta name="apple-mobile-web-app-title" content="Blasters Deck">
 <meta name="application-name" content="Blasters Deck">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<title>Blasters Deck · 3.150.1</title>
+<title>Blasters Deck · 3.150.2</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
 :root {
@@ -7590,9 +7590,11 @@ function render() {
   const view = viewOf(), gw = $('.gridwrap'); const keep = { y: window.scrollY, gl: gw?.scrollLeft || 0, gt: gw?.scrollTop || 0, view: $('#view')?.dataset.v };
   if (!$('#view') || root.dataset.mode !== S.mode) { root.innerHTML = shellHtml(); root.dataset.mode = S.mode; }
   updateChrome();
+  if (view === 'agenda' && keep.view !== 'agenda') { agUi().day = isoDate(TODAY); S.ui.agScroll = true; }   /* v3.150.2: Agenda opens on today */
   const v = $('#view'); v.dataset.v = view; if (view === 'bk') mountBkTab(v, keep.view === 'bk'); else v.innerHTML = D().rows.length ? VIEWS[view]() : emptyScopeHtml();
   if(S.mode==='reports'){window.installAttendanceReportCopies?.();const sc=$('.tl-scroll');if(sc){if(render.tlKey===sc.dataset.key&&render.tlLeft!=null)sc.scrollLeft=render.tlLeft;else{const tl=sc.querySelector('line[stroke-dasharray]');sc.scrollLeft=tl?Math.max(0,+tl.getAttribute('x1')-sc.clientWidth*0.7):sc.scrollWidth;}render.tlKey=sc.dataset.key;render.tlLeft=sc.scrollLeft;sc.addEventListener('scroll',()=>{render.tlLeft=sc.scrollLeft;},{passive:true});}}
   if (keep.view === view) { const g = $('.gridwrap'); if (g) { g.scrollLeft = keep.gl; g.scrollTop = keep.gt; } if (S.mode === 'app') window.scrollTo(0, keep.y); } else if (S.mode === 'app') window.scrollTo(0, 0);
+  if (view === 'agenda' && S.ui.agScroll) { S.ui.agScroll = false; const go = () => { const t = $(`.ag-day[data-iso="${agUi().day}"]`); if (t) window.scrollTo({ top: Math.max(0, t.getBoundingClientRect().top + window.scrollY - 140) }); }; go(); requestAnimationFrame(go); setTimeout(go, 120); }
   if (view === 'grid' && S.ui.scrollToday) { S.ui.scrollToday = false; const t = $('.gridwrap th.tdy'); const g = $('.gridwrap'); if (t && g) g.scrollLeft = Math.max(0, t.offsetLeft - 260); }
 }
 const fileSize = n => (n / 1024 / 1024 >= 1 ? (n / 1024 / 1024).toFixed(1) + ' MB' : Math.max(1, Math.round(n / 1024)) + ' KB');
@@ -8746,7 +8748,7 @@ function narCss() {
 @media(max-width:1100px){.nar-grid{grid-template-columns:1fr}.nar-c.w2,.nar-c.w3{grid-column:auto}.nar-yr{grid-template-columns:repeat(3,auto)}}
 /* agenda */
 .ag-wrap{display:grid;grid-template-columns:290px minmax(0,1fr);gap:14px;align-items:start}
-.ag-side{display:flex;flex-direction:column;gap:14px;position:sticky;top:8px}
+.ag-side{display:flex;flex-direction:column;gap:14px;position:sticky;top:128px}
 .ag-strip{display:flex;gap:4px;margin-top:10px}.ag-sd{flex:1;text-align:center;border-radius:10px;padding:6px 0 4px;display:flex;flex-direction:column;align-items:center;height:96px;cursor:pointer;border:0;background:none;font:inherit}
 .ag-sd:hover{background:#f2f2f7}.ag-sd small{color:var(--mut);font-size:11px}.ag-sd b{font-size:15px;margin-bottom:auto}.ag-sd i{display:block;width:10px;background:#ff9500;border-radius:3px}.ag-sd em{font-style:normal;font-size:11px;color:var(--mut);height:14px}
 .ag-sd.on{background:#007aff}.ag-sd.on small,.ag-sd.on b,.ag-sd.on em{color:#fff}.ag-sd.on i{background:#fff}.ag-sd.we b{color:#c7c7cc}.ag-sd.tdy:not(.on) b{color:#007aff}
@@ -8908,8 +8910,8 @@ const agUi = () => S.ui.ag || (S.ui.ag = { day: isoDate(TODAY), order: 'new', of
 const AG_KIND = e => e.st === 'late' ? 'late' : e.st === 'applied' ? 'applied' : e.c;
 const AG_CHIP = { approved: ['#dbe9ff', '#0a58ca'], sick: ['#d9f2f6', '#0e7490'], unplanned: ['#ffe8cc', '#b45309'], half: ['#fff6cc', '#8a6d00'], late: ['#ffe0e6', '#c2185b'], applied: ['#ebe9ff', '#4b44c4'] };
 const AG_ACT = {
-  day(el) { agUi().day = el.dataset.v; setTimeout(() => { const t = $(`.ag-day[data-iso="${el.dataset.v}"]`); if (t) t.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 30); },
-  wk(el) { const a = agUi(); a.day = isoDate(addDays(new Date(a.day + 'T00:00:00Z'), 7 * +el.dataset.v)); }, today() { agUi().day = isoDate(TODAY); },
+  day(el) { agUi().day = el.dataset.v; setTimeout(() => { const t = $(`.ag-day[data-iso="${el.dataset.v}"]`); if (t) window.scrollTo({ top: Math.max(0, t.getBoundingClientRect().top + window.scrollY - 140), behavior: 'smooth' }); }, 30); },
+  wk(el) { const a = agUi(); a.day = isoDate(addDays(new Date(a.day + 'T00:00:00Z'), 7 * +el.dataset.v)); S.ui.agScroll = true; }, today() { agUi().day = isoDate(TODAY); S.ui.agScroll = true; },
   kind(el) { const a = agUi(), k = el.dataset.v; a.off.has(k) ? a.off.delete(k) : a.off.add(k); }, order(el) { agUi().order = el.dataset.v; },
   more(el) { const a = agUi(), k = el.dataset.v; a.open.has(k) ? a.open.delete(k) : a.open.add(k); },
   person(el) { navTo('people', el.dataset.k); return 'nav'; },
@@ -13349,7 +13351,7 @@ async function poll() {
 }
 
 /* ============================== filtering ============================== */
-const APP = { title: "Blasters Deck", version: "3.150.1", released: "2026-12-12" };
+const APP = { title: "Blasters Deck", version: "3.150.2", released: "2026-12-12" };
 const BASE_DIMS = { status: "status_column", desig: "designation_column", client: "client_column", mode: "mode_column" };
 const STANDARD_STATUSES = ["Active", "Manager", "OJT", "Bench", "New", "Projected", "Left", "Moved"];
 const TILE_ORDER = ["Active", "Manager", "OJT", "Bench", "New", "Projected"];
@@ -22211,6 +22213,7 @@ window.bdSearch = (() => {
 /* v3.96.0: "What's new" once per person after each update (remembered in the database); again from More or the bell */
 window.bdWhatsNew = (() => {
   const NOTES = [
+    { v: '3.150.2', items: [['📍','Agenda opens on today','Attendance › Agenda now opens scrolled to today; scroll up for coming days and down for past days. Today and the week arrows also bring that day into view, and the left panel stays in place while you scroll.']] },
     { v: '3.150.1', items: [['🧭','Team / Person in the menu','Reports › Attendance now has Team and Person as sub menus in the left menu (and the phone title menu) instead of buttons on the page. The older attendance report has been removed.']] },
     { v: '3.150.0', items: [['📅','Agenda, a new section under Attendance','Attendance › Agenda lists each day with who is out or late: the leave code and type, backup status (click to set it), Team cover, Non-billed, minutes late, and Approve for leave applications. Coming days sit on top; a week strip shows how many are out each day (click a day to jump), with tick boxes for each leave type. Search and client groups work as in the grid.'],['📈','A new Attendance report','Reports › Attendance now has Team and Person views and a period picker (Cycle 26–25, Month, Quarter, Year or Custom dates). Team: attendance rate, leave days, unplanned share, late marks and perfect attendance with the change from the period before; month by month (click a month to see it day by day); leave by type and by length; people with most leave, unplanned or late (click to open them); and leave by weekday. Person: their numbers against the team, the whole year day by day, month by month and every leave they took. The older report is a link at the bottom.']] },
     { v: '3.149.0', items: [['📊','A cleaner Team composition report','Summary tiles on top (Headcount, Billed, Left or moved, Work from office, Female) and a Current team / Everyone switch, so people who left or moved no longer swell every chart. Every list uses one calm colour with the count and share on each line, Not set in grey, the top 6 with Show more. Status is split into On the team and No longer here. Office/home, male/female and language sit together in one Team mix card; age bands are columns. Clicking any bar still filters every report.'],['🏷️','Who is out: billed only with Pseudo names','With Pseudo names only billed people are listed (non-billed and Team cover are left out). With Real names everyone is listed with a Billed or Non-billed tag, and the title and client headings show how many are billed.']] },
