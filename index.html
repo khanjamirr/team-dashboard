@@ -16,7 +16,7 @@
 <meta name="apple-mobile-web-app-title" content="Blasters Deck">
 <meta name="application-name" content="Blasters Deck">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<title>Blasters Deck · 3.150.3</title>
+<title>Blasters Deck · 3.150.4</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
 :root {
@@ -13351,7 +13351,7 @@ async function poll() {
 }
 
 /* ============================== filtering ============================== */
-const APP = { title: "Blasters Deck", version: "3.150.3", released: "2026-12-12" };
+const APP = { title: "Blasters Deck", version: "3.150.4", released: "2026-12-12" };
 const BASE_DIMS = { status: "status_column", desig: "designation_column", client: "client_column", mode: "mode_column" };
 const STANDARD_STATUSES = ["Active", "Manager", "OJT", "Bench", "New", "Projected", "Left", "Moved"];
 const TILE_ORDER = ["Active", "Manager", "OJT", "Bench", "New", "Projected"];
@@ -22213,6 +22213,7 @@ window.bdSearch = (() => {
 /* v3.96.0: "What's new" once per person after each update (remembered in the database); again from More or the bell */
 window.bdWhatsNew = (() => {
   const NOTES = [
+    { v: '3.150.4', items: [['📱','The + button stays away until the pop-up closes','On phones, picking an option from the + menu (Record attendance, Sickroom, Add employee, Email) now hides the + button straight away, and it stays hidden until that pop-up is closed, so Save can always be tapped. The check also now sees the Record attendance pop-up, which the last fix missed.']] },
     { v: '3.150.3', items: [['📱','Save works again on phones','On phones the round + button sat on top of the Save button in Record attendance (and other pop-ups), so taps went to the + instead. The + button now hides while any pop-up is open and comes back when it closes.']] },
     { v: '3.150.2', items: [['📍','Agenda opens on today','Attendance › Agenda now opens scrolled to today; scroll up for coming days and down for past days. Today and the week arrows also bring that day into view, and the left panel stays in place while you scroll.']] },
     { v: '3.150.1', items: [['🧭','Team / Person in the menu','Reports › Attendance now has Team and Person as sub menus in the left menu (and the phone title menu) instead of buttons on the page. The older attendance report has been removed.']] },
@@ -25405,9 +25406,13 @@ body.td-side #skPanel { right:auto; left:248px; top:16px; } body.td-side.td-side
   const tdModalOpen = () => {
     const vis = el => el && el.getClientRects().length > 0;
     const pick = root => [...root.querySelectorAll('[aria-modal="true"], dialog[open], .modal')].some(vis);
-    try { if (pick(document)) return true; for (const h of document.querySelectorAll('#attHost, #plHost, #actHost, #psnPageHost')) if (h.shadowRoot && pick(h.shadowRoot)) return true; } catch { }
+    try { if (pick(document)) return true; for (const r of (window.__tdShadows || [])) if (r && r.host && r.host.isConnected && pick(r)) return true; } catch { }
     return false; };
-  setInterval(() => { if (!document.body.classList.contains('m-ios')) { document.body.classList.remove('td-modal'); return; } const on = tdModalOpen(); if (on !== document.body.classList.contains('td-modal')) { document.body.classList.toggle('td-modal', on); if (on) { const f = document.getElementById('mFab'); f && f.classList.remove('open'); } } }, 250);
+  /* v3.150.4: after picking an option from the + menu, the + stays hidden until that pop-up is closed */
+  const HOLD = window.__tdFabHold = { on: false, seen: false, t: 0 };
+  setInterval(() => { const b = document.body; if (!b.classList.contains('m-ios')) { b.classList.remove('td-modal'); HOLD.on = false; return; }
+    const open = tdModalOpen(); if (HOLD.on) { if (open) HOLD.seen = true; else if (HOLD.seen || Date.now() - HOLD.t > 4000) { HOLD.on = false; HOLD.seen = false; } }
+    const on = open || HOLD.on; if (on !== b.classList.contains('td-modal')) { b.classList.toggle('td-modal', on); if (on) { const f = document.getElementById('mFab'); f && f.classList.remove('open'); } } }, 200);
   const fab = document.createElement('div'); fab.id = 'mFab';
   let sig = '', popFor = null;
   const closePop = () => { pop.classList.remove('on', 'tree'); veil.classList.remove('on'); popFor = null; head.querySelectorAll('.open').forEach(x => x.classList.remove('open')); };
@@ -25478,7 +25483,7 @@ body.td-side #skPanel { right:auto; left:248px; top:16px; } body.td-side.td-side
         let b = find(); if (b) { b.click(); return; } const t = navEl().querySelector('.tab[data-view="summary"]'); if (t) t.click(); setTimeout(() => { b = find(); if (b) b.click(); else toast('Open Today to email who is out.'); }, 500); }]);
       fab.innerHTML = `<div class="mf-acts">${A.slice().reverse().map(([k, ic, l]) => `<button type="button" class="mf-a mf-${k}" data-k="${k}"><span class="l">${esc2(l)}</span><span class="b" aria-hidden="true">${ic}</span></button>`).join('')}</div><button type="button" class="mf-main" aria-label="Actions" aria-expanded="false"><span>+</span></button>`;
       fab.querySelector('.mf-main').onclick = () => { const o = !fab.classList.contains('open'); closePop(); fab.classList.toggle('open', o); veil.classList.toggle('on', o); fab.querySelector('.mf-main').setAttribute('aria-expanded', String(o)); };
-      fab.querySelectorAll('.mf-a').forEach(b => b.onclick = () => { const a = A.find(x => x[0] === b.dataset.k); closeFab(); veil.classList.remove('on'); if (a) a[3](); });
+      fab.querySelectorAll('.mf-a').forEach(b => b.onclick = () => { const a = A.find(x => x[0] === b.dataset.k); const H = window.__tdFabHold; if (H) { H.on = true; H.seen = false; H.t = Date.now(); } document.body.classList.add('td-modal'); closeFab(); veil.classList.remove('on'); if (a) a[3](); });
       fab.hidden = !A.length;
     }
   }
