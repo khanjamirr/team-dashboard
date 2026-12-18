@@ -16,7 +16,7 @@
 <meta name="apple-mobile-web-app-title" content="Blasters Deck">
 <meta name="application-name" content="Blasters Deck">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<title>Blasters Deck · 3.150.2</title>
+<title>Blasters Deck · 3.150.3</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
 :root {
@@ -13351,7 +13351,7 @@ async function poll() {
 }
 
 /* ============================== filtering ============================== */
-const APP = { title: "Blasters Deck", version: "3.150.2", released: "2026-12-12" };
+const APP = { title: "Blasters Deck", version: "3.150.3", released: "2026-12-12" };
 const BASE_DIMS = { status: "status_column", desig: "designation_column", client: "client_column", mode: "mode_column" };
 const STANDARD_STATUSES = ["Active", "Manager", "OJT", "Bench", "New", "Projected", "Left", "Moved"];
 const TILE_ORDER = ["Active", "Manager", "OJT", "Bench", "New", "Projected"];
@@ -22213,6 +22213,7 @@ window.bdSearch = (() => {
 /* v3.96.0: "What's new" once per person after each update (remembered in the database); again from More or the bell */
 window.bdWhatsNew = (() => {
   const NOTES = [
+    { v: '3.150.3', items: [['📱','Save works again on phones','On phones the round + button sat on top of the Save button in Record attendance (and other pop-ups), so taps went to the + instead. The + button now hides while any pop-up is open and comes back when it closes.']] },
     { v: '3.150.2', items: [['📍','Agenda opens on today','Attendance › Agenda now opens scrolled to today; scroll up for coming days and down for past days. Today and the week arrows also bring that day into view, and the left panel stays in place while you scroll.']] },
     { v: '3.150.1', items: [['🧭','Team / Person in the menu','Reports › Attendance now has Team and Person as sub menus in the left menu (and the phone title menu) instead of buttons on the page. The older attendance report has been removed.']] },
     { v: '3.150.0', items: [['📅','Agenda, a new section under Attendance','Attendance › Agenda lists each day with who is out or late: the leave code and type, backup status (click to set it), Team cover, Non-billed, minutes late, and Approve for leave applications. Coming days sit on top; a week strip shows how many are out each day (click a day to jump), with tick boxes for each leave type. Search and client groups work as in the grid.'],['📈','A new Attendance report','Reports › Attendance now has Team and Person views and a period picker (Cycle 26–25, Month, Quarter, Year or Custom dates). Team: attendance rate, leave days, unplanned share, late marks and perfect attendance with the change from the period before; month by month (click a month to see it day by day); leave by type and by length; people with most leave, unplanned or late (click to open them); and leave by weekday. Person: their numbers against the team, the whole year day by day, month by month and every leave they took. The older report is a link at the bottom.']] },
@@ -25400,6 +25401,13 @@ body.td-side #skPanel { right:auto; left:248px; top:16px; } body.td-side.td-side
   const head = document.createElement('div'); head.id = 'mHead';
   const pop = document.createElement('div'); pop.id = 'mPop'; pop.setAttribute('role', 'menu');
   const veil = document.createElement('div'); veil.id = 'mVeil';
+  /* v3.150.3: hide the + button while any pop-up is open (it covered the Save button on phones) */
+  const tdModalOpen = () => {
+    const vis = el => el && el.getClientRects().length > 0;
+    const pick = root => [...root.querySelectorAll('[aria-modal="true"], dialog[open], .modal')].some(vis);
+    try { if (pick(document)) return true; for (const h of document.querySelectorAll('#attHost, #plHost, #actHost, #psnPageHost')) if (h.shadowRoot && pick(h.shadowRoot)) return true; } catch { }
+    return false; };
+  setInterval(() => { if (!document.body.classList.contains('m-ios')) { document.body.classList.remove('td-modal'); return; } const on = tdModalOpen(); if (on !== document.body.classList.contains('td-modal')) { document.body.classList.toggle('td-modal', on); if (on) { const f = document.getElementById('mFab'); f && f.classList.remove('open'); } } }, 250);
   const fab = document.createElement('div'); fab.id = 'mFab';
   let sig = '', popFor = null;
   const closePop = () => { pop.classList.remove('on', 'tree'); veil.classList.remove('on'); popFor = null; head.querySelectorAll('.open').forEach(x => x.classList.remove('open')); };
@@ -25547,6 +25555,7 @@ body.m-ios .pdlg, body.m-ios .drawer { border-radius:16px 16px 0 0 !important; }
 #mPop .tk.on, #mPop .ts.on { color:var(--accent,#007aff) !important; font-weight:600; }
 #mPop hr { border:0; border-top:.5px solid var(--ios-sep, rgba(60,60,67,.16)); margin:0; }
 #mPop.on ~ #mFab { display:none !important; }
+body.td-modal #mFab, body.td-modal #mVeil { display:none !important; }   /* v3.150.3: the + button no longer sits on top of Save in pop-ups */
 
 /* v3.146.2: on phones the section buttons live only in the title menu */
 html body.m-ios #pinnedHeader header.top .top-tabs, html body.m-ios .top-tabs { display:none !important; }
