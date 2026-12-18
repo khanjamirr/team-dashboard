@@ -16,7 +16,7 @@
 <meta name="apple-mobile-web-app-title" content="Blasters Deck">
 <meta name="application-name" content="Blasters Deck">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<title>Blasters Deck · 3.150.4</title>
+<title>Blasters Deck · 3.150.5</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
 :root {
@@ -8906,7 +8906,7 @@ function narPerson(u, R, sc, d) {
 }
 
 /* ---------- Agenda: the attendance grid as a list of days ---------- */
-const agUi = () => S.ui.ag || (S.ui.ag = { day: isoDate(TODAY), order: 'new', off: new Set(), open: new Set() });
+const agUi = () => S.ui.ag || (S.ui.ag = { day: isoDate(TODAY), order: 'old', off: new Set(), open: new Set() });
 const AG_KIND = e => e.st === 'late' ? 'late' : e.st === 'applied' ? 'applied' : e.c;
 const AG_CHIP = { approved: ['#dbe9ff', '#0a58ca'], sick: ['#d9f2f6', '#0e7490'], unplanned: ['#ffe8cc', '#b45309'], half: ['#fff6cc', '#8a6d00'], late: ['#ffe0e6', '#c2185b'], applied: ['#ebe9ff', '#4b44c4'] };
 const AG_ACT = {
@@ -13351,7 +13351,7 @@ async function poll() {
 }
 
 /* ============================== filtering ============================== */
-const APP = { title: "Blasters Deck", version: "3.150.4", released: "2026-12-12" };
+const APP = { title: "Blasters Deck", version: "3.150.5", released: "2026-12-12" };
 const BASE_DIMS = { status: "status_column", desig: "designation_column", client: "client_column", mode: "mode_column" };
 const STANDARD_STATUSES = ["Active", "Manager", "OJT", "Bench", "New", "Projected", "Left", "Moved"];
 const TILE_ORDER = ["Active", "Manager", "OJT", "Bench", "New", "Projected"];
@@ -22213,6 +22213,7 @@ window.bdSearch = (() => {
 /* v3.96.0: "What's new" once per person after each update (remembered in the database); again from More or the bell */
 window.bdWhatsNew = (() => {
   const NOTES = [
+    { v: '3.150.5', items: [['🔧','Agenda oldest first; ⋯ menu in Seat roster opens','Attendance › Agenda now lists oldest first by default (it still opens on today). In Backups › Seat roster the ⋯ menu (Edit seat, Sub client, Seat history, Remove seat) was being cut off by the edge of its card when a group had only one or two names, so it looked like nothing opened; it now floats above the page.']] },
     { v: '3.150.4', items: [['📱','The + button stays away until the pop-up closes','On phones, picking an option from the + menu (Record attendance, Sickroom, Add employee, Email) now hides the + button straight away, and it stays hidden until that pop-up is closed, so Save can always be tapped. The check also now sees the Record attendance pop-up, which the last fix missed.']] },
     { v: '3.150.3', items: [['📱','Save works again on phones','On phones the round + button sat on top of the Save button in Record attendance (and other pop-ups), so taps went to the + instead. The + button now hides while any pop-up is open and comes back when it closes.']] },
     { v: '3.150.2', items: [['📍','Agenda opens on today','Attendance › Agenda now opens scrolled to today; scroll up for coming days and down for past days. Today and the week arrows also bring that day into view, and the left panel stays in place while you scroll.']] },
@@ -25044,6 +25045,15 @@ html body #pinnedHeader header.top #tsBtn, html body #pinnedHeader header.top #w
 <script>
 /* close an open ⋯ menu when tapping elsewhere (also on iPhone) */
 document.addEventListener('click', e => { document.querySelectorAll('details.psn-more[open]').forEach(d => { if (!d.contains(e.target)) d.open = false; }); }, true);
+/* v3.150.5: the ⋯ menu floats above the page, so a card's rounded edge can no longer cut it off (it looked like nothing opened) */
+document.addEventListener('toggle', e => { const d = e.target; if (!(d instanceof HTMLDetailsElement) || !d.classList.contains('psn-more')) return; const m = d.querySelector('.psn-menu'); if (!m) return;
+  if (!d.open) { m.style.cssText = ''; return; }
+  const place = () => { if (!d.open) return; const r = d.querySelector('summary').getBoundingClientRect(), mw = m.offsetWidth || 180, mh = m.offsetHeight || 160;
+    const below = window.innerHeight - r.bottom - 8 >= mh, top = below ? r.bottom + 4 : Math.max(8, r.top - mh - 4), left = Math.max(8, Math.min(window.innerWidth - mw - 8, r.right - mw));
+    m.style.cssText = `position:fixed;top:${top}px;left:${left}px;right:auto;z-index:5000`; };
+  m.style.cssText = 'position:fixed;visibility:hidden;z-index:5000'; requestAnimationFrame(place);
+  const off = () => { d.open = false; window.removeEventListener('scroll', off, true); window.removeEventListener('resize', off); };
+  window.addEventListener('scroll', off, true); window.addEventListener('resize', off); }, true);
 </script>
 <script>
 /* v3.143.0: the look (iOS style or Classic) is kept on your account (td_my_prefs.look), not in the browser */
