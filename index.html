@@ -16,7 +16,7 @@
 <meta name="apple-mobile-web-app-title" content="Blasters Deck">
 <meta name="application-name" content="Blasters Deck">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<title>Blasters Deck · 3.151.0</title>
+<title>Blasters Deck · 3.151.1</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
 :root {
@@ -6869,7 +6869,7 @@ const impliedCode = (ms, i) => { const w = dow(ms, i); if (w === 0 || w === 6) r
 function presentDays(row) {
   if (row.month > TODAY_MS) return 0;
   const dim = Engine.daysInMonth(row.month), last = row.month === TODAY_MS ? Math.min(dim - 1, TODAY_IDX) : dim - 1; let n = 0;
-  for (let i = 0; i <= last; i++) { const v = row.days[i]; if (v == null || v === '') { if (impliedCode(row.month, i) === 'P' && trackedOn(row, i)) n++; } else if (['P', 'R', 'L', 'C'].includes(String(v).trim().toUpperCase())) n++; }
+  for (let i = 0; i <= last; i++) { const v = row.days[i]; if (v == null || v === '') { if (impliedCode(row.month, i) === 'P' && trackedOn(row, i)) n++; } else if (['P', 'R', 'L', 'C'].includes(String(v).trim().toUpperCase()) && trackedOn(row, i)) n++; }
   return n;
 }
 /* v3.135.0: a row's percentages over its working days so far (weekends, holidays and untracked days left out; half days count half) */
@@ -6950,7 +6950,7 @@ const rosterColLike = re => { try { const c = (state.cols || []).find(c => re.te
 const serialOf = (r, name) => { if (!name) return null; try { const v = g(r, name); return typeof v === 'number' ? Math.floor(v) : null; } catch { return null; } };
 let LASTREC = { ver: -1, m: new Map() };
 function lastRecorded(key) {
-  if (LASTREC.ver !== S.ver) { const m = new Map(); for (const r of S.rows) { const k = personKey(r.name); for (let i = r.days.length - 1; i >= 0; i--) { const v = r.days[i]; if (v == null || v === '') continue; const u = up(v).trim(); if (!u || u === 'WO' || u === 'NA' || u === 'H') continue; const sv = r.month + i; if (sv > TODAY_MS + TODAY_IDX) continue; if (!(m.get(k) >= sv)) m.set(k, sv); break; } } LASTREC = { ver: S.ver, m }; }
+  if (LASTREC.ver !== S.ver) { const m = new Map(); for (const r of S.rows) { const k = personKey(r.name); for (let i = r.days.length - 1; i >= 0; i--) { const v = r.days[i]; if (v == null || v === '') continue; const u = up(v).trim(); if (!u || u === 'WO' || u === 'NA' || u === 'H' || u === 'M' || u === 'P') continue; const sv = r.month + i; if (sv > TODAY_MS + TODAY_IDX) continue; if (!(m.get(k) >= sv)) m.set(k, sv); break; } } LASTREC = { ver: S.ver, m }; }
   return LASTREC.m.get(key) ?? null;
 }
 function departure(row) {
@@ -8239,7 +8239,7 @@ function gridTable(rows, { mode = 'month', month = null, hl = null } = {}) {
     for (let i = 0; i < dim; i++) {
       const w = dow(r.month, i), wk = w % 6 === 0 && i < rdim, isT = r.month === TODAY_MS && i === TODAY_IDX; const v = r.days[i];
       if (i >= rdim) { cells += `<td class="beyond">${v != null ? chip(v) : ''}</td>`; continue; }
-      cells += `<td class="cell ${wk ? 'wk' : ''} ${isT ? 'tdy' : ''} ${v == null ? 'empty' : ''}${MSEL.has(r.uid + ':' + i) ? ' msel' : ''}" data-act="cell" data-r="${r.uid}" data-d="${i}" data-tip="${esc(cellTip(r, i))}">${v != null ? (window.tdRejOf && LEAVE_CATS.has(catOf(v)) && tdRejOf(r.name, isoDate(dateOf(r.month, i))) ? rjChip(v, hl && !hl.has(cellCode(v)) ? 'faded' : '') : chip(v, hl && !hl.has(cellCode(v)) ? 'faded' : '')) : impliedChip(r.month, i, r)}${bkMark(r, i)}${(r.notes && r.notes[i]) || (window.tdRemarkOf && tdRemarkOf(r.name, isoDate(dateOf(r.month, i)))) ? '<span class="note-dot"></span>' : ''}${window.tdTimeOf && tdTimeOf(r.name, isoDate(dateOf(r.month, i)), 'early') ? '<span class="el-dot" title="Leaves early"></span>' : ''}</td>`;
+      cells += `<td class="cell ${wk ? 'wk' : ''} ${isT ? 'tdy' : ''} ${v == null ? 'empty' : ''}${MSEL.has(r.uid + ':' + i) ? ' msel' : ''}" data-act="cell" data-r="${r.uid}" data-d="${i}" data-tip="${esc(cellTip(r, i))}">${v != null && !(String(v).trim().toUpperCase() === 'P' && !trackedOn(r, i)) ? (window.tdRejOf && LEAVE_CATS.has(catOf(v)) && tdRejOf(r.name, isoDate(dateOf(r.month, i))) ? rjChip(v, hl && !hl.has(cellCode(v)) ? 'faded' : '') : chip(v, hl && !hl.has(cellCode(v)) ? 'faded' : '')) : impliedChip(r.month, i, r)}${bkMark(r, i)}${(r.notes && r.notes[i]) || (window.tdRemarkOf && tdRemarkOf(r.name, isoDate(dateOf(r.month, i)))) ? '<span class="note-dot"></span>' : ''}${window.tdTimeOf && tdTimeOf(r.name, isoDate(dateOf(r.month, i)), 'early') ? '<span class="el-dot" title="Leaves early"></span>' : ''}</td>`;
     }
     const wr = mode === 'month' && hasRoster() ? rowRoster(r) : null;
     const dp = mode === 'month' ? departure(r) : null, dpText = dp && dp.dated ? ' ' + longDate(dateOf(dp.ms, dp.i)).replace(/^\w+ /, '') : '';
@@ -8396,13 +8396,14 @@ function gonePlan(dates = null) {
   const list = [], nodate = [];
   if (hasRoster()) for (const p of D(true).people.values()) {
     const hit = rosterOfPerson(p); if (!hit) continue; const rr = hit.row, kind = goneKind(rr); if (!kind) continue;
-    let lv = dateSerial(rr);
+    let lv = kind === 'left' ? dateSerial(rr) : (dates && dates[rr.id] != null ? dates[rr.id] : serialOf(rr, rosterColLike(/^moved?\s*(on|date)$/i)));
+    if (lv == null) lv = lastRecorded(p.key);   /* v3.151.1: no date: the last day with attendance recorded */
     if (kind === 'left' && lv == null) { nodate.push({ p, rr }); continue; }
-    if (kind === 'moved') lv = dates && dates[rr.id] != null ? dates[rr.id] : (lv ?? Engine.dateToSerial(TODAY) - 1);   // no date: they were here until yesterday
+    if (kind === 'moved' && lv == null) lv = Engine.dateToSerial(TODAY) - 1;   // nothing recorded: they were here until yesterday
     const cut = serialParts(lv), code = kind === 'left' ? 'NA' : 'M', cells = [];
     for (const r of p.rows) {
       if (r.month < cut.ms) continue; const dim = Engine.daysInMonth(r.month);
-      for (let i = r.month === cut.ms ? cut.i + 1 : 0; i < dim; i++) { const v = r.days[i]; if (v != null && v !== '') continue; const w = dow(r.month, i); if (w === 0 || w === 6) continue; cells.push({ r, i }); }
+      for (let i = r.month === cut.ms ? cut.i + 1 : 0; i < dim; i++) { const v = r.days[i]; if (v != null && v !== '' && String(v).trim().toUpperCase() !== 'P') continue; const w = dow(r.month, i);   /* v3.151.1: a P saved after the last day is cleaned too */ if (w === 0 || w === 6) continue; cells.push({ r, i }); }
     }
     if (cells.length) list.push({ p, rr, kind, code, lv, cells });
   }
@@ -13376,7 +13377,7 @@ async function poll() {
 }
 
 /* ============================== filtering ============================== */
-const APP = { title: "Blasters Deck", version: "3.151.0", released: "2026-12-12" };
+const APP = { title: "Blasters Deck", version: "3.151.1", released: "2026-12-12" };
 const BASE_DIMS = { status: "status_column", desig: "designation_column", client: "client_column", mode: "mode_column" };
 const STANDARD_STATUSES = ["Active", "Manager", "OJT", "Bench", "New", "Projected", "Left", "Moved"];
 const TILE_ORDER = ["Active", "Manager", "OJT", "Bench", "New", "Projected"];
@@ -22249,6 +22250,7 @@ window.bdSearch = (() => {
 /* v3.96.0: "What's new" once per person after each update (remembered in the database); again from More or the bell */
 window.bdWhatsNew = (() => {
   const NOTES = [
+    { v: '3.151.1', items: [['🚪','No more P after someone has left','A P saved on a day after a Left or Moved person’s last day (often from starting a month with P filled in) now shows as not tracked and no longer counts as present. Mark Left / Moved now also picks up these days and turns them into NA (left) or M (moved) in one go; with no Left / Moved Date, the last day with a real entry counts as their last day.']] },
     { v: '3.151.0', items: [['📅','Future days stay blank','A P saved on a day that has not come yet is now shown blank (as if empty); P appears on its own once the day arrives at midnight ET. Week offs and leave booked ahead still show.'],['🧾','Attendance runs from handover to the last day','Each person is tracked from their Handover Date, or the day they were added to the deck if there is no handover date. For Left or Moved people with no date, the last day that has attendance recorded counts as their last day. Days outside that range show as not tracked, and hovering explains why.'],['🚪','Exit fields only when they apply','In Add employee and the profile, Notice period shows only for someone resigning, Left Date only for Left and the new Moved Date only for Moved; the Exit section is hidden otherwise. A new Added to the deck date is filled with today when someone is added. Both new fields are created automatically the first time the super admin opens the deck.']] },
     { v: '3.150.5', items: [['🔧','Agenda oldest first; ⋯ menu in Seat roster opens','Attendance › Agenda now lists oldest first by default (it still opens on today). In Backups › Seat roster the ⋯ menu (Edit seat, Sub client, Seat history, Remove seat) was being cut off by the edge of its card when a group had only one or two names, so it looked like nothing opened; it now floats above the page.']] },
     { v: '3.150.4', items: [['📱','The + button stays away until the pop-up closes','On phones, picking an option from the + menu (Record attendance, Sickroom, Add employee, Email) now hides the + button straight away, and it stays hidden until that pop-up is closed, so Save can always be tapped. The check also now sees the Record attendance pop-up, which the last fix missed.']] },
