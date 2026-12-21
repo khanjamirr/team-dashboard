@@ -16,7 +16,7 @@
 <meta name="apple-mobile-web-app-title" content="Blasters Deck">
 <meta name="application-name" content="Blasters Deck">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<title>Blasters Deck · 3.151.2</title>
+<title>Blasters Deck</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
 :root {
@@ -3869,6 +3869,25 @@ input.wa-linked { background:color-mix(in srgb, #25a244 7%, var(--surface, #fff)
 .upd-t { flex:1; min-width:0; } .upd-t b { display:block; font-size:14.5px; } .upd-t small { display:block; font-size:12.5px; color:var(--muted,#6b7280); }
 @media (max-width:700px) { .upd-bar { top:calc(8px + env(safe-area-inset-top)); flex-wrap:wrap; } .upd-t { flex:1 1 calc(100% - 60px); } }
 </style>
+<style id="wn152">
+.wn.wn2 { width:min(560px, calc(100vw - 28px)); max-height:min(86vh, 760px); display:flex; flex-direction:column; border-radius:22px; padding:24px 26px 18px; }
+.wn.wn2 h2 { margin:0 0 12px; font-size:21px; font-weight:750; letter-spacing:-.2px; }
+.wn.wn2 .wn-q { margin:0 0 10px; }
+.wn2-list { flex:1; min-height:0; overflow:auto; padding-right:6px; margin-right:-6px; }
+.wn2-v { border-bottom:1px solid #eceef1; padding:4px 0 14px; margin-bottom:12px; } .wn2-v:last-child { border-bottom:0; }
+.wn2-h { display:flex; align-items:baseline; justify-content:space-between; gap:10px; margin-bottom:8px; } .wn2-h b { font-size:15px; } .wn2-h span { color:#8e8e93; font-size:12.5px; white-space:nowrap; }
+.wn2-tag { display:inline-block; font-size:11px; font-weight:800; letter-spacing:.4px; border-radius:6px; padding:2px 8px; margin:6px 0 4px; }
+.wn2-tag.new { background:#e1efff; color:#0a58ca; } .wn2-tag.fix { background:#e3f4e8; color:#1a7f37; } .wn2-tag.removed { background:#fde8e7; color:#b42318; }
+.wn2-v ul { margin:0 0 4px; padding-left:20px; } .wn2-v li { margin:4px 0; line-height:1.45; font-size:13.5px; } .wn2-v li b { font-weight:650; }
+.wn2-earlier { margin:6px 0 8px; font-size:12px; font-weight:800; color:#8e8e93; text-transform:uppercase; letter-spacing:.5px; }
+.wn.wn2 .wn-foot { display:flex; gap:8px; margin-top:12px; justify-content:flex-start; } .wn.wn2 .wn-foot .btn { width:auto !important; flex:none !important; border-radius:12px; padding:10px 18px; min-height:40px; }
+.wn.wn2 .wn-q { height:38px; border-radius:10px; padding:0 12px; font-size:14px; width:100%; }
+html[data-look][data-look] body #pinnedHeader#pinnedHeader header.top #wnBtn#wnBtn.wn-pill, html body #pinnedHeader#pinnedHeader header.top .tool-tray > #wnBtn#wnBtn.wn-pill { display:inline-flex !important; align-items:center; gap:6px; width:auto !important; height:34px !important; padding:0 14px !important; border-radius:99px !important; background:#dbe9ff !important; color:#0a58ca !important; font-weight:700 !important; font-size:13.5px !important; border:0 !important; white-space:nowrap; }
+html[data-look] body #pinnedHeader header.top #wnBtn#wnBtn.wn-pill .wn-dot { position:static !important; width:7px; height:7px; box-shadow:none !important; }
+html[data-look] body.m-ios #pinnedHeader header.top #wnBtn#wnBtn { display:none !important; }
+:root[data-theme="dark"][data-look] body #pinnedHeader#pinnedHeader header.top #wnBtn#wnBtn.wn-pill { background:#1e3a5f !important; color:#9cc5ff !important; }
+:root[data-theme="dark"] .wn2-v { border-color:#2a2f3a; } :root[data-theme="dark"] .wn2-tag.new { background:#1e3a5f; color:#9cc5ff; } :root[data-theme="dark"] .wn2-tag.fix { background:#12351f; color:#7ee2a0; } :root[data-theme="dark"] .wn2-tag.removed { background:#3d1714; color:#ffaaa3; }
+</style>
 <style id="rep149">
 #pageReports #repTop { grid-column:1/-1; }
 #repTop .rp-bar { display:flex; align-items:center; gap:12px; margin:0 2px 12px; flex-wrap:wrap; }
@@ -3952,7 +3971,7 @@ input.wa-linked { background:color-mix(in srgb, #25a244 7%, var(--surface, #fff)
       <button class="btn ghost bell" id="btnRefresh" type="button" aria-label="Refresh" title="Get the latest changes, requests and notifications now" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg></button>
       <button class="btn ghost bell" id="btnBell" type="button" aria-label="Activity" title="Activity: every change, newest first" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg><span class="bell-n" id="bellN" hidden></span></button>
       <button class="btn ghost bell" id="tsBtn" type="button" aria-label="Not getting notifications? Troubleshoot" title="Not getting notifications? Check and fix this device"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg></button>
-      <button class="btn ghost bell" id="wnBtn" type="button" aria-label="What’s new" title="What’s new in this version"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.8 4.6L18.5 9l-4.7 1.5L12 15l-1.8-4.5L5.5 9l4.7-1.4z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></svg><span class="wn-dot" hidden></span></button>
+      <button class="btn ghost bell wn-pill" id="wnBtn" type="button" aria-label="What’s new" title="What’s new"><span aria-hidden="true">✦</span><span class="wn-pl">What’s new</span><span class="wn-dot" hidden></span></button>
     </header>
   <div class="workspace-heading overview-heading"><div><p class="eyebrow">TEAM WORKSPACE</p><h2 id="cleanPageTitle">Overview</h2><p>Your people and priorities, at a glance.</p></div></div>
   </div>
@@ -13381,7 +13400,7 @@ async function poll() {
 }
 
 /* ============================== filtering ============================== */
-const APP = { title: "Blasters Deck", version: "3.151.2", released: "2026-12-12" };
+const APP = { title: "Blasters Deck", version: "3.152.0", released: "2026-12-12" };
 const BASE_DIMS = { status: "status_column", desig: "designation_column", client: "client_column", mode: "mode_column" };
 const STANDARD_STATUSES = ["Active", "Manager", "OJT", "Bench", "New", "Projected", "Left", "Moved"];
 const TILE_ORDER = ["Active", "Manager", "OJT", "Bench", "New", "Projected"];
@@ -17379,7 +17398,7 @@ async function enterApp() {
   await Promise.all([window.loadTeamSettings ? loadTeamSettings() : null, loadData(false)]);
   if (window.applyFixedFilters) applyFixedFilters();
   initGoogleDistance().catch(e => console.warn('distance settings', e));
-  document.title = APP.title + " · " + APP.version;
+  document.title = APP.title;
   $("#title").textContent = APP.title;
   /* v3.48.1: the version shows only in the browser tab title */
   $("#userchip").textContent = state.file + " · " + BE.folderName();
@@ -21527,7 +21546,7 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden && on
         window.PERM && PERM.isOwner() && window.bdBackupReminderSettings ? row(h('span', { class: 'ios-tile', style: 'background:#0ea5e9' }, h('b', {}, '⏰')), 'Backup reminder', { sub: 'How often and when (ET)', onclick: () => { close(); setTimeout(() => bdBackupReminderSettings(), 250); } }) : null,
         document.getElementById('btnRefresh') ? row(h('span', { class: 'ios-tile', style: 'background:#34c759' }, h('b', {}, '↻')), 'Refresh', { sub: 'Get the latest changes now', onclick: () => { close(); document.getElementById('btnRefresh').click(); } }) : null,
         row(h('span', { class: 'ios-tile', style: 'background:#ff3b30' }, h('b', {}, '🔔')), 'Check notifications', { sub: 'Test that they reach this phone', onclick: () => { close(); window.bdPushCheck && bdPushCheck(); } }),
-        row(h('span', { class: 'ios-tile', style: 'background:#10b981' }, h('b', {}, '✨')), 'What’s new', { sub: 'In version ' + APP.version, onclick: () => { close(); window.bdWhatsNew && bdWhatsNew(true); } })),
+        row(h('span', { class: 'ios-tile', style: 'background:#10b981' }, h('b', {}, '✨')), 'What’s new', { sub: 'Latest changes to the dashboard', onclick: () => { close(); window.bdWhatsNew && bdWhatsNew(true); } })),
       clocks.length ? group('World clocks', ...clocks.map(c => { const z = c.querySelector('.tzc-z b')?.textContent, zn = c.querySelector('.tzc-z small')?.textContent, ic = c.querySelector('.tzc-ic')?.textContent;
         return row(h('span', { class: 'ios-tile ios-ph ' + ([...c.classList].find(x => x.startsWith('ph-')) || '') }, h('b', {}, ic || '🕐')), zn + ' (' + z + ')', { value: c.querySelector('.tzc-t')?.textContent + ' · ' + (c.querySelector('.tzc-d')?.textContent || ''), noChevron: true, sub: c.classList.contains('work') ? 'Working hours' : '' }); }),
         row(h('span', { class: 'ios-tile', style: 'background:#1c1c1e' }, h('b', {}, '⇄')), 'Time zone converter', { onclick: () => { close(); setTimeout(() => document.querySelector('#tzBar .tzc-conv')?.click(), 250); } })) : null,
@@ -22201,8 +22220,8 @@ window.bdSearch = (() => {
     return out.sort((a, b) => a.score - b.score).slice(0, 20);
   }
   function notes(q) { if (q.length < 3 || !window.bdWhatsNewNotes) return [];
-    return bdWhatsNewNotes().flatMap(n => n.items.map(([ic, t, d]) => ({ v: n.v, ic, t, d }))).map(x => ({ ...x, score: Math.min(sc(x.t, q), sc(x.d, q) + 1) })).filter(x => x.score < 9).sort((a, b) => a.score - b.score).slice(0, 20)
-      .map(x => ({ k: 'n', icon: x.ic, name: x.t, sub: 'What’s new · v' + x.v + ' · ' + x.d.slice(0, 90) + (x.d.length > 90 ? '…' : ''), run: () => window.bdWhatsNewHistory && bdWhatsNewHistory(q) })); }
+    return bdWhatsNewNotes().flatMap(n => n.items.map(([ic, t, d]) => ({ v: n.name, ic, t, d }))).map(x => ({ ...x, score: Math.min(sc(x.t, q), sc(x.d, q) + 1) })).filter(x => x.score < 9).sort((a, b) => a.score - b.score).slice(0, 20)
+      .map(x => ({ k: 'n', icon: x.ic, name: x.t, sub: 'What’s new · ' + x.v + ' · ' + x.d.slice(0, 90) + (x.d.length > 90 ? '…' : ''), run: () => window.bdWhatsNewHistory && bdWhatsNewHistory(q) })); }
   function playbook(q) { const L = (window.TD_SETTINGS || {}).playbook; const arr = Array.isArray(L) ? L : Array.isArray(L && L.items) ? L.items : [];
     return arr.map(e => ({ t: String(e.title || e.name || ''), body: typeof plainOf === 'function' ? plainOf(e.body || e.text || e.details || '', 300) : '' })).filter(e => e.t && (tdMatch(e.t, q) || tdMatch(e.body, q)))
       .map(e => ({ k: 'b', icon: '📘', name: e.t, sub: 'Playbook' + (norm(e.t).includes(q) ? '' : ' · ' + e.body.slice(0, 80)), run: () => setView('playbook') })); }
@@ -22254,18 +22273,19 @@ window.bdSearch = (() => {
 /* v3.96.0: "What's new" once per person after each update (remembered in the database); again from More or the bell */
 window.bdWhatsNew = (() => {
   const NOTES = [
-    { v: '3.151.2', items: [['⚡','Faster opening','The check that creates the new Moved Date and Added to the deck fields could run on every opening and rewrite the whole workbook, then load everything a second time. It now runs once for the team (remembered on the server), only for the super admin, and only well after the page has opened.']] },
-    { v: '3.151.1', items: [['🚪','No more P after someone has left','A P saved on a day after a Left or Moved person’s last day (often from starting a month with P filled in) now shows as not tracked and no longer counts as present. Mark Left / Moved now also picks up these days and turns them into NA (left) or M (moved) in one go; with no Left / Moved Date, the last day with a real entry counts as their last day.']] },
-    { v: '3.151.0', items: [['📅','Future days stay blank','A P saved on a day that has not come yet is now shown blank (as if empty); P appears on its own once the day arrives at midnight ET. Week offs and leave booked ahead still show.'],['🧾','Attendance runs from handover to the last day','Each person is tracked from their Handover Date, or the day they were added to the deck if there is no handover date. For Left or Moved people with no date, the last day that has attendance recorded counts as their last day. Days outside that range show as not tracked, and hovering explains why.'],['🚪','Exit fields only when they apply','In Add employee and the profile, Notice period shows only for someone resigning, Left Date only for Left and the new Moved Date only for Moved; the Exit section is hidden otherwise. A new Added to the deck date is filled with today when someone is added. Both new fields are created automatically the first time the super admin opens the deck.']] },
-    { v: '3.150.5', items: [['🔧','Agenda oldest first; ⋯ menu in Seat roster opens','Attendance › Agenda now lists oldest first by default (it still opens on today). In Backups › Seat roster the ⋯ menu (Edit seat, Sub client, Seat history, Remove seat) was being cut off by the edge of its card when a group had only one or two names, so it looked like nothing opened; it now floats above the page.']] },
-    { v: '3.150.4', items: [['📱','The + button stays away until the pop-up closes','On phones, picking an option from the + menu (Record attendance, Sickroom, Add employee, Email) now hides the + button straight away, and it stays hidden until that pop-up is closed, so Save can always be tapped. The check also now sees the Record attendance pop-up, which the last fix missed.']] },
-    { v: '3.150.3', items: [['📱','Save works again on phones','On phones the round + button sat on top of the Save button in Record attendance (and other pop-ups), so taps went to the + instead. The + button now hides while any pop-up is open and comes back when it closes.']] },
-    { v: '3.150.2', items: [['📍','Agenda opens on today','Attendance › Agenda now opens scrolled to today; scroll up for coming days and down for past days. Today and the week arrows also bring that day into view, and the left panel stays in place while you scroll.']] },
-    { v: '3.150.1', items: [['🧭','Team / Person in the menu','Reports › Attendance now has Team and Person as sub menus in the left menu (and the phone title menu) instead of buttons on the page. The older attendance report has been removed.']] },
-    { v: '3.150.0', items: [['📅','Agenda, a new section under Attendance','Attendance › Agenda lists each day with who is out or late: the leave code and type, backup status (click to set it), Team cover, Non-billed, minutes late, and Approve for leave applications. Coming days sit on top; a week strip shows how many are out each day (click a day to jump), with tick boxes for each leave type. Search and client groups work as in the grid.'],['📈','A new Attendance report','Reports › Attendance now has Team and Person views and a period picker (Cycle 26–25, Month, Quarter, Year or Custom dates). Team: attendance rate, leave days, unplanned share, late marks and perfect attendance with the change from the period before; month by month (click a month to see it day by day); leave by type and by length; people with most leave, unplanned or late (click to open them); and leave by weekday. Person: their numbers against the team, the whole year day by day, month by month and every leave they took. The older report is a link at the bottom.']] },
-    { v: '3.149.0', items: [['📊','A cleaner Team composition report','Summary tiles on top (Headcount, Billed, Left or moved, Work from office, Female) and a Current team / Everyone switch, so people who left or moved no longer swell every chart. Every list uses one calm colour with the count and share on each line, Not set in grey, the top 6 with Show more. Status is split into On the team and No longer here. Office/home, male/female and language sit together in one Team mix card; age bands are columns. Clicking any bar still filters every report.'],['🏷️','Who is out: billed only with Pseudo names','With Pseudo names only billed people are listed (non-billed and Team cover are left out). With Real names everyone is listed with a Billed or Non-billed tag, and the title and client headings show how many are billed.']] },
-    { v: '3.148.0', items: [['🏷️','Billed / Non-billed in Who is out','With Pseudo names selected, everyone on leave is listed with a green Billed or grey Non-billed tag (billed = on a live, Active seat), and the title and client headings show how many are billed. Non-billed people show "No backup needed". People on Team cover are left out with Pseudo names, as the seat counts as present. With Real names everyone is still listed.']] },
-    { v: '3.147.0', items: [['🎯','Clickable rings and a tidier Who is out','Who is out now shows "N employees" and the % beside the title, with Email, Attendance and History & upcoming on the same line. List / By client / By sub client sit on the row below with Pseudo/Real and 2nd line. The Leaves button is gone. On the Overview, click a ring or a legend line to see who is behind it: the others fade, the count shows in the middle, click a name to open the profile, click again or press Esc to clear.']] },
+    { v: '3.152.0', d: '2026-12-21', items: [['✦','A new What’s new','What’s new is now a pill in the top bar. Updates are named by date (for example Version 2026.12.21.4) instead of version numbers, and each change sits under NEW, FIXED or REMOVED. All updates has a search; updates from before 15 Dec are listed under Earlier updates.','new'],['🔢','Version numbers','Version numbers are no longer shown in the tab title, the update bar, notifications or Settings.','removed']] },
+    { v: '3.151.2', d: '2026-12-21', items: [['⚡','Faster opening','The check that creates the new Moved Date and Added to the deck fields could run on every opening and rewrite the whole workbook, then load everything a second time. It now runs once for the team (remembered on the server), only for the super admin, and only well after the page has opened.']] },
+    { v: '3.151.1', d: '2026-12-21', items: [['🚪','No more P after someone has left','A P saved on a day after a Left or Moved person’s last day (often from starting a month with P filled in) now shows as not tracked and no longer counts as present. Mark Left / Moved now also picks up these days and turns them into NA (left) or M (moved) in one go; with no Left / Moved Date, the last day with a real entry counts as their last day.']] },
+    { v: '3.151.0', d: '2026-12-21', k: { 'Future days stay blank': 'fix' }, items: [['📅','Future days stay blank','A P saved on a day that has not come yet is now shown blank (as if empty); P appears on its own once the day arrives at midnight ET. Week offs and leave booked ahead still show.'],['🧾','Attendance runs from handover to the last day','Each person is tracked from their Handover Date, or the day they were added to the deck if there is no handover date. For Left or Moved people with no date, the last day that has attendance recorded counts as their last day. Days outside that range show as not tracked, and hovering explains why.'],['🚪','Exit fields only when they apply','In Add employee and the profile, Notice period shows only for someone resigning, Left Date only for Left and the new Moved Date only for Moved; the Exit section is hidden otherwise. A new Added to the deck date is filled with today when someone is added. Both new fields are created automatically the first time the super admin opens the deck.']] },
+    { v: '3.150.5', d: '2026-12-18', items: [['🔧','Agenda oldest first; ⋯ menu in Seat roster opens','Attendance › Agenda now lists oldest first by default (it still opens on today). In Backups › Seat roster the ⋯ menu (Edit seat, Sub client, Seat history, Remove seat) was being cut off by the edge of its card when a group had only one or two names, so it looked like nothing opened; it now floats above the page.']] },
+    { v: '3.150.4', d: '2026-12-18', items: [['📱','The + button stays away until the pop-up closes','On phones, picking an option from the + menu (Record attendance, Sickroom, Add employee, Email) now hides the + button straight away, and it stays hidden until that pop-up is closed, so Save can always be tapped. The check also now sees the Record attendance pop-up, which the last fix missed.']] },
+    { v: '3.150.3', d: '2026-12-18', items: [['📱','Save works again on phones','On phones the round + button sat on top of the Save button in Record attendance (and other pop-ups), so taps went to the + instead. The + button now hides while any pop-up is open and comes back when it closes.']] },
+    { v: '3.150.2', d: '2026-12-15', items: [['📍','Agenda opens on today','Attendance › Agenda now opens scrolled to today; scroll up for coming days and down for past days. Today and the week arrows also bring that day into view, and the left panel stays in place while you scroll.']] },
+    { v: '3.150.1', d: '2026-12-15', items: [['🧭','Team / Person in the menu','Reports › Attendance now has Team and Person as sub menus in the left menu (and the phone title menu) instead of buttons on the page.','new'],['🗑','The older attendance report','Reports › Attendance now always opens the new Team / Person report; the older report and its link are gone.','removed']] },
+    { v: '3.150.0', d: '2026-12-15', items: [['📅','Agenda, a new section under Attendance','Attendance › Agenda lists each day with who is out or late: the leave code and type, backup status (click to set it), Team cover, Non-billed, minutes late, and Approve for leave applications. Coming days sit on top; a week strip shows how many are out each day (click a day to jump), with tick boxes for each leave type. Search and client groups work as in the grid.'],['📈','A new Attendance report','Reports › Attendance now has Team and Person views and a period picker (Cycle 26–25, Month, Quarter, Year or Custom dates). Team: attendance rate, leave days, unplanned share, late marks and perfect attendance with the change from the period before; month by month (click a month to see it day by day); leave by type and by length; people with most leave, unplanned or late (click to open them); and leave by weekday. Person: their numbers against the team, the whole year day by day, month by month and every leave they took. The older report is a link at the bottom.']] },
+    { v: '3.149.0', d: '2026-12-15', items: [['📊','A cleaner Team composition report','Summary tiles on top (Headcount, Billed, Left or moved, Work from office, Female) and a Current team / Everyone switch, so people who left or moved no longer swell every chart. Every list uses one calm colour with the count and share on each line, Not set in grey, the top 6 with Show more. Status is split into On the team and No longer here. Office/home, male/female and language sit together in one Team mix card; age bands are columns. Clicking any bar still filters every report.'],['🏷️','Who is out: billed only with Pseudo names','With Pseudo names only billed people are listed (non-billed and Team cover are left out). With Real names everyone is listed with a Billed or Non-billed tag, and the title and client headings show how many are billed.']] },
+    { v: '3.148.0', d: '2026-12-15', items: [['🏷️','Billed / Non-billed in Who is out','With Pseudo names selected, everyone on leave is listed with a green Billed or grey Non-billed tag (billed = on a live, Active seat), and the title and client headings show how many are billed. Non-billed people show "No backup needed". People on Team cover are left out with Pseudo names, as the seat counts as present. With Real names everyone is still listed.']] },
+    { v: '3.147.0', d: '2026-12-15', items: [['🎯','Clickable rings and a tidier Who is out','Who is out now shows "N employees" and the % beside the title, with Email, Attendance and History & upcoming on the same line. List / By client / By sub client sit on the row below with Pseudo/Real and 2nd line. The Leaves button is gone. On the Overview, click a ring or a legend line to see who is behind it: the others fade, the count shows in the middle, click a name to open the profile, click again or press Esc to clear.']] },
     { v: '3.146.3', items: [['📅', 'No P for days to come', 'In Attendance a blank day now shows P only up to today (ET). Days that haven’t come stay empty (weekends still show WO), in the grid, the profile’s month by month and the Seat grid; filling a new month with P also stops at today.']] },
     { v: '3.146.2', items: [['🧹', 'No section buttons on phones', 'The section buttons that still showed on phones (the bar under the top icons, Seat roster tabs, Planner and Activities switches, the Settings list) are hidden: sections are only in the title menu now.']] },
     { v: '3.146.1', items: [['📂', 'Sections inside the phone menu', 'On phones the section buttons under the title are gone. Tap the page title: the current page opens with its sections and views listed under it (✓ on where you are); tap › beside any other page to see its sections. A grey line under the title shows where you are, for example Backup report · Seat grid.']] },
@@ -22361,45 +22381,45 @@ window.bdWhatsNew = (() => {
   const rpc = prefs => CLOUD._rpc('td_my_prefs', { p_token: CLOUD.token(), p_prefs: prefs });
   const signedIn = () => typeof CLOUD !== 'undefined' && CLOUD.token && CLOUD.token() && !document.getElementById('app')?.hidden && typeof state !== 'undefined' && state.schema;
   let done = false, busy = false;
-  /* v3.112.0: the full history of versions, newest first, with a search */
-  function history(q0) {
-    const all = NOTES.filter(n => cmp(n.v, APP.version) <= 0), q = h('input', { class: 'input wn-q', type: 'search', placeholder: 'Search the history (e.g. backup, tag, leave)…', 'aria-label': 'Search the version history' });
-    const box = h('div', { class: 'wn-list wn-hist' });
-    const kind = v => { const [, mi, pa] = v.split('.').map(Number); return pa ? 'fix' : 'new'; };
-    const paint = () => { const t = q.value.trim().toLowerCase();
-      const hits = all.map(n => ({ ...n, items: n.items.filter(it => !t || (it[1] + ' ' + it[2]).toLowerCase().includes(t) || n.v.includes(t)) })).filter(n => n.items.length);
-      box.replaceChildren(...(hits.length ? hits.flatMap(n => [h('h6', {}, h('span', { class: 'wn-v' }, 'v' + n.v), h('span', { class: 'wn-k ' + kind(n.v) }, kind(n.v) === 'fix' ? 'Fix' : 'New features'), n.v === APP.version ? h('span', { class: 'wn-k cur' }, 'Current') : null),
-        ...n.items.map(([ic, tt, d]) => h('div', { class: 'wn-it' }, h('i', { 'aria-hidden': 'true' }, ic), h('div', {}, h('b', {}, tt), h('span', {}, d))))]) : [h('p', { class: 'wn-sub' }, 'Nothing matches “' + q.value + '”.')])); };
-    if (typeof q0 === 'string') q.value = q0;
-    q.addEventListener('input', paint); paint();
-    const close = () => { veil.classList.remove('in'); setTimeout(() => veil.remove(), 250); };
-    const veil = h('div', { class: 'wn-veil', onclick: e => { if (e.target === veil) close(); } },
-      h('div', { class: 'wn wn-big', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'What’s new: all versions' },
-        h('span', { class: 'wn-tag' }, 'NOW ON ' + APP.version), h('h2', {}, 'Version history'), h('p', { class: 'wn-sub' }, all.length + ' versions of Blasters Deck · newest first'), q, box,
-        h('button', { type: 'button', class: 'btn primary wn-ok', onclick: close }, 'Close')));
-    document.querySelector('.wn-veil')?.remove(); document.body.append(veil); requestAnimationFrame(() => veil.classList.add('in')); setTimeout(() => q.focus(), 50);
+  /* v3.152.0: no version numbers on screen. Each update has a date-based name (Version 2026.12.21.3) and its changes sit under FIXED / NEW / REMOVED. */
+  const NAME = (() => { const m = new Map(), byDay = new Map(); for (const n of NOTES) if (n.d) (byDay.get(n.d) || byDay.set(n.d, []).get(n.d)).push(n);
+    for (const [d, arr] of byDay) arr.slice().sort((x, y) => cmp(x.v, y.v)).forEach((n, i) => m.set(n.v, 'Version ' + d.replace(/-/g, '.') + '.' + (i + 1))); return m; })();
+  const nameOf = n => NAME.get(n.v) || '';
+  const dateOf = n => n.d ? new Date(n.d + 'T12:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : '';
+  const kindOf = (n, it) => it[3] || (n.k && n.k[it[1]]) || (/\bremoved\b|\bis gone\b|are gone\b/i.test(it[1]) ? 'removed' : (+String(n.v).split('.')[2] ? 'fix' : 'new'));
+  const KINDS = [['new', 'NEW'], ['fix', 'FIXED'], ['removed', 'REMOVED']];
+  const body = (n, items) => KINDS.flatMap(([k, lab]) => { const its = items.filter(it => kindOf(n, it) === k); return its.length ? [h('span', { class: 'wn2-tag ' + k }, lab), h('ul', {}, ...its.map(([ic, t, d]) => h('li', {}, h('b', {}, t.replace(/[.!]?$/, '.')), ' ' + d)))] : []; });
+  const block = (n, latest, items) => h('section', { class: 'wn2-v' }, n.d ? h('div', { class: 'wn2-h' }, h('b', {}, (latest ? 'Latest · ' : '') + nameOf(n)), h('span', {}, dateOf(n))) : null, ...body(n, items || n.items));
+  const blocks = (list, q) => { const out = []; let earlier = false; list.forEach((n, i) => { const items = q ? n.items.filter(it => (it[1] + ' ' + it[2]).toLowerCase().includes(q)) : n.items; if (!items.length) return;
+      if (!n.d && !earlier) { earlier = true; out.push(h('h5', { class: 'wn2-earlier' }, 'Earlier updates')); } out.push(block(n, i === 0 && !q && !!n.d, items)); }); return out; };
+  function dialog(title, list, withSearch, onClose) {
+    document.querySelector('.wn-veil')?.remove();
+    const box = h('div', { class: 'wn2-list' }), q = withSearch ? h('input', { class: 'input wn-q', type: 'search', placeholder: 'Search the updates (e.g. backup, tag, leave)…', 'aria-label': 'Search the updates' }) : null;
+    const paint = () => { const t = q ? q.value.trim().toLowerCase() : ''; const b = blocks(list, t); box.replaceChildren(...(b.length ? b : [h('p', { class: 'wn-sub' }, 'Nothing matches “' + q.value + '”.')])); box.scrollTop = 0; };
+    if (q) q.addEventListener('input', paint); paint();
+    const close = () => { veil.classList.remove('in'); setTimeout(() => veil.remove(), 250); onClose && onClose(); };
+    const veil = h('div', { class: 'wn-veil', onclick: e => { if (e.target === veil) close(); }, onkeydown: e => { if (e.key === 'Escape') close(); } },
+      h('div', { class: 'wn wn2', role: 'dialog', 'aria-modal': 'true', 'aria-label': title },
+        h('h2', {}, title), q, box,
+        h('div', { class: 'wn-foot' }, h('button', { type: 'button', class: 'btn primary wn-ok', onclick: close }, 'Close'), withSearch ? null : h('button', { type: 'button', class: 'btn wn-all', onclick: () => { close(); setTimeout(history, 260); } }, 'All updates'))));
+    document.body.append(veil); requestAnimationFrame(() => veil.classList.add('in')); setTimeout(() => (q || veil.querySelector('.wn-ok')).focus(), 50);
   }
-  window.bdWhatsNewHistory = history; window.bdWhatsNewNotes = () => NOTES.filter(n => cmp(n.v, APP.version) <= 0);
+  function history(q0) { dialog('All updates to Blasters Deck', NOTES.filter(n => cmp(n.v, APP.version) <= 0), true); const q = document.querySelector('.wn2 .wn-q'); if (q && typeof q0 === 'string') { q.value = q0; q.dispatchEvent(new Event('input')); } }
+  window.bdWhatsNewHistory = history; window.bdWhatsNewNotes = () => NOTES.filter(n => cmp(n.v, APP.version) <= 0).map(n => ({ ...n, name: nameOf(n) || 'Earlier update' }));
   function show(list, save) {
     if (document.querySelector('.wn-veil')) return;
-    const close = () => { veil.classList.remove('in'); setTimeout(() => veil.remove(), 250); if (save) rpc({ seen_version: APP.version }).catch(() => { }); };
-    const veil = h('div', { class: 'wn-veil', onclick: e => { if (e.target === veil) close(); } },
-      h('div', { class: 'wn', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'What’s new' },
-        h('span', { class: 'wn-tag' }, 'UPDATED · ' + APP.version), h('h2', {}, 'What’s new'), h('p', { class: 'wn-sub' }, 'Blasters Deck was updated' + (APP.released ? ' on ' + new Date(APP.released + 'T12:00:00').toLocaleDateString(undefined, { day: 'numeric', month: 'long' }) : '')),
-        h('div', { class: 'wn-list' }, ...list.flatMap((n, i) => [list.length > 1 ? h('h6', {}, i === 0 ? 'In ' + n.v : 'Earlier · ' + n.v) : null, ...n.items.map(([ic, t, d]) => h('div', { class: 'wn-it' }, h('i', { 'aria-hidden': 'true' }, ic), h('div', {}, h('b', {}, t), h('span', {}, d))))]).filter(Boolean)),
-        h('div', { class: 'wn-foot' }, h('button', { type: 'button', class: 'btn wn-all', onclick: () => { close(); setTimeout(history, 260); } }, '📜 All versions'), h('button', { type: 'button', class: 'btn primary wn-ok', onclick: close }, 'Got it'))));
-    document.body.append(veil); requestAnimationFrame(() => veil.classList.add('in'));
+    dialog('What’s new in Blasters Deck', list, false, save ? () => rpc({ seen_version: APP.version }).catch(() => { }) : null);
   }
   async function check() {
     if (done || busy || !signedIn() || document.querySelector('.ng-veil, #pcDialog, .pdlg-veil, .drawer, .tdc-veil, .gs-veil')) return;
     busy = true; let p; try { p = await rpc(null) || {}; } catch { busy = false; return; } busy = false; done = true;
     const seen = p.seen_version;
     if (seen && cmp(seen, APP.version) >= 0) return;
-    const list = NOTES.filter(n => cmp(n.v, APP.version) <= 0 && (!seen || cmp(n.v, seen) > 0)).slice(0, seen ? 3 : 1);
+    const list = NOTES.filter(n => cmp(n.v, APP.version) <= 0 && (!seen || cmp(n.v, seen) > 0)).slice(0, seen ? 6 : 1);
     if (!list.length) { rpc({ seen_version: APP.version }).catch(() => { }); return; }
     show(list, true);
     /* v3.117.0: a system (desktop) notification too, the first time this version opens for you */
-    try { if (seen && window.TDN && TDN.show) TDN.show('✨ Blasters Deck updated to v' + APP.version, list[0].items.map(it => it[1]).slice(0, 4).join(' · '), 'whatsnew-' + APP.version, () => { try { window.focus(); } catch { } }); } catch { }
+    try { if (seen && window.TDN && TDN.show) TDN.show('✨ Blasters Deck has been updated', list[0].items.map(it => it[1]).slice(0, 4).join(' · '), 'whatsnew-' + APP.version, () => { try { window.focus(); } catch { } }); } catch { }
   }
   setInterval(check, 3000);
   /* v3.117.0: tell everyone about a new version: the first admin who opens it sends it to every teammate's bell and phone (once per version, td_version_announce in version-notify.sql) */
@@ -22408,10 +22428,10 @@ window.bdWhatsNew = (() => {
     if (annDone || !signedIn() || !(window.PERM && PERM.isSuper && PERM.isSuper())) return; annDone = true;
     const n = NOTES.find(x => x.v === APP.version); if (!n) return;
     const body = n.items.map(it => it[1]).slice(0, 4).join(' · ') + (n.items.length > 4 ? ' and more' : '') + '. Open What’s new to see it all.';
-    try { await CLOUD._rpc('td_version_announce', { p_token: CLOUD.token(), p_version: APP.version, p_title: '✨ Blasters Deck updated to v' + APP.version, p_body: body }); } catch (e) { if (!/schema cache|Could not find/i.test(e.message || '')) annDone = false; }
+    try { await CLOUD._rpc('td_version_announce', { p_token: CLOUD.token(), p_version: APP.version, p_title: '✨ Blasters Deck has been updated' + (nameOf(n) ? ' · ' + nameOf(n).replace('Version ', '') : ''), p_body: body }); } catch (e) { if (!/schema cache|Could not find/i.test(e.message || '')) annDone = false; }
   }
   setTimeout(announce, 8000); setInterval(announce, 60000);
-  return force => show(NOTES.filter(n => cmp(n.v, APP.version) <= 0).slice(0, 2), false);
+  return force => show(NOTES.filter(n => cmp(n.v, APP.version) <= 0).slice(0, 6), false);
 })();
 </script>
 <script>
@@ -22502,7 +22522,7 @@ window.bdPushCheck = async function () {
     const busy = () => (window.ATT && ATT.dirty && ATT.dirty()) || document.querySelector('.drawer.emp2 .emp2-status')?.textContent === 'Unsaved changes';
     const go = h('button', { type: 'button', class: 'btn primary', onclick: () => { if (busy() && !confirm('You have unsaved changes. Reload anyway?')) return; location.reload(); } }, 'Reload now');
     const bar = h('div', { class: 'upd-bar', role: 'status' }, h('span', { class: 'upd-ic', 'aria-hidden': 'true' }, '✨'),
-      h('div', { class: 'upd-t' }, h('b', {}, 'A new version is ready (' + v + ')'), h('small', {}, 'Reload to get the latest changes. Save anything you are typing first.')),
+      h('div', { class: 'upd-t' }, h('b', {}, 'A new version is ready'), h('small', {}, 'Reload to get the latest changes. Save anything you are typing first.')),
       h('button', { type: 'button', class: 'btn', onclick: () => bar.remove() }, 'Later'), go);
     document.body.append(bar); requestAnimationFrame(() => bar.classList.add('in'));
   }
@@ -22566,7 +22586,7 @@ html body #pageSummary.ov.no-req.has-tasks { grid-template-columns:repeat(3,minm
   html body.ios #pinnedHeader #phActs .rec-btn { width:36px; padding:0; background:var(--ink,#111827); color:var(--surface,#fff); }
   html body.ios #pinnedHeader #phActs .rec-btn span { display:none; }
   :root[data-theme="dark"] body.ios #pinnedHeader #phActs .lv-pill:not(.quiet):not(.mine) { background:#3a2a08; color:#ffd27a; border-color:#6b4a0c; }
-  html body.ios #pinnedHeader > header.top #btnRefresh, html body.ios #pinnedHeader > header.top #tsBtn, html body.ios #pinnedHeader > header.top #wnBtn, html body.ios #pinnedHeader > header.top .top-div { display:none !important; }
+  html body.ios #pinnedHeader > header.top #btnRefresh, html body.ios #pinnedHeader > header.top #tsBtn, html body.m-ios #pinnedHeader > header.top #wnBtn, html body.ios #pinnedHeader > header.top .top-div { display:none !important; }
   html body.ios #pinnedHeader > header.top #phMore { display:none !important; place-items:center; width:36px; height:36px; border:0; border-radius:50%; background:transparent; color:var(--ios-tint); position:relative; cursor:pointer; padding:0; }
   html body.ios #pinnedHeader > header.top #phMore svg { width:22px; height:22px; }
   #phMore .ph-dot { position:absolute; top:6px; right:5px; width:8px; height:8px; border-radius:50%; background:#22c55e; box-shadow:0 0 0 2px var(--ios-bar, #fff); }
@@ -24694,7 +24714,12 @@ html body #pinnedHeader header.top #trBtn { display:none !important; }
 #pageReports:not(.show-trends) > #repTrendsHost { display:none !important; }
 #repTrendsHost #cardTrends { position:static !important; width:auto !important; max-width:none !important; margin:0 0 16px !important; padding:20px 22px 18px !important; background:var(--surface,#fff) !important; border:1px solid #e7e9f1 !important; border-radius:18px !important; box-shadow:none !important; }
 :root[data-theme="dark"] #repTrendsHost #cardTrends { border-color:#2a2f3a !important; }
-html body #pinnedHeader header.top #tsBtn, html body #pinnedHeader header.top #wnBtn { display:none !important; }
+html body #pinnedHeader header.top #tsBtn { display:none !important; }
+html body.m-ios #pinnedHeader header.top #wnBtn { display:none !important; }
+/* v3.152.0: What's new as a pill, like the other apps */
+html body #pinnedHeader header.top #wnBtn.wn-pill, html body.ios #pinnedHeader > header.top #wnBtn.wn-pill { display:inline-flex !important; align-items:center; gap:6px; width:auto !important; height:34px; padding:0 14px !important; border-radius:99px !important; background:#dbe9ff !important; color:#0a58ca !important; font-weight:700; font-size:13.5px; border:0 !important; white-space:nowrap; }
+html body #pinnedHeader header.top #wnBtn.wn-pill .wn-dot { position:static; width:7px; height:7px; box-shadow:none; }
+:root[data-theme="dark"] #wnBtn.wn-pill { background:#1e3a5f !important; color:#9cc5ff !important; }
 .nf-chips { display:flex; flex-wrap:wrap; gap:6px; align-items:center; margin:2px 0 12px; }
 .nf-chip-sep { width:1px; height:20px; background:#e3e5ec; margin:0 2px; }
 .nf-chip.nf-chip-log.on { background:#3c3489 !important; border-color:#3c3489 !important; color:#fff !important; }
