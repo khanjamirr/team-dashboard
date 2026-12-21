@@ -3869,6 +3869,20 @@ input.wa-linked { background:color-mix(in srgb, #25a244 7%, var(--surface, #fff)
 .upd-t { flex:1; min-width:0; } .upd-t b { display:block; font-size:14.5px; } .upd-t small { display:block; font-size:12.5px; color:var(--muted,#6b7280); }
 @media (max-width:700px) { .upd-bar { top:calc(8px + env(safe-area-inset-top)); flex-wrap:wrap; } .upd-t { flex:1 1 calc(100% - 60px); } }
 </style>
+<style id="fp153">
+#pageFloor .fp-page { padding:0; }
+.fp-bar { display:flex; flex-wrap:wrap; gap:8px; align-items:center; background:var(--surface,#fff); border-radius:14px; padding:10px 14px; margin:0 0 12px; box-shadow:0 0 0 1px rgba(0,0,0,.05); }
+.fp-cap { font-size:11.5px; font-weight:800; color:#8e8e93; text-transform:uppercase; letter-spacing:.4px; margin-right:4px; }
+.fp-sel { display:inline-flex; align-items:center; gap:4px; background:var(--surface-2,#f2f2f7); border-radius:9px; padding:0 4px 0 10px; font-size:13px; }
+.fp-sel b, .fp-dd summary b { font-weight:600; color:#6b7280; } .fp-sel select { border:0; background:transparent; font:inherit; font-weight:600; padding:7px 6px; max-width:220px; }
+.fp-dd { position:relative; } .fp-dd summary { list-style:none; cursor:pointer; background:var(--surface-2,#f2f2f7); border-radius:9px; padding:7px 12px; font-size:13px; font-weight:600; } .fp-dd summary::-webkit-details-marker { display:none; }
+.fp-ddm { position:absolute; z-index:50; top:calc(100% + 4px); left:0; background:var(--surface,#fff); border:1px solid var(--border,#e3e5ec); border-radius:12px; box-shadow:0 10px 30px rgba(0,0,0,.15); padding:8px 10px; min-width:220px; max-height:340px; overflow:auto; display:grid; gap:2px; }
+.fp-ddm label { display:flex; gap:6px; align-items:center; font-size:13px; padding:4px 2px; cursor:pointer; } .fp-ddb { display:flex; gap:12px; border-top:1px solid var(--border,#eee); padding-top:6px; margin-top:4px; }
+.fp-bar .grow { flex:1; } .fp-count { background:#e8f1ff; color:#0a58ca; border-radius:99px; padding:4px 10px; font-size:12.5px; font-weight:600; }
+.fp-role { font-size:12px; font-weight:700; background:#e3f4e8; color:#1a7f37; border-radius:99px; padding:3px 10px; }
+.sidebar nav.tabs .tab[data-view="floor"]::before { -webkit-mask-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%272%27%20stroke-linejoin%3D%27round%27%3E%3Crect%20x%3D%273%27%20y%3D%274%27%20width%3D%2718%27%20height%3D%2716%27%20rx%3D%272%27/%3E%3Cpath%20d%3D%27M3%2010h7v10M14%204v7h7%27/%3E%3C/svg%3E"); mask-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%272%27%20stroke-linejoin%3D%27round%27%3E%3Crect%20x%3D%273%27%20y%3D%274%27%20width%3D%2718%27%20height%3D%2716%27%20rx%3D%272%27/%3E%3Cpath%20d%3D%27M3%2010h7v10M14%204v7h7%27/%3E%3C/svg%3E"); }
+.tab[data-view="floor"]::before { content:'▦'; } .mob-ic[data-view="floor"]::before { content:"▦"; }
+</style>
 <style id="wn152">
 .wn.wn2 { width:min(560px, calc(100vw - 28px)); max-height:min(86vh, 760px); display:flex; flex-direction:column; border-radius:22px; padding:24px 26px 18px; }
 .wn.wn2 h2 { margin:0 0 12px; font-size:21px; font-weight:750; letter-spacing:-.2px; }
@@ -3945,6 +3959,7 @@ html[data-look] body.m-ios #pinnedHeader header.top #wnBtn#wnBtn { display:none 
       <button class="tab" role="tab" aria-controls="pageAttendance" data-view="attendance" aria-selected="false" data-icon="🗓️" data-short="Attend.">Attendance</button>
       <button class="tab" role="tab" aria-controls="pageReports" data-view="reports" aria-selected="false" data-icon="📊" data-short="Reports">Reports</button>
       <button class="tab" role="tab" aria-controls="pageBackups" data-view="backups" aria-selected="false" data-icon="⛨" data-short="Backups">Backups</button>
+      <button class="tab" role="tab" aria-controls="pageFloor" data-view="floor" aria-selected="false" data-icon="▦" data-short="Floor">Floor plan</button>
       <button class="tab" role="tab" aria-controls="pagePlanner" data-view="planner" aria-selected="false" data-icon="☑" data-short="Tasks">Planner</button>
       <button class="tab" role="tab" aria-controls="pageActivities" data-view="activities" aria-selected="false" data-icon="⭐" data-short="Fun">Activities</button>
       <button class="tab" role="tab" aria-controls="pagePlaybook" data-view="playbook" aria-selected="false" data-icon="📘" data-short="Guide">Playbook</button>
@@ -4059,6 +4074,643 @@ html[data-look] body.m-ios #pinnedHeader header.top #wnBtn#wnBtn { display:none 
     <div id="pagePlaybook" hidden><section class="card pp-page"><div id="pbHost"></div></section></div>
     <div id="pagePlanner" hidden><section class="card pp-page"><div id="plHost"></div></section></div>
     <div id="pageActivities" hidden><section class="card pp-page"><div id="actHost"></div></section></div>
+    <div id="pageFloor" hidden><section class="fp-page"><div class="fp-bar" id="fpBar"></div><div class="fp-body"><iframe id="fpFrame" title="Floor plan" style="width:100%;height:900px;border:0;display:block;background:transparent"></iframe></div></section></div>
+    <template id="fpTpl"><style>
+:root{color-scheme:light;--bg:#fff;--ink:#1c1c1e;--soft:#f2f2f7;--line:#e3e5ec;--mute:#6b7280;--em:#007aff;--pk:#ffd6e0}
+:root.dark{color-scheme:dark;--bg:#1b1e25;--ink:#f1f2f6;--soft:#242832;--line:#2f3542;--mute:#9aa3b2}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:transparent;color:var(--ink);font:14px/1.5 -apple-system,"SF Pro Text",Inter,"Segoe UI",system-ui,Arial,sans-serif;overflow-x:clip}
+h1,h2,h3{font-weight:800;line-height:1.1;margin:0}
+.wrap{margin:0;padding:0}
+button,input,textarea,select{font:inherit;color:inherit}
+button{min-height:40px;padding:0 14px;border-radius:6px;border:1px solid var(--line);background:var(--bg);cursor:pointer;font-weight:600}
+button.pri{background:var(--em);border-color:var(--em);color:#fff}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--em);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+header{background:var(--em);color:#fff;padding:22px 0 18px}
+header h1{font-size:clamp(28px,4vw,40px)}
+.kpis{display:flex;flex-wrap:wrap;gap:8px 26px;margin-top:12px}
+.kpis div{font-size:14px}.kpis .hl b{color:#ffe08a}.kpis b{display:block;font-size:26px;line-height:1.1}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:14px 0}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:7px;overflow:hidden}
+.seg button{border:0;border-radius:0;min-height:38px}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+#q{min-height:40px;padding:0 12px;border:1px solid var(--line);border-radius:6px;background:var(--bg);width:220px;font-size:16px}
+.sp{flex:1}
+#warn{padding:10px 14px;border-radius:6px;background:#fff3cd;color:#5c4400;margin-bottom:10px;display:none}
+#warn.on{display:block}#warn.bad{background:#ffd6e0;color:#7a1230}
+
+.main{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:18px;align-items:start;padding-bottom:28px}
+@media(max-width:980px){.main{grid-template-columns:1fr}}
+.stage{background:var(--soft);border-radius:8px;padding:14px;overflow:auto;position:relative}
+.three .stage{perspective:1700px;overflow:hidden;cursor:grab;height:var(--sh,640px);display:flex;align-items:center;justify-content:center}
+.three .stage:active{cursor:grabbing}
+.only3{display:none!important}.three .only3{display:inline-flex!important}
+.three .d[draggable=true]{cursor:grab}
+.stage.pan{cursor:grab}.stage.pan:active{cursor:grabbing}
+.stage{touch-action:pan-x pan-y}.three .stage{touch-action:none}
+.floor{display:grid;gap:3px;width:100%;min-width:980px;transform-style:preserve-3d;transition:transform .5s;transform-origin:50% 50%}
+.three .floor{width:1000px;min-width:0;flex:none;transform:translate(var(--px,0px),var(--py,0px)) scale(var(--fit,1)) rotateX(var(--tilt,52deg)) rotateZ(var(--spin,-24deg));background:#e3e8ee;padding:16px;border-radius:6px;transition:none}
+.d{--c:#fff;--f:#111;background:var(--c);color:var(--f);border-radius:4px;padding:3px 5px;font-size:12px;line-height:1.15;display:flex;flex-direction:column;justify-content:space-between;position:relative;transform-style:preserve-3d;border:1px solid transparent;cursor:pointer;transition:transform .15s,opacity .2s}
+.d .n{font-weight:800;font-size:13px}.d .t{font-size:10.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.d .bdg{position:absolute;top:3px;right:4px;display:flex;gap:2px}.d .tlb{font-size:9px;font-weight:800;background:#ffd23f;color:#111;border-radius:3px;padding:0 3px}
+.tlt{border:0;background:none;min-height:24px;padding:0 4px;font-size:16px;line-height:1;color:var(--mute)}.tlt.on{color:#e0a800}
+.d .es{position:static;font-size:9px;font-weight:800;background:#fff;color:#111;border-radius:3px;padding:0 3px}
+.d.free{background:var(--bg);border-color:var(--line);color:var(--mute)}
+.d.res{border-style:dashed}
+.d.pil{background:var(--pk);color:#7a1230;font-weight:800;align-items:center;justify-content:center;cursor:default}
+.d.over{outline:3px dashed var(--em);outline-offset:1px;z-index:3}
+.d[draggable=true]{cursor:grab}
+.ppl{display:grid;gap:2px;max-height:340px;overflow:auto;font-size:13px}
+.ppl div{display:grid;grid-template-columns:12px 1fr auto;gap:8px;align-items:center;padding:5px 6px;border-radius:5px;cursor:grab}
+.ppl div:hover{background:var(--soft)}
+.ppl small{color:var(--mute)}
+#pf{width:100%;min-height:36px;border:1px solid var(--line);border-radius:6px;padding:0 10px;background:var(--bg);font-size:15px;margin-bottom:6px}
+.leg button[draggable=true]{cursor:grab}
+.picking .d[data-n]{cursor:crosshair}.picking .d.res{background:repeating-linear-gradient(45deg,var(--bg),var(--bg) 6px,var(--soft) 6px,var(--soft) 12px);border-color:var(--ink)}
+.d.dim{opacity:.18}.d.hit{outline:3px solid var(--em);outline-offset:1px;z-index:2}
+.three .d{transform:translateZ(var(--h,16px))}
+.three .d.free{--h:6px}.three .d.pil{--h:56px}
+.three .d::before,.three .d::after{content:"";position:absolute;background:linear-gradient(rgba(0,0,0,.28),rgba(0,0,0,.28)),var(--c);pointer-events:none}
+.three .d::before{left:0;top:100%;width:100%;height:var(--h,16px);transform-origin:top;transform:rotateX(-90deg)}
+.three .d::after{left:100%;top:0;width:var(--h,16px);height:100%;transform-origin:left;transform:rotateY(90deg);background:linear-gradient(rgba(0,0,0,.42),rgba(0,0,0,.42)),var(--c)}
+.three .d.free::before,.three .d.free::after{--c:#cfd6de}
+.three .d.over{transform:translateZ(calc(var(--h,16px) + 18px))}
+.three .d:hover{transform:translateZ(calc(var(--h,16px) + 14px))}
+.pas{background:var(--line);border-radius:4px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:12px;writing-mode:vertical-rl}
+.ent{background:var(--ink);color:var(--bg);font-weight:800;font-size:12px;border-radius:4px;display:flex;align-items:center;justify-content:center}
+.hint{color:var(--mute);font-size:13px;margin:8px 2px 0}
+#info{min-height:22px;font-size:14px;margin-top:6px}
+
+.side{display:grid;gap:14px}
+@media(min-width:981px){.side{position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto;padding-right:2px}}
+.card{border:1px solid var(--line);border-radius:8px;padding:14px}
+.card h3{font-size:16px;margin-bottom:8px}
+.leg{display:grid;gap:4px}
+.leg button{display:grid;grid-template-columns:16px 1fr auto;gap:8px;align-items:center;text-align:left;min-height:34px;border:0;padding:2px 6px;font-weight:500}
+.leg button[aria-pressed=true]{background:var(--soft);font-weight:700}
+.sw{width:16px;height:16px;border-radius:4px;display:inline-block}
+.pods div{display:grid;grid-template-columns:120px 1fr 34px;gap:8px;align-items:center;font-size:13px;margin:4px 0}
+.pods i{display:block;height:10px;border-radius:5px;background:var(--line);overflow:hidden}.pods i b{display:block;height:100%;background:var(--em)}
+
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{background:var(--soft)}
+.scroll{overflow-x:auto}
+
+/* settings drawer */
+#set{position:fixed;inset:0 0 0 auto;width:min(520px,100%);background:var(--bg);border-left:1px solid var(--line);box-shadow:-10px 0 30px rgba(0,0,0,.15);transform:translateX(105%);transition:transform .25s;z-index:20;display:flex;flex-direction:column}
+#set.open{transform:none}
+#set .hd{display:flex;align-items:center;gap:10px;padding:14px 18px;border-bottom:1px solid var(--line)}
+#set .hd h2{font-size:20px;flex:1}
+#set .bd{overflow:auto;padding:16px 18px 30px;display:grid;gap:16px}
+#paste{width:100%;min-height:130px;padding:10px;border:1px solid var(--line);border-radius:6px;background:var(--bg);font:14px/1.4 Consolas,monospace}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+#msg{font-size:13px;color:var(--mute)}
+.cats{display:grid;gap:6px}
+.cat{display:grid;grid-template-columns:28px minmax(0,1fr) 64px 56px 30px 30px 30px;gap:6px;align-items:center}
+.cat input[type=color]{width:28px;height:28px;padding:0;border:0;background:none}
+.cat input[type=text],.cat input[type=number]{min-height:34px;border:1px solid var(--line);border-radius:5px;padding:0 6px;background:var(--bg);font-size:15px;width:100%}
+.cat button{min-height:30px;padding:0;font-size:14px}
+.cath{font-size:12px;color:var(--mute);font-weight:700}
+.cap{font-size:14px}
+label.ck{display:flex;gap:8px;align-items:center;font-size:14px}
+label.ck input{width:18px;height:18px}
+.ed{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:6px}
+.ed input{min-height:38px;border:1px solid var(--line);border-radius:6px;padding:0 10px;background:var(--bg);font-size:16px}
+.ed input[name=id]{width:130px}.ed input[name=nm]{width:240px}
+#emp{width:100%;min-height:120px;padding:10px;border:1px solid var(--line);border-radius:6px;background:var(--bg);font:14px/1.4 Consolas,monospace}
+.uns{font-size:13px;display:grid;gap:3px;max-height:220px;overflow:auto}
+#veil{position:fixed;inset:0;background:rgba(0,0,0,.25);display:none;z-index:19}#veil.on{display:block}
+
+.card{background:var(--bg);border-radius:14px;border-color:transparent;box-shadow:0 0 0 1px rgba(0,0,0,.05)}
+.stage{background:var(--bg);border-radius:14px;box-shadow:0 0 0 1px rgba(0,0,0,.05)}
+button{border-radius:9px}
+.seg{border-radius:9px;background:var(--soft);border:0;padding:2px}.seg button{border-radius:7px;background:transparent}.seg button[aria-pressed=true]{background:var(--bg);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+table{background:var(--bg);border-radius:12px;overflow:hidden}
+body.ro .ro-hide{display:none!important}
+body.ro .d[draggable]{cursor:default}
+.xm{position:relative;display:inline-block}.xm-menu{position:absolute;right:0;top:calc(100% + 4px);background:var(--bg);border:1px solid var(--line);border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.15);padding:6px;display:none;z-index:30;min-width:230px}
+.xm.open .xm-menu{display:grid}.xm-menu button{border:0;text-align:left;font-weight:500;min-height:36px}.xm-menu button:hover{background:var(--soft)}
+.xm-menu small{color:var(--mute);padding:4px 10px 2px;font-size:11.5px}
+.ppl .off{opacity:.45}
+#pplFlt{font-size:12.5px;color:var(--mute);margin:-2px 0 6px}
+@media print{body *{visibility:hidden}}
+</style>
+
+
+<div class="kpis" id="kpis" style="display:none"></div>
+
+<div class="wrap">
+<div class="bar">
+<div class="seg" role="group" aria-label="View"><button id="v2" aria-pressed="true">2D map</button><button id="v3" aria-pressed="false">3D view</button></div>
+<div class="seg" role="group" aria-label="Zoom"><button id="zo" aria-label="Zoom out" title="Zoom out (−)">−</button><button id="zr" aria-label="Reset zoom" title="Reset zoom and position" style="min-width:66px">100%</button><button id="zi" aria-label="Zoom in" title="Zoom in (+)">+</button></div>
+<div class="seg only3" role="group" aria-label="Turn and tilt"><button id="rl" title="Turn left" aria-label="Turn left">⟲</button><button id="rr" title="Turn right" aria-label="Turn right">⟳</button><button id="tu" title="Tilt up" aria-label="Tilt up">▲</button><button id="td" title="Tilt down" aria-label="Tilt down">▼</button></div>
+<input id="q" type="search" placeholder="Find a desk or team" aria-label="Find a desk or team">
+<div class="seg" role="group" aria-label="Desk label"><button data-l="name" aria-pressed="true">Names</button><button data-l="type" aria-pressed="false">Sub clients</button><button data-l="id" aria-pressed="false">Emp codes</button></div>
+<button id="undo" class="ro-hide" disabled>Undo</button>
+<span class="sp"></span><span id="saved" class="hint" style="margin:0;font-size:13px"></span>
+<div class="xm" id="xm"><button class="pri" id="xmBtn" aria-haspopup="menu" aria-expanded="false">Export ▾</button><div class="xm-menu" role="menu"><small>Emp code · Emp name · Desk number</small><button id="xCopy" role="menuitem">📋 Copy</button><button id="xXls" role="menuitem">⬇️ Download Excel</button><button id="xPrint" role="menuitem">🖨️ Print</button><small>Full desk list (all columns)</small><button id="cp" role="menuitem">📋 Copy full desk list</button><button id="csv" role="menuitem">⬇️ Download full CSV</button></div></div>
+<button id="openSet" class="ro-hide">Seats per sub client</button>
+</div>
+<div id="warn"></div>
+<div id="pickBar" style="display:none;padding:10px 14px;border-radius:6px;background:var(--ink);color:var(--bg);margin-bottom:10px;align-items:center;gap:12px;flex-wrap:wrap"><b style="flex:1">Click desks to keep them empty, click again to free them.</b><span id="pickCount"></span><button id="pickDone" class="pri">Done</button></div>
+<div class="main">
+<section>
+<div class="stage" id="stage"><div class="floor" id="floor"></div></div>
+<p class="hint" id="hint">You decide every seat: drag a type onto a desk to make a seat, a name from People onto a desk to seat that person, or a desk onto another to swap them. Click a desk to edit it. Zoom with − / + or Ctrl + scroll.</p>
+<div id="info"></div>
+</section>
+<aside class="side">
+<div class="card"><h3>Sub clients</h3><div class="leg" id="leg"></div></div>
+<div class="card"><h3 id="pplH">People</h3><div id="pplFlt"></div><button id="fill" class="ro-hide" style="width:100%;margin-bottom:8px" title="Optional: put each pending person on an open seat of their sub client">Fill open seats with pending names</button><div class="row" style="margin-bottom:6px"><label class="ck"><input type="checkbox" id="pendOnly"> Pending only</label><label class="ck"><input type="checkbox" id="tlOnly"> Team Leads only</label></div><input id="pf" type="search" placeholder="Filter by name, ID or type" aria-label="Filter people"><div class="ppl" id="ppl"></div><p class="hint" style="margin:6px 0 0" id="pplHint">Nobody matches the filters above. Change Status, Client or Sub client.</p></div>
+<div class="card" id="unsCard" style="display:none"><h3 id="unsH">Pending to seat</h3><div class="uns" id="uns"></div></div>
+<div class="card"><h3>Desks used per pod</h3><div class="pods" id="pods"></div></div>
+</aside>
+</div>
+<div id="empSec" style="display:none"><h2 style="font-size:24px;margin:6px 0 10px">Employees by desk</h2>
+<div class="scroll" style="max-height:420px;overflow:auto;margin-bottom:22px"><table><thead><tr><th>Desk</th><th>Emp code</th><th>Emp name</th><th>Sub client</th><th>Team Lead</th><th>Pod</th></tr></thead><tbody id="etb"></tbody></table></div></div>
+<h2 id="dbt" style="font-size:22px;margin:6px 0 10px">Desks by sub client</h2>
+<div class="scroll"><table><thead><tr><th>Sub client</th><th>Placed / required</th><th>Desks</th><th>Spanish-speaking desks</th><th>Pod</th></tr></thead><tbody id="tb"></tbody></table></div>
+<p class="hint" style="margin-bottom:10px">Desk numbers match the floor. Seats and names only move when you move them. Seats required per sub client are set in “Seats per sub client”.</p>
+</div>
+
+<div id="veil"></div>
+<aside id="set" aria-label="Settings" aria-hidden="true">
+<div class="hd"><h2>Seats per sub client</h2><button id="closeSet" aria-label="Close settings">Close</button></div>
+<div class="bd">
+<div>
+<h3 style="font-size:16px;margin-bottom:6px">From the deck</h3>
+<p class="hint" style="margin:0 0 8px">People come from the People page (filtered by Status, Client and Sub client above the map). Each person’s type is their sub client; Team Leads come from their designation.</p>
+<div class="row"><button class="pri" id="fromDeck">Set seats per sub client from the filtered people</button></div>
+<div id="empMsg" class="hint" style="margin:6px 0 0"></div>
+</div>
+<div>
+<h3 style="font-size:16px;margin-bottom:6px">Paste sub clients and counts</h3>
+<p class="hint" style="margin:0 0 8px">Paste from Excel or type one per line, e.g. <code>North 14</code> or <code>West, 8</code>. A pivot with English, Spanish and Grand Total columns also works: the Spanish count is picked up too.</p>
+<textarea id="paste" placeholder="North&#9;12&#9;2&#9;14&#10;South Central&#9;10&#9;2&#9;12&#10;Team Leads&#9;5"></textarea>
+<div class="row" style="margin-top:8px">
+<button class="pri" id="apply">Fetch counts</button>
+<label class="ck"><input type="checkbox" id="repl"> Set types not in the list to 0</label>
+</div>
+<div id="msg"></div>
+</div>
+<div>
+<h3 style="font-size:16px;margin-bottom:6px">Seats required per sub client</h3>
+<p class="hint" style="margin:0 0 8px">These are targets: the map shows how many seats each type still needs, and nothing moves when you change them. The order only matters for “Arrange seats from counts” (top sits closest to the entrance).</p>
+<div class="cat cath"><span></span><span>Sub client</span><span>Seats</span><span>Spanish</span><span></span><span></span><span></span></div>
+<div class="cats" id="cats"></div>
+<div class="row" style="margin-top:8px"><button id="add">Add sub client</button></div>
+</div>
+<div class="cap" id="cap"></div>
+<div>
+<h3 style="font-size:16px;margin-bottom:6px">Desks to keep empty</h3>
+<p class="hint" style="margin:0 0 8px">Type desk numbers or ranges, e.g. <code>98, 97, 80-79, 112-115</code>, or pick them on the map.</p>
+<input id="resIn" type="text" style="width:100%;min-height:38px;border:1px solid var(--line);border-radius:6px;padding:0 10px;background:var(--bg);font-size:16px" aria-label="Desks to keep empty">
+<div class="row" style="margin-top:8px"><button class="pri" id="resSave">Save empty desks</button><button id="resPick">Pick on map</button><button id="resNone">Clear all</button><button id="resDef">Use the original 14</button></div>
+<div id="resMsg" class="hint" style="margin:6px 0 0"></div>
+<label class="ck" style="margin-top:8px"><input type="checkbox" id="keep" checked> Keep these desks empty when using “Arrange seats from counts”</label>
+</div>
+<div>
+<h3 style="font-size:16px;margin-bottom:6px">Optional helpers</h3>
+<p class="hint" style="margin:0 0 8px">Nothing moves unless you press one of these. Undo (Ctrl+Z) reverses them.</p>
+<div class="row"><button id="autoSeats">Arrange seats from counts</button><button id="clearSeats">Clear all seats</button><button id="reset">Load the agreed plan</button><button id="wipe" style="color:#b91c1c">Clear everything</button></div>
+<div id="helpMsg" class="hint" style="margin:6px 0 0"></div>
+</div>
+</div>
+</aside>
+</div>
+<div id="empSec" style="display:none"><h2 style="font-size:24px;margin:6px 0 10px">Employees by desk</h2>
+<div class="scroll" style="max-height:420px;overflow:auto;margin-bottom:22px"><table><thead><tr><th>Desk</th><th>Emp code</th><th>Emp name</th><th>Sub client</th><th>Team Lead</th><th>Pod</th></tr></thead><tbody id="etb"></tbody></table></div></div>
+<h2 id="dbt" style="font-size:22px;margin:6px 0 10px">Desks by sub client</h2>
+<div class="scroll"><table><thead><tr><th>Sub client</th><th>Placed / required</th><th>Desks</th><th>Spanish-speaking desks</th><th>Pod</th></tr></thead><tbody id="tb"></tbody></table></div>
+<p class="hint" style="margin-bottom:10px">Desk numbers match the floor. Seats and names only move when you move them. Seats required per sub client are set in “Seats per sub client”.</p>
+</div>
+
+<div id="veil"></div>
+<aside id="set" aria-label="Settings" aria-hidden="true">
+<div class="hd"><h2>Seats per sub client</h2><button id="closeSet" aria-label="Close settings">Close</button></div>
+<div class="bd">
+<div>
+<h3 style="font-size:16px;margin-bottom:6px">From the deck</h3>
+<p class="hint" style="margin:0 0 8px">People come from the People page (filtered by Status, Client and Sub client above the map). Each person’s type is their sub client; Team Leads come from their designation.</p>
+<div class="row"><button class="pri" id="fromDeck">Set seats per sub client from the filtered people</button></div>
+<div id="empMsg" class="hint" style="margin:6px 0 0"></div>
+</div>
+<div>
+<h3 style="font-size:16px;margin-bottom:6px">Paste sub clients and counts</h3>
+<p class="hint" style="margin:0 0 8px">Paste from Excel or type one per line, e.g. <code>North 14</code> or <code>West, 8</code>. A pivot with English, Spanish and Grand Total columns also works: the Spanish count is picked up too.</p>
+<textarea id="paste" placeholder="North&#9;12&#9;2&#9;14&#10;South Central&#9;10&#9;2&#9;12&#10;Team Leads&#9;5"></textarea>
+<div class="row" style="margin-top:8px">
+<button class="pri" id="apply">Fetch counts</button>
+<label class="ck"><input type="checkbox" id="repl"> Set types not in the list to 0</label>
+</div>
+<div id="msg"></div>
+</div>
+<div>
+<h3 style="font-size:16px;margin-bottom:6px">Seats required per sub client</h3>
+<p class="hint" style="margin:0 0 8px">These are targets: the map shows how many seats each type still needs, and nothing moves when you change them. The order only matters for “Arrange seats from counts” (top sits closest to the entrance).</p>
+<div class="cat cath"><span></span><span>Sub client</span><span>Seats</span><span>Spanish</span><span></span><span></span><span></span></div>
+<div class="cats" id="cats"></div>
+<div class="row" style="margin-top:8px"><button id="add">Add sub client</button></div>
+</div>
+<div class="cap" id="cap"></div>
+<div>
+<h3 style="font-size:16px;margin-bottom:6px">Desks to keep empty</h3>
+<p class="hint" style="margin:0 0 8px">Type desk numbers or ranges, e.g. <code>98, 97, 80-79, 112-115</code>, or pick them on the map.</p>
+<input id="resIn" type="text" style="width:100%;min-height:38px;border:1px solid var(--line);border-radius:6px;padding:0 10px;background:var(--bg);font-size:16px" aria-label="Desks to keep empty">
+<div class="row" style="margin-top:8px"><button class="pri" id="resSave">Save empty desks</button><button id="resPick">Pick on map</button><button id="resNone">Clear all</button><button id="resDef">Use the original 14</button></div>
+<div id="resMsg" class="hint" style="margin:6px 0 0"></div>
+<label class="ck" style="margin-top:8px"><input type="checkbox" id="keep" checked> Keep these desks empty when using “Arrange seats from counts”</label>
+</div>
+<div>
+<h3 style="font-size:16px;margin-bottom:6px">Optional helpers</h3>
+<p class="hint" style="margin:0 0 8px">Nothing moves unless you press one of these. Undo (Ctrl+Z) reverses them.</p>
+<div class="row"><button id="autoSeats">Arrange seats from counts</button><button id="clearSeats">Clear all seats</button><button id="reset">Load the agreed plan</button><button id="wipe" style="color:#b91c1c">Clear everything</button></div>
+<div id="helpMsg" class="hint" style="margin:6px 0 0"></div>
+</div>
+<div>
+<h3 style="font-size:16px;margin-bottom:6px">Backup</h3>
+<p class="hint" style="margin:0 0 8px">Your data is saved in this browser automatically and stays after a refresh or restart. It is not shared with other computers or browsers, and clearing browser data deletes it, so keep a backup file.</p>
+<div class="row"><button id="bkDown">Download backup</button><label class="ck" style="gap:0"><span class="bkbtn" style="display:inline-flex;align-items:center;min-height:40px;padding:0 14px;border-radius:6px;border:1px solid var(--line);font-weight:600;cursor:pointer">Restore from backup</span><input type="file" id="bkUp" accept=".json,application/json" style="position:absolute;opacity:0;width:1px;height:1px"></label></div>
+<div id="bkMsg" class="hint" style="margin:6px 0 0"></div>
+<div id="oldData" style="display:none;margin-top:10px;padding:10px;border-radius:6px;background:var(--soft)"><b>Data from an earlier version of this dashboard was found in this browser.</b><div class="row" style="margin-top:6px"><button id="oldLoad">Load it</button><button id="oldDrop">Delete it</button></div></div>
+</div>
+</div>
+</aside>
+
+<script>
+{
+const PAL=["#b91c1c","#0e7490","#ca8a04","#fdba74","#0f766e","#be185d","#4d7c0f","#334155","#1f6feb","#c2410c","#c4b5fd","#7c3aed","#8cb8ff","#111111","#059669","#9333ea","#e11d48","#0284c7","#65a30d","#a16207"];
+const DEF=[["Order Entry",4,0,"#b91c1c"],["Bluecrew",3,0,"#0e7490"],["Onboarder",4,1,"#ca8a04"],["Flex-South Central",5,0,"#fdba74"],["West",8,2,"#0f766e"],["GIG",1,0,"#be185d"],["Marketing",1,0,"#4d7c0f"],["Prodrivers",1,0,"#334155"],["North",14,2,"#1f6feb"],["South Central",12,2,"#c2410c"],["Flex-Southeast",2,0,"#c4b5fd"],["Southeast",9,3,"#7c3aed"],["Flex-North",6,2,"#8cb8ff"],["Team Leads",5,0,"#111111"]].map(([name,n,es,color])=>({name,n,es,color}));
+const PRESET={"Order Entry":[[106,105,89,90],[]],"Bluecrew":[[104,103,91],[]],"Onboarder":[[102,101,93,92],[93]],"Flex-South Central":[[100,99,96,95,94],[]],"Team Leads":[[88,73,72,55,38],[]],"West":[[84,85,86,87,77,76,75,74],[75,74]],"GIG":[[83],[]],"Marketing":[[82],[]],"Prodrivers":[[78],[]],"North":[[65,66,67,68,69,70,71,62,61,60,59,58,57,56],[62,61]],"South Central":[[49,50,51,52,53,54,46,45,44,43,42,41],[46,45]],"Flex-Southeast":[[40,39],[]],"Southeast":[[34,35,36,37,25,24,23,22,21],[25,24,23]],"Flex-North":[[31,32,33,28,27,26],[28,27]]};
+const RES0=[98,97,80,79,64,63,48,47,30,29,112,113,114,115];let RES=RES0;
+const TLPREF=[88,73,72,55,38,21,54,39,106,89,20,3];
+
+/* ---- floor geometry: same desk numbers as the floor ---- */
+const rg=(a,b)=>{const o=[];if(a<=b)for(let i=a;i<=b;i++)o.push(i);else for(let i=a;i>=b;i--)o.push(i);return o};
+const PODS=[["F","Entrance pod (89–106)",rg(98,106),rg(97,89)],["E","Pod 73–88",rg(80,88),[null,...rg(79,74),"P",73]],["D","Pod 55–72",rg(64,72),rg(63,55)],["C","Pod 39–54",["P",...rg(48,53),"P",54],rg(47,39)],["B","Pod 21–38",rg(30,38),rg(29,21)],["A","Pod 3–20",rg(12,20),rg(11,3)]];
+const cells=[],deskPod={},podName={T:"Top row (107–115)"},podDesks={T:[]};
+[...rg(107,111).map((n,i)=>[n,i+1]),[112,9],[113,10],[114,11],[115,12]].forEach(([n,x])=>{cells.push({n,x,y:1});deskPod[n]="T";podDesks.T.push(n)});
+const rowsT=["46px","12px"];let y=3;const ORDER=[];
+PODS.forEach(([k,nm,t,b],i)=>{podName[k]=nm;podDesks[k]=[];
+ [t,b].forEach((r,ri)=>r.forEach((n,j)=>{if(n===null)return;cells.push({n,x:j+1,y:y+ri});if(n!=="P"){deskPod[n]=k;podDesks[k].push(n)}}));
+ for(let c=8;c>=0;c--)[t[c],b[c]].forEach(n=>{if(typeof n==="number")ORDER.push(n)});
+ rowsT.push("46px","46px");y+=2;if(i<PODS.length-1){rowsT.push("12px");y++}});
+ORDER.push(...rg(107,115));
+const lastY=y-1;
+
+/* ---- state ---- */
+/* Blasters Deck: everything is saved to the deck (server), nothing in the browser. People come from the People page. */
+const B=window.parent.__floorBridge;
+const blank=()=>({cats:[],keep:true,emps:[],pin:{},res:[],layout:{},label:"name",tlx:{}});
+let S=null,storeOK=true,lastSaved=null;
+try{S=B.load()}catch(e){S=null}
+const norm0=st=>{if(!st||typeof st!=="object"||!Array.isArray(st.cats))st=blank();if(!st.tlx||typeof st.tlx!=="object")st.tlx={};if(!Array.isArray(st.emps))st.emps=[];if(!st.label)st.label="name";if(!Array.isArray(st.res))st.res=[];if(!st.pin||typeof st.pin!=="object")st.pin={};if(!st.layout||typeof st.layout!=="object")st.layout={};if(st.keep===undefined)st.keep=true;return st};
+if(!S){const g0=agreedPlan();S={cats:g0.cats,layout:g0.L,res:RES0.slice(),keep:true,pin:{},label:"name",tlx:{}}}   /* nothing saved yet: start from the agreed plan */
+S=norm0(S);RES=S.res;
+const CAN=!!B.canEdit();if(!CAN)document.body.classList.add("ro");
+let saveT=null;
+function save(){if(!CAN)return;S.savedAt=Date.now();clearTimeout(saveT);$("saved")&&($("saved").textContent="Saving…");
+ saveT=setTimeout(async()=>{const o={cats:S.cats,keep:S.keep,pin:S.pin,res:S.res,layout:S.layout,label:S.label,tlx:S.tlx,savedAt:S.savedAt};try{await B.save(o);storeOK=true;lastSaved=new Date()}catch(e){storeOK=false;B.toast&&B.toast("Floor plan not saved: "+e.message,true)}showSaved()},600)}
+function showSaved(){const el=document.getElementById("saved");if(!el)return;
+ if(!CAN){el.textContent="View only";return}
+ if(!storeOK){el.innerHTML='<span style="color:#b91c1c">Not saved: check the connection and try again.</span>';return}
+ el.textContent=lastSaved?`Saved to the deck at ${lastSaved.toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"})}`:"Saved to the deck"}
+/* the people list comes from the deck each time the map is drawn */
+function syncPeople(){const P=B.people();const tl=S.tlx||{};S.emps=P.map(p=>({u:p.u,id:p.id,name:p.name,type:p.type,tl:tl[p.u]!=null?!!tl[p.u]:!!p.tl,match:p.match,status:p.status,client:p.client}));
+ for(const e of S.emps)if(!S.cats.some(c=>norm(c.name)===norm(e.type))&&e.match)S.cats.push({name:e.type,n:0,es:0,color:PAL.find(p=>!S.cats.some(c=>c.color===p))||"#666666"})}
+let view="2d",focusCat=null,tilt=50,spin=-18;
+
+const norm=s=>String(s).toLowerCase().replace(/[^a-z0-9]/g,"").replace(/s$/,"");
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fg=h=>{const v=h.replace("#","");const r=parseInt(v.slice(0,2),16),g=parseInt(v.slice(2,4),16),b=parseInt(v.slice(4,6),16);return (0.299*r+0.587*g+0.114*b)>160?"#111":"#fff"};
+
+/* ---- allocation ---- */
+function autoLayout(){
+ const at={};let mode="preset",over=0,usedRes=0;
+ mode="auto";
+ const need=S.cats.reduce((t,c)=>t+Math.max(0,c.n|0),0);
+ let pool=ORDER.filter(n=>!(S.keep&&RES.includes(n)));
+ if(need>pool.length&&S.keep){const extra=ORDER.filter(n=>RES.includes(n));usedRes=Math.min(extra.length,need-pool.length);pool=ORDER.filter(n=>!RES.includes(n)||extra.slice(0,usedRes).includes(n))}
+ const tl=S.cats.find(c=>/teamlead|^tl$/.test(norm(c.name)));
+ if(tl&&tl.n>0){const pref=[...TLPREF,...pool].filter((n,i,a)=>pool.includes(n)&&a.indexOf(n)===i).slice(0,tl.n);pref.forEach((n,i)=>at[n]={c:tl,es:i>=pref.length-(tl.es|0)});pool=pool.filter(n=>!pref.includes(n))}
+ const PK=["F","E","D","C","B","A","T"];
+ const free={};PK.forEach(k=>free[k]=pool.filter(n=>deskPod[n]===k));
+ for(const c of S.cats){if(c===tl||!(c.n>0))continue;
+  let k=PK.find(k=>free[k].length>=c.n);
+  let take=[];
+  if(k)take=free[k].splice(0,c.n);
+  else{let left=c.n;const order=[...PK].sort((a,b)=>free[b].length-free[a].length);for(const kk of order){if(!left)break;const t=free[kk].splice(0,left);take.push(...t);left-=t.length}}
+  take.forEach((n,i)=>at[n]={c,es:i>=take.length-Math.min(c.es|0,take.length)});
+  over+=c.n-take.length}
+ return {at,mode,over,usedRes};
+}
+
+const toLayout=at=>{const L={};for(const [n,a] of Object.entries(at))L[n]={t:a.c.name,es:!!a.es};return L};
+function agreedPlan(){const cats=structuredClone(DEF),L={};for(const c of cats){const p=PRESET[c.name];p[0].forEach(n=>L[n]={t:c.name,es:p[1].includes(n)})}return {cats,L}}
+function allocate(){const at={};for(const [n,v] of Object.entries(S.layout)){if(!v)continue;const c=S.cats.find(x=>norm(x.name)===norm(v.t));if(c)at[n]={c,es:!!v.es}}return {at}}
+
+/* ---- render ---- */
+const $=id=>document.getElementById(id);
+const floor=$("floor");
+function rangeTxt(a){a=[...a].sort((x,y)=>x-y);const o=[];for(let i=0;i<a.length;i++){let j=i;while(j+1<a.length&&a[j+1]===a[j]+1)j++;o.push(j-i>=2?a[i]+"–"+a[j]:j>i?a[i]+", "+a[j]:""+a[i]);i=j}return o.join(", ")}
+let R,OCC={},UNS=[];
+function seatPeople(at){
+ const occ={},seated=new Set();
+ const typeOf=n=>at[n]?norm(at[n].c.name):null;
+ for(const e of S.emps){const d=S.pin[e.u];if(d&&typeOf(d)===norm(e.type)&&!occ[d]){occ[d]=e;seated.add(e.u)}}
+ OCC=occ;UNS=S.emps.filter(e=>!seated.has(e.u));
+}
+function render(){
+ syncPeople();R=allocate();const {at}=R;seatPeople(at);
+ const q=$("q").value.trim().toLowerCase();
+ let h="";
+ for(const c of cells){
+  const g=`grid-row:${c.y};grid-column:${c.x}`;
+  if(c.n==="P"){h+=`<div class="d pil" style="${g}">Pillar</div>`;continue}
+  const a=at[c.n];const res=RES.includes(c.n);
+  let dim=false,hit=false;
+  if(focusCat)dim=!a||a.c!==focusCat;
+  if(q){const p=OCC[c.n];const m=String(c.n)===q||(a&&a.c.name.toLowerCase().includes(q))||(p&&(p.name.toLowerCase().includes(q)||String(p.id).toLowerCase()===q||(p.tl&&(q==="tl"||q==="team lead"))));hit=m;if(!m)dim=true}
+  const cls=`d${a?"":" free"}${(!a||picking)&&res&&(S.keep||picking)?" res":""}${dim?" dim":""}${hit?" hit":""}`;
+  const st=a?`;--c:${a.c.color};--f:${fg(a.c.color)}`:"";
+  const p=OCC[c.n];const lab=a?(S.label==="type"||!p?a.c.name:S.label==="id"?p.id:p.name):"";h+=`<div class="${cls}" style="${g}${st}" data-n="${c.n}"${a&&CAN?' draggable="true"':""} title="Desk ${c.n}${a?" · "+esc(a.c.name):""}${p?" · "+esc(p.id)+" "+esc(p.name)+(p.tl?" · Team Lead":""):""}"><span class="n">${c.n}</span>${a?`<span class="t">${esc(lab)}</span>`:""}${(a&&a.es)||(p&&p.tl)?`<span class="bdg">${p&&p.tl?'<span class="tlb">TL</span>':""}${a&&a.es?'<span class="es">ES</span>':""}</span>`:""}</div>`;
+ }
+ h+=`<div class="pas" style="grid-row:3 / ${lastY+1};grid-column:11">Passage</div><div class="ent" style="grid-row:3;grid-column:12">Entrance</div>`;
+ floor.style.gridTemplateRows=rowsT.join(" ");
+ floor.style.gridTemplateColumns="repeat(10,minmax(0,1fr)) minmax(0,.7fr) minmax(0,1fr)";
+ floor.innerHTML=h;
+
+ const seated=Object.keys(at).length,es=Object.values(at).filter(a=>a.es).length;
+ const podsUsed=Object.keys(podDesks).filter(k=>podDesks[k].some(n=>at[n])).length;
+ const by=new Map();for(const [n,a] of Object.entries(at)){if(!by.has(a.c))by.set(a.c,{d:[],es:[]});by.get(a.c).d.push(+n);if(a.es)by.get(a.c).es.push(+n)}
+ const placed=c=>by.get(c)?.d.length||0;
+ const short=S.cats.filter(c=>c.n>placed(c)).map(c=>[c,c.n-placed(c)]);const toPlace=short.reduce((t,x)=>t+x[1],0);
+ const open=S.emps.length?Math.max(0,seated-Object.keys(OCC).length):0;
+ const K=[...(S.emps.length?[["People pending",UNS.length,UNS.length>0]]:[]),["Seats to place",toPlace,toPlace>0],...(S.emps.length?[["Seats without a name",open]]:[]),...(S.emps.some(e=>e.tl)?[["Team Leads marked",S.emps.filter(e=>e.tl).length]]:[]),["Seats placed",seated],["Desks free",113-seated],["Pods in use (AC on)",podsUsed+" of 7"],["Spanish-speaking seats",es]];
+ $("kpis").innerHTML=K.map(([l,v,hl])=>`<div${hl?' class="hl"':""}><b>${v}</b>${l}</div>`).join("");
+ const w=$("warn");w.className="";
+ const onRes=Object.keys(at).filter(n=>RES.includes(+n));
+ const msgs=[];
+ if(toPlace)msgs.push(`${toPlace} ${toPlace===1?"seat":"seats"} still to place: ${short.map(([c,k])=>esc(c.name)+" "+k).join(", ")}. Drag a type from the list onto a desk.`);
+ if(onRes.length)msgs.push(`${onRes.length} ${onRes.length===1?"seat is":"seats are"} on desks marked to keep empty (${rangeTxt(onRes.map(Number))}).`);
+ if(!S.cats.length&&!Object.keys(S.layout).length)msgs.push("The floor is empty. Open Settings to paste your types and counts and your people list, then drag types and names onto desks. Or press “Load the agreed plan” in Settings.");
+ if(msgs.length){w.className="on";w.innerHTML=msgs.join("<br>")}
+ $("leg").innerHTML=S.cats.filter(c=>c.n>0||placed(c)>0||S.emps.some(e=>e.match&&norm(e.type)===norm(c.name))).map(c=>`<button data-i="${S.cats.indexOf(c)}" aria-pressed="${focusCat===c}" draggable="${CAN}" title="Click to highlight; drag onto a desk to make it a ${esc(c.name)} seat"><span class="sw" style="background:${c.color}"></span><span>${esc(c.name)}</span><b${placed(c)<c.n?' style="color:#c2410c"':""}>${placed(c)}/${c.n}</b></button>`).join("")+(CAN?`<button data-i="-1" aria-pressed="false" draggable="true" title="Drag onto a desk to empty it"><span class="sw" style="background:var(--bg);border:1px solid var(--line)"></span><span>Empty desk</span><b>${113-seated}</b></button>`:"");
+ $("pods").innerHTML=["F","E","D","C","B","A","T"].map(k=>{const u=podDesks[k].filter(n=>at[n]).length,t=podDesks[k].length;return `<div><span>${podName[k]}</span><i><b style="width:${u/t*100}%"></b></i><span>${u}/${t}</span></div>`}).join("");
+ $("tb").innerHTML=S.cats.filter(c=>c.n>0||by.get(c)).map(c=>{const v=by.get(c)||{d:[],es:[]};const pods=[...new Set(v.d.map(n=>podName[deskPod[n]]))].join(", ");return `<tr><td><span class="sw" style="background:${c.color};vertical-align:-3px;margin-right:8px"></span><b>${esc(c.name)}</b></td><td>${v.d.length} of ${c.n}${v.d.length<c.n?` <small style="color:#b91c1c">(${c.n-v.d.length} to place)</small>`:""}</td><td>${rangeTxt(v.d)}</td><td>${rangeTxt(v.es)}</td><td>${pods}</td></tr>`}).join("");
+ const UNSM=UNS.filter(e=>e.match);$("unsCard").style.display=UNSM.length?"":"none";$("unsH").textContent=`Pending to seat (${UNSM.length})`;
+ $("uns").innerHTML=UNSM.map(e=>`<div><b>${esc(e.id)}</b> ${esc(e.name)} · ${esc(e.type)}</div>`).join("")+(UNSM.length?`<p class="hint" style="margin:6px 0 0">Drag a name onto a desk, or click a desk and type their Emp code.</p>`:"");
+ const seatedList=Object.entries(OCC).sort((x,y)=>x[0]-y[0]);
+ $("empSec").style.display=S.emps.length?"":"none";
+ $("etb").innerHTML=seatedList.map(([n,e])=>`<tr><td><b>${n}</b></td><td>${esc(e.id)}</td><td>${esc(e.name)}</td><td>${esc(R.at[n].c.name)}</td><td>${e.tl?"Yes":""}</td><td>${podName[deskPod[n]]}</td></tr>`).join("");
+ drawPeople();
+ document.querySelectorAll("[data-l]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.l===S.label));
+ $("undo").disabled=!HIST.length;
+ if(selDesk)showDesk(selDesk);
+ fit();
+}
+
+/* ---- 3D ---- */
+let zoom=1,px=0,py=0;
+const HINT2="You decide every seat: drag a type onto a desk to make a seat, a name from People onto a desk to seat that person, or a desk onto another to swap them. Click a desk to edit it. Zoom with − / + or Ctrl + scroll.";
+const HINT3="Edit here just like the 2D map: drag desks, names and types onto desks, or click a desk to edit it. To turn the floor, drag an empty spot or use ⟲ ⟳ ▲ ▼; Shift + drag moves it, scroll zooms.";
+function fit(){
+ const st=$("stage");
+ $("zr").textContent=Math.round(zoom*100)+"%";
+ st.classList.toggle("pan",view==="2d"&&zoom>1);
+ if(view==="3d"){floor.style.zoom="";st.style.setProperty("--sh",Math.min(720,Math.max(460,st.clientWidth*.62))+"px");
+  const f=Math.min(1,(st.clientWidth-20)/1000)*.8*zoom;floor.style.setProperty("--fit",f.toFixed(3));
+  floor.style.setProperty("--tilt",tilt+"deg");floor.style.setProperty("--spin",spin+"deg");
+  floor.style.setProperty("--px",px+"px");floor.style.setProperty("--py",py+"px")}
+ else floor.style.zoom=zoom;
+}
+function setZoom(z,cx,cy){
+ const st=$("stage"),old=zoom;zoom=Math.max(.5,Math.min(3,Math.round(z*100)/100));if(zoom===old)return fit();
+ if(view==="2d"){const r=st.getBoundingClientRect();const ox=(cx??r.left+r.width/2)-r.left,oy=(cy??r.top+r.height/2)-r.top;
+  const sx=(st.scrollLeft+ox)/old,sy=(st.scrollTop+oy)/old;fit();st.scrollLeft=sx*zoom-ox;st.scrollTop=sy*zoom-oy}
+ else fit();
+}
+const setView=v=>{view=v;document.body.classList.toggle("three",v==="3d");$("v2").setAttribute("aria-pressed",v==="2d");$("v3").setAttribute("aria-pressed",v==="3d");
+ $("hint").textContent=v==="3d"?HINT3:HINT2;render()};
+$("v2").addEventListener("click",()=>setView("2d"));$("v3").addEventListener("click",()=>setView("3d"));
+$("zi").addEventListener("click",()=>setZoom(zoom*1.2));$("zo").addEventListener("click",()=>setZoom(zoom/1.2));
+$("rl").addEventListener("click",()=>{spin-=15;fit()});$("rr").addEventListener("click",()=>{spin+=15;fit()});$("tu").addEventListener("click",()=>{tilt=Math.max(0,tilt-8);fit()});$("td").addEventListener("click",()=>{tilt=Math.min(75,tilt+8);fit()});
+document.addEventListener("keydown",e=>{if(view!=="3d"||e.target.closest("input,textarea,select"))return;const k={ArrowLeft:()=>spin-=10,ArrowRight:()=>spin+=10,ArrowUp:()=>tilt=Math.max(0,tilt-6),ArrowDown:()=>tilt=Math.min(75,tilt+6)}[e.key];if(k){e.preventDefault();k();fit()}});
+$("zr").addEventListener("click",()=>{px=0;py=0;tilt=50;spin=-18;setZoom(1)});
+document.addEventListener("keydown",e=>{if(e.target.closest("input,textarea")||e.ctrlKey||e.metaKey)return;if(e.key==="+"||e.key==="=")setZoom(zoom*1.2);if(e.key==="-"||e.key==="_")setZoom(zoom/1.2);if(e.key==="0")$("zr").click()});
+let drag=null;const ptrs=new Map();let pinch=null;
+$("stage").addEventListener("pointerdown",e=>{
+ ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});
+ if(ptrs.size===2){const [a,b]=[...ptrs.values()];pinch={d:Math.hypot(a.x-b.x,a.y-b.y),z:zoom};drag=null;return}
+ if(e.button!==0&&e.pointerType==="mouse")return;
+ if(e.target.closest(".d[draggable=true]"))return;
+ const st=$("stage");
+ if(view==="3d")drag={x:e.clientX,y:e.clientY,s:spin,t:tilt,px,py,pan:e.shiftKey,moved:false};
+ else if(zoom>1&&e.pointerType==="mouse")drag={x:e.clientX,y:e.clientY,sl:st.scrollLeft,stp:st.scrollTop,moved:false,two:true};
+});
+window.addEventListener("pointermove",e=>{
+ if(ptrs.has(e.pointerId))ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});
+ if(pinch&&ptrs.size===2){const [a,b]=[...ptrs.values()];setZoom(pinch.z*Math.hypot(a.x-b.x,a.y-b.y)/pinch.d,(a.x+b.x)/2,(a.y+b.y)/2);return}
+ if(!drag)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(Math.abs(dx)+Math.abs(dy)>4)drag.moved=true;if(!drag.moved)return;
+ if(drag.two){const st=$("stage");st.scrollLeft=drag.sl-dx;st.scrollTop=drag.stp-dy;return}
+ if(drag.pan){px=drag.px+dx;py=drag.py+dy}else{spin=drag.s+dx*.3;tilt=Math.max(0,Math.min(75,drag.t-dy*.25))}
+ fit()});
+const up=e=>{ptrs.delete(e.pointerId);if(ptrs.size<2)pinch=null;setTimeout(()=>drag=null,0)};
+window.addEventListener("pointerup",up);window.addEventListener("pointercancel",up);
+$("stage").addEventListener("wheel",e=>{
+ if(view==="3d"||e.ctrlKey||e.metaKey){e.preventDefault();setZoom(zoom*Math.exp(-e.deltaY*(e.ctrlKey?.01:.0015)),e.clientX,e.clientY)}
+},{passive:false});
+new ResizeObserver(fit).observe($("stage"));
+
+/* ---- interactions ---- */
+let selDesk=null;
+function showDesk(n){selDesk=n;const a=R.at[n],p=OCC[n];
+ let h=`<b>Desk ${n}</b> · ${podName[deskPod[n]]} · `+(a?`${esc(a.c.name)}${a.es?" · Spanish-speaking":""}`:"empty")+(RES.includes(n)?" · marked to keep empty":"");
+ if(!CAN){$("info").innerHTML=h+(p?` · <b>${esc(p.name)}</b> ${esc(p.id)}`:"");return}
+ const opts=`<option value="">Empty desk</option>`+S.cats.map((c,i)=>`<option value="${i}"${a&&a.c===c?" selected":""}>${esc(c.name)}</option>`).join("");
+ h+=`<form class="ed" id="edf"><select name="t" aria-label="Seat type" style="min-height:38px;border:1px solid var(--line);border-radius:6px;padding:0 8px;background:var(--bg);font-size:15px">${opts}</select><label class="ck"><input type="checkbox" name="es"${a&&a.es?" checked":""}> Spanish</label><input name="id" placeholder="Emp code" value="${p?esc(p.id):""}" aria-label="Emp code" list="fpEmpList"><datalist id="fpEmpList">${S.emps.map(e=>`<option value="${esc(e.id)}">${esc(e.name)}</option>`).join("")}</datalist><input name="nm" placeholder="Emp name" value="${p?esc(p.name):""}" aria-label="Emp name" readonly style="background:var(--soft)"><label class="ck"><input type="checkbox" name="tl"${p&&p.tl?" checked":""}> Team Lead</label><button class="pri" type="submit">Save</button>${p?'<button type="button" id="edc">Unseat person</button>':""}</form><div class="hint" style="margin:4px 0 0">Choose the sub client, then type the Emp code of someone in the deck. Nothing else on the floor changes.</div>`;
+ $("info").innerHTML=h;
+ const f=$("edf");
+ f.addEventListener("submit",ev=>{ev.preventDefault();snap();
+  const ti=f.t.value,c=ti===""?null:S.cats[+ti],id=f.id.value.trim(),nm=f.nm.value.trim();const cur=OCC[n];
+  if(!c){delete S.layout[n];if(cur)delete S.pin[cur.u];save();render();return}
+  S.layout[n]={t:c.name,es:f.es.checked};
+  if(cur&&norm(cur.type)!==norm(c.name)&&!id&&!nm)delete S.pin[cur.u];
+  if(id){let e=S.emps.find(x=>String(x.id).toLowerCase()===id.toLowerCase());
+   if(!e){B.toast&&B.toast("No one in the deck has Emp code "+id+".",true);return}
+   if(cur&&e!==cur)delete S.pin[cur.u];
+   S.layout[n]={t:e.type,es:f.es.checked};
+   S.tlx[e.u]=f.tl.checked;S.pin[e.u]=n}
+  else if(cur){delete S.pin[cur.u]}
+  save();render()});
+ const cb=$("edc");if(cb)cb.addEventListener("click",()=>{snap();delete S.pin[p.u];save();render()});
+}
+floor.addEventListener("click",e=>{if(drag&&drag.moved)return;const d=e.target.closest(".d[data-n]");if(!d)return;if(picking)return toggleRes(+d.dataset.n);showDesk(+d.dataset.n)});
+$("leg").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const i=+b.dataset.i;const c=i<0?null:S.cats[i];focusCat=focusCat===c?null:c;render()});
+$("q").addEventListener("input",render);
+
+const rows=()=>{const o=[["Desk","Emp code","Emp name","Sub client","Team Lead","Pod","Language","Status"]];for(let n=3;n<=115;n++){const a=R.at[n],p=OCC[n];o.push([n,p?p.id:"",p?p.name:"",a?a.c.name:"",p&&p.tl?"Yes":"",podName[deskPod[n]],a?(a.es?"Spanish":"English"):"",a?(p?"Assigned":"Open seat"):(RES.includes(n)?"Kept vacant":"Unused")])}for(const e of UNS)o.push(["Not seated",e.id,e.name,e.type,e.tl?"Yes":"","","",""]);return o};
+/* Export: Emp code, Emp name, Desk number */
+const slim=()=>{const o=[["Emp code","Emp name","Desk number"]];Object.entries(OCC).sort((x,y)=>x[0]-y[0]).forEach(([n,e])=>o.push([e.id,e.name,+n]));return o};
+const copyT=async t=>{try{await navigator.clipboard.writeText(t)}catch(e){const ta=document.createElement("textarea");ta.value=t;document.body.appendChild(ta);ta.select();try{document.execCommand("copy")}catch(_){}ta.remove()}};
+const xm=$("xm");$("xmBtn").addEventListener("click",e=>{e.stopPropagation();xm.classList.toggle("open");$("xmBtn").setAttribute("aria-expanded",xm.classList.contains("open"))});
+document.addEventListener("click",e=>{if(!xm.contains(e.target))xm.classList.remove("open")});
+$("xCopy").addEventListener("click",async()=>{await copyT(slim().map(r=>r.join("\t")).join("\n"));xm.classList.remove("open");B.toast&&B.toast("Copied "+(slim().length-1)+" people: paste into Excel or an email.")});
+$("xXls").addEventListener("click",()=>{xm.classList.remove("open");B.excel(slim(),"Floor plan","floor-plan-desks")});
+$("xPrint").addEventListener("click",()=>{xm.classList.remove("open");B.print(slim(),"Floor plan · desks")});
+$("cp").addEventListener("click",async()=>{const t=rows().map(r=>r.join("\t")).join("\n");const b=$("cp");
+ try{await navigator.clipboard.writeText(t)}catch(e){const ta=document.createElement("textarea");ta.value=t;document.body.appendChild(ta);ta.select();try{document.execCommand("copy")}catch(_){}ta.remove()}
+ xm.classList.remove("open");B.toast&&B.toast("Full desk list copied: paste into Excel.")});
+$("csv").addEventListener("click",()=>{const t=rows().map(r=>r.map(v=>/[",]/.test(v)?`"${String(v).replace(/"/g,'""')}"`:v).join(",")).join("\r\n");
+ const a=document.createElement("a");a.href=URL.createObjectURL(new Blob(["\ufeff"+t],{type:"text/csv"}));a.download="desk-list.csv";document.body.appendChild(a);a.click();a.remove();xm.classList.remove("open")});
+
+/* ---- settings ---- */
+const openSet=o=>{if(o&&!CAN)return;if(o&&B.viewport){const vp=B.viewport();$("set").style.top=vp.top+"px";$("set").style.height=vp.h+"px";$("set").style.bottom="auto"}$("set").classList.toggle("open",o);$("veil").classList.toggle("on",o);$("set").setAttribute("aria-hidden",!o);if(o)drawCats()};
+$("openSet").addEventListener("click",()=>openSet(true));$("closeSet").addEventListener("click",()=>openSet(false));$("veil").addEventListener("click",()=>openSet(false));
+document.addEventListener("keydown",e=>{if(e.key==="Escape")openSet(false)});
+function drawCats(){
+ $("cats").innerHTML=S.cats.map((c,i)=>`<div class="cat" data-i="${i}"><input type="color" value="${c.color}" data-k="color" aria-label="Colour for ${esc(c.name)}"><input type="text" value="${esc(c.name)}" data-k="name" aria-label="Type name"><input type="number" min="0" max="113" value="${c.n}" data-k="n" aria-label="Seats for ${esc(c.name)}"><input type="number" min="0" max="113" value="${c.es}" data-k="es" aria-label="Spanish seats for ${esc(c.name)}"><button data-a="up" aria-label="Move up">↑</button><button data-a="dn" aria-label="Move down">↓</button><button data-a="del" aria-label="Remove ${esc(c.name)}">✕</button></div>`).join("");
+ cap();
+}
+function cap(){const need=S.cats.reduce((t,c)=>t+(c.n|0),0),avail=113-(S.keep?RES.length:0);
+ const pl=Object.keys(S.layout).length;$("cap").innerHTML=`<b>${need}</b> seats required · <b>${pl}</b> placed · <b>${avail}</b> desks available${S.keep?` (113 minus ${RES.length} kept empty)`:""} · ${need<=avail?`<span style="color:#00875a">${avail-need} spare</span>`:`<span style="color:#b91c1c">${need-avail} short</span>`}`}
+$("cats").addEventListener("input",e=>{const r=e.target.closest(".cat");if(!r)return;const c=S.cats[+r.dataset.i],k=e.target.dataset.k;
+ if(k==="n"||k==="es"){c[k]=Math.max(0,parseInt(e.target.value,10)||0)}
+ else if(k==="name"){const old=norm(c.name),nv=e.target.value;for(const v of Object.values(S.layout))if(v&&norm(v.t)===old)v.t=nv;for(const em of S.emps)if(norm(em.type)===old)em.type=nv;c.name=nv}
+ else c[k]=e.target.value;
+ if(c.es>c.n&&k==="n")c.es=c.n;save();cap();render()});
+$("cats").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const i=+b.closest(".cat").dataset.i,a=b.dataset.a;
+ if(a==="up"&&i>0)[S.cats[i-1],S.cats[i]]=[S.cats[i],S.cats[i-1]];
+ if(a==="dn"&&i<S.cats.length-1)[S.cats[i+1],S.cats[i]]=[S.cats[i],S.cats[i+1]];
+ if(a==="del"){if(focusCat===S.cats[i])focusCat=null;S.cats.splice(i,1)}
+ save();drawCats();render()});
+$("add").addEventListener("click",()=>{S.cats.push({name:"New type",n:1,es:0,color:PAL.find(p=>!S.cats.some(c=>c.color===p))||"#666666"});save();drawCats();render();const ins=$("cats").querySelectorAll('input[data-k=name]');ins[ins.length-1].select()});
+$("keep").addEventListener("change",e=>{S.keep=e.target.checked;save();cap();render()});
+$("reset").addEventListener("click",()=>{snap();const g=agreedPlan();S.cats=g.cats;S.layout=g.L;S.res=RES0.slice();RES=S.res;S.keep=true;$("resIn").value=resText();$("keep").checked=true;focusCat=null;save();drawCats();render();$("helpMsg").textContent="Agreed plan loaded: 14 types, 75 seats, 14 desks kept empty. People already on the list stay where their type matches."});
+let wipeArm=0;$("wipe").addEventListener("click",()=>{const b=$("wipe");if(Date.now()-wipeArm>4000){wipeArm=Date.now();b.textContent="Click again to delete all data";setTimeout(()=>b.textContent="Clear everything",4000);return}
+ snap();S=blank();RES=S.res;$("resIn").value="";$("keep").checked=true;focusCat=null;save();drawCats();render();b.textContent="Clear everything";$("helpMsg").textContent="Everything cleared. Undo (Ctrl+Z) brings it back."});
+
+function parse(txt){
+ const out=[];
+ for(let line of txt.split(/\r?\n/)){
+  line=line.replace(/\u00a0/g," ").trim();if(!line)continue;
+  const m=line.match(/^(.*?[^\d\s,:;=\-–\t])[\s,:;=\-–\t]+([\d\s,;\t]+)$/);
+  if(!m)continue;
+  const name=m[1].trim().replace(/\s+/g," ");if(/grand total|row labels|column labels|count of/i.test(name))continue;
+  const nums=m[2].split(/[\s,;\t]+/).filter(Boolean).map(Number).filter(n=>!isNaN(n));if(!nums.length)continue;
+  let n,es=0;
+  if(nums.length>=3){n=nums[nums.length-1];es=nums[1]}
+  else if(nums.length===2){if(nums[1]>=nums[0]){n=nums[1];es=nums[1]-nums[0]}else{n=nums[0];es=nums[1]}}
+  else n=nums[0];
+  out.push({name,n,es});
+ }
+ return out;
+}
+$("apply").addEventListener("click",()=>{
+ const got=parse($("paste").value);
+ if(!got.length){$("msg").textContent="No type and count found. Put one type per line with its count after it.";return}
+ let upd=0;const added=[];const seen=new Set();
+ for(const g of got){const k=norm(g.name);seen.add(k);let c=S.cats.find(x=>norm(x.name)===k);
+  if(c){c.n=g.n;c.es=Math.min(g.es,g.n);upd++}else{c={name:g.name.replace(/\s*-\s*/g,"-"),n:g.n,es:Math.min(g.es,g.n),color:PAL.find(p=>!S.cats.some(x=>x.color===p))||"#666666"};S.cats.push(c);added.push(c.name)}}
+ let zeroed=0;if($("repl").checked)for(const c of S.cats)if(!seen.has(norm(c.name))&&c.n){c.n=0;c.es=0;zeroed++}
+ save();drawCats();render();
+ $("msg").textContent=`Fetched ${got.length} ${got.length===1?"type":"types"}: ${upd} updated${added.length?`, ${added.length} added (${added.join(", ")})`:""}${zeroed?`, ${zeroed} set to 0`:""}.`;
+});
+$("paste").addEventListener("paste",()=>setTimeout(()=>$("apply").click(),0));
+
+$("fromDeck").addEventListener("click",()=>{if(!CAN)return;snap();const cnt={};S.emps.filter(e=>e.match).forEach(e=>cnt[norm(e.type)]=(cnt[norm(e.type)]||0)+1);
+ for(const [k,v] of Object.entries(cnt))if(!S.cats.some(c=>norm(c.name)===k)){const e=S.emps.find(x=>norm(x.type)===k);S.cats.push({name:e.type,n:0,es:0,color:PAL.find(p=>!S.cats.some(c=>c.color===p))||"#666666"})}
+ for(const c of S.cats){const k=norm(c.name);if(cnt[k]!==undefined){c.n=cnt[k];c.es=Math.min(c.es,c.n)}}
+ save();drawCats();render();$("empMsg").textContent=`Seats set for ${Object.keys(cnt).length} sub clients from ${S.emps.filter(e=>e.match).length} people.`});
+/* ---- desks to keep empty ---- */
+let picking=false;
+function parseDesks(t){const out=new Set();for(const part of t.split(/[,;\s]+/).filter(Boolean)){const m=part.match(/^(\d+)(?:[-–](\d+))?$/);if(!m)continue;const a=+m[1],b=m[2]?+m[2]:a;for(let n=Math.min(a,b);n<=Math.max(a,b);n++)if(n>=3&&n<=115)out.add(n)}return [...out]}
+function resText(){return rangeTxt(RES)}
+function setRes(list,msg){snap();S.res=[...new Set(list)].sort((a,b)=>b-a);RES=S.res;
+ save();$("resIn").value=resText();$("resMsg").textContent=msg||`${RES.length} ${RES.length===1?"desk":"desks"} kept empty.`;cap();render()}
+function toggleRes(n){const l=RES.includes(n)?RES.filter(x=>x!==n):[...RES,n];setRes(l,`Desk ${n} ${RES.includes(n)?"freed":"kept empty"}.`);$("pickCount").textContent=`${RES.length} kept empty`}
+$("resSave").addEventListener("click",()=>{const l=parseDesks($("resIn").value);setRes(l)});
+$("resIn").addEventListener("keydown",e=>{if(e.key==="Enter")$("resSave").click()});
+$("resNone").addEventListener("click",()=>setRes([],"No desks are kept empty now."));
+$("resDef").addEventListener("click",()=>setRes(RES0.slice(),"Back to the original 14 desks."));
+$("resPick").addEventListener("click",()=>{picking=true;openSet(false);$("pickBar").style.display="flex";$("pickCount").textContent=`${RES.length} kept empty`;document.body.classList.add("picking")});
+$("pickDone").addEventListener("click",()=>{picking=false;$("pickBar").style.display="none";document.body.classList.remove("picking");render()});
+
+$("autoSeats").addEventListener("click",()=>{snap();S.layout=toLayout(autoLayout().at);save();render();$("helpMsg").textContent="Seats arranged from the counts. Names stay on desks where their type still matches; the rest are pending."});
+$("clearSeats").addEventListener("click",()=>{snap();S.layout={};save();render();$("helpMsg").textContent="All seats cleared. Drag types from the list onto desks to place seats."});
+$("fill").addEventListener("click",()=>{if(!CAN||!UNS.length)return;snap();let k=0;const taken=new Set(Object.keys(OCC).map(Number));
+ for(const e of UNS.filter(x=>x.match)){const d=ORDER.find(n=>R.at[n]&&!taken.has(n)&&norm(R.at[n].c.name)===norm(e.type));if(d){S.pin[e.u]=d;taken.add(d);k++}}
+ save();render();info(`${k} ${k===1?"person":"people"} placed on open seats of their sub client${UNS.filter(x=>x.match).length?`; ${UNS.filter(x=>x.match).length} still to seat (no open seat of their sub client)`:""}.`)});
+
+/* ---- drag and drop ---- */
+const HIST=[];
+function snap(){HIST.push(JSON.stringify({cats:S.cats,emps:S.emps,pin:S.pin,layout:S.layout||null,keep:S.keep,res:S.res}));if(HIST.length>40)HIST.shift()}
+$("undo").addEventListener("click",()=>{const h=HIST.pop();if(!h)return;const o=JSON.parse(h);S.cats=o.cats;S.emps=o.emps;S.pin=o.pin;S.layout=o.layout||{};S.keep=o.keep;$("keep").checked=S.keep;if(o.res){S.res=o.res;RES=S.res;$("resIn").value=resText()}focusCat=null;save();render()});
+document.addEventListener("keydown",e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="z"&&!e.target.closest("input,textarea")){e.preventDefault();$("undo").click()}});
+function freeze(){
+ for(const [n,e] of Object.entries(OCC))S.pin[e.u]=+n;
+}
+function syncCounts(){const cnt={},es={};for(const v of Object.values(S.layout)){if(!v)continue;const k=norm(v.t);cnt[k]=(cnt[k]||0)+1;if(v.es)es[k]=(es[k]||0)+1}
+ for(const c of S.cats){const k=norm(c.name);c.n=cnt[k]||0;c.es=es[k]||0}}
+const occAt=n=>OCC[n]||null;
+function dropOn(src,Bd){if(!CAN)return;const B=Bd;
+ const [kind,val]=src.split(":");if(!kind)return;
+ snap();freeze();
+ const L=S.layout;
+ if(kind==="desk"){const A=+val;if(A===B){HIST.pop();return}
+  const pa=occAt(A),pb=occAt(B);const ta=L[A]||null,tb=L[B]||null;
+  if(tb)L[A]=tb;else delete L[A];if(ta)L[B]=ta;else delete L[B];
+  if(pa)S.pin[pa.u]=B;if(pb)S.pin[pb.u]=A;
+  info(`Swapped desk ${A} and desk ${B}.`);
+ }else if(kind==="emp"){const e=S.emps.find(x=>x.u===val);if(!e){HIST.pop();return}
+  const from=Object.keys(OCC).find(n=>OCC[n]===e);
+  if(from){if(+from===B){HIST.pop();return}HIST.pop();return dropOn("desk:"+from,B)}
+  const cur=occAt(B);if(cur)delete S.pin[cur.u];
+  if(!L[B]||norm(L[B].t)!==norm(e.type))L[B]={t:e.type,es:false};
+  S.pin[e.u]=B;info(`${e.name} seated at desk ${B}${cur?`; ${cur.name} now needs a seat`:""}.`);
+ }else if(kind==="type"){const i=+val;
+  if(i<0){const p=occAt(B);delete L[B];if(p)delete S.pin[p.u];info(`Desk ${B} is now empty.`)}
+  else{const c=S.cats[i];const p=occAt(B);if(p&&norm(p.type)!==norm(c.name))delete S.pin[p.u];L[B]={t:c.name,es:false};info(`Desk ${B} is now a ${c.name} seat.`)}
+ }
+ save();render();
+}
+function info(t){$("info").innerHTML=`<span style="color:var(--mute)">${esc(t)} Undo with Ctrl+Z.</span>`;selDesk=null}
+let dragSrc=null;
+document.addEventListener("dragstart",e=>{if(!CAN){e.preventDefault();return}
+ const d=e.target.closest&&e.target.closest(".d[data-n][draggable=true]"),l=e.target.closest&&e.target.closest(".leg button[draggable=true]"),pp=e.target.closest&&e.target.closest(".ppl [data-u]");
+ dragSrc=d?"desk:"+d.dataset.n:l?"type:"+l.dataset.i:pp?"emp:"+pp.dataset.u:null;
+ if(!dragSrc)return;drag=null;e.dataTransfer.effectAllowed="move";try{e.dataTransfer.setData("text/plain",dragSrc)}catch(_){}
+});
+floor.addEventListener("dragover",e=>{const d=e.target.closest(".d[data-n]");if(!d||!dragSrc)return;e.preventDefault();e.dataTransfer.dropEffect="move";
+ floor.querySelectorAll(".over").forEach(x=>x!==d&&x.classList.remove("over"));d.classList.add("over")});
+floor.addEventListener("dragleave",e=>{const d=e.target.closest(".d[data-n]");if(d&&!d.contains(e.relatedTarget))d.classList.remove("over")});
+floor.addEventListener("drop",e=>{const d=e.target.closest(".d[data-n]");if(!d||!dragSrc)return;e.preventDefault();const src=dragSrc;dragSrc=null;dropOn(src,+d.dataset.n)});
+document.addEventListener("dragend",()=>{dragSrc=null;floor.querySelectorAll(".over").forEach(x=>x.classList.remove("over"))});
+function drawPeople(){
+ const f=$("pf").value.trim().toLowerCase();const where=new Map(Object.entries(OCC).map(([n,e])=>[e,n]));
+ const col=t=>(S.cats.find(c=>norm(c.name)===norm(t))||{color:"#999"}).color;
+ const po=$("pendOnly").checked;
+ {const sh=S.emps.filter(e=>e.match),seatedN=sh.filter(e=>where.has(e)).length;$("pplH").textContent=`People: ${seatedN} seated, ${sh.length-seatedN} to seat`;B.counts&&B.counts(sh.length,seatedN)}
+ const to=$("tlOnly").checked;
+ const shown=S.emps.filter(e=>e.match);$("pplFlt").textContent=B.filterText();
+ const list=shown.filter(e=>(!po||!where.has(e))&&(!to||e.tl)&&(!f||(e.name+" "+e.id+" "+e.type+(e.tl?" team lead tl":"")).toLowerCase().includes(f))).sort((a,b)=>a.type.localeCompare(b.type)||a.name.localeCompare(b.name));
+ $("ppl").innerHTML=list.map(e=>`<div draggable="${CAN}" data-u="${esc(e.u)}" title="${CAN?"Drag onto a desk":"View only"}"><span class="sw" style="width:12px;height:12px;background:${col(e.type)}"></span><span><button class="tlt${e.tl?" on":""}" ${CAN?"":"disabled"} data-tl="${esc(e.u)}" title="${e.tl?"Team Lead: click to unmark":"Mark as Team Lead"}" aria-label="${e.tl?"Unmark":"Mark"} ${esc(e.name)} as Team Lead">${e.tl?"★":"☆"}</button><b>${esc(e.name)}</b>${e.tl?' <small style="color:#a07800;font-weight:700">TL</small>':""} <small>${esc(e.id)} · ${esc(e.type)}</small></span><small>${where.has(e)?"Desk "+where.get(e):"not seated"}</small></div>`).join("");
+ $("pplHint").style.display=shown.length?"none":"";
+}
+$("pf").addEventListener("input",drawPeople);$("pendOnly").addEventListener("change",drawPeople);$("tlOnly").addEventListener("change",drawPeople);
+$("ppl").addEventListener("click",e=>{const t=e.target.closest("[data-tl]");if(t){if(!CAN)return;const em=S.emps.find(x=>x.u===t.dataset.tl);if(em){snap();S.tlx[em.u]=!em.tl;save();render()}return}const r=e.target.closest("[data-u]");if(!r)return;const n=Object.keys(OCC).find(k=>OCC[k].u===r.dataset.u);if(n){showDesk(+n);floor.querySelector(`.d[data-n="${n}"]`)?.scrollIntoView({block:"nearest",inline:"nearest",behavior:"smooth"})}});
+document.querySelectorAll("[data-l]").forEach(b=>b.addEventListener("click",()=>{S.label=b.dataset.l;render()}));
+$("keep").checked=S.keep;$("resIn").value=resText();
+render();showSaved();
+window.__floorRender=()=>{try{const L0=B.load();if(L0)S=norm0(Object.assign(L0,{emps:[]}));RES=S.res;$("resIn").value=resText();$("keep").checked=S.keep}catch(e){}render();showSaved()};
+window.__floorRefresh=()=>render();
+window.__floorGo=k=>{if(k==="list"){const t=$("dbt");(document.getElementById("empSec").style.display!=="none"?document.getElementById("empSec"):t).scrollIntoView({behavior:"smooth"});B.scrollTo&&B.scrollTo((document.getElementById("empSec").style.display!=="none"?document.getElementById("empSec"):t).getBoundingClientRect().top)}else if(k==="seats"){openSet(true)}else{B.scrollTo&&B.scrollTo(0)}};
+new ResizeObserver(()=>B.height(document.documentElement.scrollHeight)).observe(document.body);B.height(document.documentElement.scrollHeight);
+}
+</script></template>
     <div id="pageBackups" hidden><section class="card bkr-page"><div class="bk-mod-head"><div class="pl-seg bk-mod-tabs" id="bkModTabs" role="tablist"></div></div><div class="body bkr" id="bkPageHost"></div><div id="psnPageHost" hidden></div></section></div>
     <div id="pageEmployees" hidden>
       <section class="card c-emp" aria-label="Employee table">
@@ -6366,7 +7018,10 @@ window.PERM = {
   canPsn() { if (!this.online()) return true; const u = CLOUD.user(); return u.role === 'superadmin' || !!(u.permissions && (u.permissions._psn || u.permissions._psnEdit)); },
   canPsnEdit() { if (!this.online()) return true; const u = CLOUD.user(); return u.role === 'superadmin' || !!(u.permissions && u.permissions._psnEdit); },
   canBkRevenue() { if (!this.online()) return true; const u = CLOUD.user(); return u.role === 'superadmin' || !!(u.permissions && u.permissions._bkReport && u.permissions._bkRevenue); },
-  canView(view) { return view === 'settings' || (view === 'backups' ? (this.canBkReport() || this.canPsn()) : view === 'attendance' ? (this.can('page.attendance') || this.canBkReport()) : this.can(PAGE_OF[view] || 'page.overview')); },
+  /* v3.153.0: Floor plan: the super admin, and only the people they give View or Edit */
+  canFloor() { if (!this.online()) return true; const u = CLOUD.user(); return u.role === 'superadmin' || !!(u.permissions && (u.permissions._floor || u.permissions._floorEdit)); },
+  canFloorEdit() { if (!this.online()) return true; const u = CLOUD.user(); return u.role === 'superadmin' || !!(u.permissions && u.permissions._floorEdit); },
+  canView(view) { return view === 'settings' || (view === 'floor' ? this.canFloor() : view === 'backups' ? (this.canBkReport() || this.canPsn()) : view === 'attendance' ? (this.can('page.attendance') || this.canBkReport()) : this.can(PAGE_OF[view] || 'page.overview')); },
   firstView() { return Object.keys(PAGE_OF).find(v => this.canView(v)) || 'summary'; },
   /* v3.20: user groups. People in the same group see each other's attendance requests and request notifications.
      Kept in the team settings (key user_groups) as [{ id, name, members: [{ id, name }] }]; only the super admin changes them. */
@@ -13400,7 +14055,7 @@ async function poll() {
 }
 
 /* ============================== filtering ============================== */
-const APP = { title: "Blasters Deck", version: "3.152.0", released: "2026-12-12" };
+const APP = { title: "Blasters Deck", version: "3.153.0", released: "2026-12-12" };
 const BASE_DIMS = { status: "status_column", desig: "designation_column", client: "client_column", mode: "mode_column" };
 const STANDARD_STATUSES = ["Active", "Manager", "OJT", "Bench", "New", "Projected", "Left", "Moved"];
 const TILE_ORDER = ["Active", "Manager", "OJT", "Bench", "New", "Projected"];
@@ -15196,12 +15851,12 @@ function renderReview() {
 function syncView() {
   window.placeSavedFilters?.();
   document.body.classList.toggle("clean-overview",state.view === "summary");
-  document.getElementById("cleanPageTitle").textContent = ({summary:"Overview",employees:"People",attendance:"Attendance",actions:"Action center",reports:"Reports",playbook:"Playbook",planner:"Planner",activities:"Activities",backups:"Backups",settings:"Settings"})[state.view] || "Overview";
+  document.getElementById("cleanPageTitle").textContent = ({summary:"Overview",floor:"Floor plan",employees:"People",attendance:"Attendance",actions:"Action center",reports:"Reports",playbook:"Playbook",planner:"Planner",activities:"Activities",backups:"Backups",settings:"Settings"})[state.view] || "Overview";
   $("#pageSettings").hidden = state.view !== "settings";
   $("#pageReports").hidden = state.view !== "reports";
-  $("#pageBackups").hidden = state.view !== "backups";
+  $("#pageBackups").hidden = state.view !== "backups"; { const pf = $("#pageFloor"); if (pf) pf.hidden = state.view !== "floor"; }
   $("#pagePlaybook").hidden = state.view !== "playbook"; $("#pagePlanner").hidden = state.view !== "planner"; { const pa = $("#pageActivities"); if (pa) pa.hidden = state.view !== "activities"; }   /* v3.77.0 */
-  document.body.classList.toggle("v-plain", state.view === "playbook" || state.view === "planner" || state.view === "activities");
+  document.body.classList.toggle("v-plain", state.view === "playbook" || state.view === "planner" || state.view === "activities" || state.view === "floor");
   document.body.classList.toggle("v-summary", state.view === "summary");   /* v3.89.0 */
   document.querySelectorAll('.tab').forEach(t => t.tabIndex = t.dataset.view === state.view ? 0 : -1);
   for (const t of document.querySelectorAll(".tab")) { const on = t.dataset.view === state.view; t.setAttribute("aria-selected", on ? "true" : "false"); t.classList.toggle("on", on); }
@@ -15977,6 +16632,7 @@ function renderAll() {
   if (state.view === "playbook") window.renderPlaybook?.();
   if (state.view === "planner") window.renderPlanner?.();
   if (state.view === "activities") window.renderActivities?.();
+  if (state.view === "floor") window.renderFloor?.();
   syncActionTabs(); attSync();
 }
 
@@ -17403,7 +18059,7 @@ async function enterApp() {
   /* v3.48.1: the version shows only in the browser tab title */
   $("#userchip").textContent = state.file + " · " + BE.folderName();
   $("#connect").hidden = true; $("#app").hidden = false;
-  state.view = ["employees", "attendance", "actions", "reports", "settings"].includes(location.hash.slice(1)) ? location.hash.slice(1) : location.hash === "#backups" ? (window.__attStartView = "bk", "attendance") : "summary";
+  state.view = ["employees", "attendance", "actions", "reports", "settings", "floor"].includes(location.hash.slice(1)) ? location.hash.slice(1) : location.hash === "#backups" ? (window.__attStartView = "bk", "attendance") : "summary";
   if (window.PERM && !PERM.canView(state.view)) state.view = PERM.firstView();
   syncView();
   renderAll();
@@ -17438,7 +18094,7 @@ let qTimer = null;
 $("#fq").addEventListener("input", e => { clearTimeout(qTimer); qTimer = setTimeout(() => { state.filters.q = e.target.value.trim(); state.page = 1; renderAll(); }, 120); });
 for (const [id, key] of [["#fStatus", "status"], ["#fDesig", "desig"], ["#fClient", "client"], ["#fMode", "mode"]]) $(id).addEventListener("click", ev => openMultiSelect(ev, key));
 for (const t of document.querySelectorAll(".tab")) t.addEventListener("click", () => setView(t.dataset.view));
-addEventListener("hashchange", () => { if (state.schema) { const v = ["employees", "attendance", "actions", "reports", "settings"].includes(location.hash.slice(1)) ? location.hash.slice(1) : "summary"; setView(v); } });
+addEventListener("hashchange", () => { if (state.schema) { const v = ["employees", "attendance", "actions", "reports", "settings", "floor"].includes(location.hash.slice(1)) ? location.hash.slice(1) : "summary"; setView(v); } });
 $("#fClear").addEventListener("click", resetFilters);
 $("#pageSize").addEventListener("change", e => { state.pageSize = Number(e.target.value); state.page = 1; renderTable(); });
 $("#prev").addEventListener("click", () => { state.page--; renderTable(); });
@@ -18622,7 +19278,12 @@ function buildAccessForm(src, users = [], opts = {}) {
   const psnEd = checkLine('…and manage the pseudo name list (add, change client, active or inactive, dates)', !!(accessSource && accessSource.permissions && accessSource.permissions._psnEdit));
   const psnSync = () => { psnEd.box.disabled = !psnSee.box.checked; if (!psnSee.box.checked) psnEd.box.checked = false; }; psnSee.box.addEventListener('change', psnSync); psnSync();
   bkBox.append(psnSee.el, psnEd.el);
-  const bkPerms = () => ({ _bkReport: bkRep.box.checked, _bkRevenue: bkRep.box.checked && bkRev.box.checked, _phones: phSee.box.checked, _backupEdit: bkEdit.box.checked, _psn: psnSee.box.checked, _psnEdit: psnSee.box.checked && psnEd.box.checked });
+  /* v3.153.0: Floor plan access, given only here (by the super admin) */
+  const fpSee = checkLine('Can open the Floor plan (view the map and desk list)', !!(accessSource && accessSource.permissions && (accessSource.permissions._floor || accessSource.permissions._floorEdit)));
+  const fpEd = checkLine('…and edit it (seat people, move desks, seats per sub client)', !!(accessSource && accessSource.permissions && accessSource.permissions._floorEdit));
+  const fpSync = () => { fpEd.box.disabled = !fpSee.box.checked; if (!fpSee.box.checked) fpEd.box.checked = false; }; fpSee.box.addEventListener('change', fpSync); fpSync();
+  bkBox.append(h('p', { class: 'rmod-subt', style: 'margin-top:12px' }, 'Floor plan'), fpSee.el, fpEd.el);
+  const bkPerms = () => ({ _floor: fpSee.box.checked, _floorEdit: fpSee.box.checked && fpEd.box.checked,  _bkReport: bkRep.box.checked, _bkRevenue: bkRep.box.checked && bkRev.box.checked, _phones: phSee.box.checked, _backupEdit: bkEdit.box.checked, _psn: psnSee.box.checked, _psnEdit: psnSee.box.checked && psnEd.box.checked });
   const rights = h('div', { class: 'rights' }, roleNote, bkBox, phBox, presets, h('div', { class: 'rrows' }, h('div', { class: 'rgrid-head', 'aria-hidden': 'true' }, h('span', {}, 'Area'), h('span', {}, 'Hide'), h('span', {}, 'View'), h('span', {}, 'Edit'), h('span', {}, '')), ...modules));
   rights.addEventListener('change', () => setTimeout(paintPresets)); rights.addEventListener('click', e => { if (e.target.closest('.rseg-b, .rchk')) setTimeout(paintPresets); });
   const syncRole = () => { syncs.forEach(f => f()); };
@@ -22273,6 +22934,7 @@ window.bdSearch = (() => {
 /* v3.96.0: "What's new" once per person after each update (remembered in the database); again from More or the bell */
 window.bdWhatsNew = (() => {
   const NOTES = [
+    { v: '3.153.0', d: '2026-12-21', items: [['▦','Floor plan','A new Floor plan page with the floor seating map (2D and 3D, zoom, drag to seat, swap desks, Spanish and TL badges, desks kept empty, pods). People come from the People page, with filters for Status, Client and Sub client; each person’s sub client is their type and Team Leads come from their designation. The plan is saved to the deck, not the browser, and starts from the agreed plan. Export gives Emp code, Emp name and Desk number as Copy, Excel or Print, plus the full desk list.','new'],['🔐','Floor plan access','Only the super admin can give someone access to the Floor plan, in Settings › People & access: open it (view only) or also edit it. Everyone else does not see it in the menu.','new']] },
     { v: '3.152.0', d: '2026-12-21', items: [['✦','A new What’s new','What’s new is now a pill in the top bar. Updates are named by date (for example Version 2026.12.21.4) instead of version numbers, and each change sits under NEW, FIXED or REMOVED. All updates has a search; updates from before 15 Dec are listed under Earlier updates.','new'],['🔢','Version numbers','Version numbers are no longer shown in the tab title, the update bar, notifications or Settings.','removed']] },
     { v: '3.151.2', d: '2026-12-21', items: [['⚡','Faster opening','The check that creates the new Moved Date and Added to the deck fields could run on every opening and rewrite the whole workbook, then load everything a second time. It now runs once for the team (remembered on the server), only for the super admin, and only well after the page has opened.']] },
     { v: '3.151.1', d: '2026-12-21', items: [['🚪','No more P after someone has left','A P saved on a day after a Left or Moved person’s last day (often from starting a month with P filled in) now shows as not tracked and no longer counts as present. Mark Left / Moved now also picks up these days and turns them into NA (left) or M (moved) in one go; with no Left / Moved Date, the last day with a real entry counts as their last day.']] },
@@ -24448,12 +25110,14 @@ html body #pageSummary .ovl-rz { position:absolute !important; right:3px !import
 <script>
 /* v3.122.0: top-menu drop-downs to every page's sections (Attendance, Action center, Backups, Activities, Reports) */
 (() => {
-  const VIEWS = ['attendance', 'actions', 'backups', 'activities', 'reports', 'settings', 'planner'];
+  const VIEWS = ['attendance', 'actions', 'backups', 'activities', 'reports', 'settings', 'planner', 'floor'];
   /* v3.131.0: a third level: sections that used to be switch buttons inside pages */
   const cleanL = t => String(t || '').replace(/\s*·\s*\d+\s*$/, '').replace(/^[▦☰]\s*/, '').trim();
   const btnsIn = sel => [...document.querySelectorAll(sel)].filter(b => !b.hidden);
   const kidsFrom = (sel, parentOn) => btnsIn(sel).map(b => ({ label: cleanL(b.textContent), on: parentOn && (b.getAttribute('aria-pressed') === 'true' || b.getAttribute('aria-selected') === 'true'), go: () => b.click() }));
   function full(v) {
+    if (v === 'floor') { const k = window.__floorSec || 'map', ed = window.PERM && PERM.canFloorEdit(), go = x => () => window.__floorNav && __floorNav(x);
+      return [[{ label: 'Map', on: k === 'map', go: go('map') }, { label: 'Desk list', on: k === 'list', go: go('list') }, ...(ed ? [{ label: 'Seats per sub client', on: false, go: go('seats') }] : [])]]; }
     if (v === 'planner') {
       const bar = document.querySelector('#plHost .pl-bar'); if (!bar) return null;
       const segs = [...bar.querySelectorAll(':scope > .pl-seg')], viewSeg = segs.find(x => /view/i.test(x.getAttribute('aria-label') || '')), scopeSeg = segs.find(x => /whose/i.test(x.getAttribute('aria-label') || ''));
@@ -25694,5 +26358,95 @@ body.m-ios #ovGlance#ovGlance .ovb-ppl { grid-column:1 / -1 !important; grid-row
 .ovb-see { appearance:none; border:0; background:none; font:inherit; color:var(--accent,#007aff); font-size:13px; text-align:left; padding:6px 0 0; cursor:pointer; justify-self:start; }
 </style>
 <script>document.addEventListener('keydown', e => { if (e.key === 'Escape' && window.__ovRingSel) { window.__ovRingSel = null; try { renderGlance(); } catch { } } });</script>
+<script>
+/* ==================== v3.153.0: Floor plan (the floor seating dashboard, inside the deck) ====================
+   People come from the People page; the plan is saved to the deck (team setting floor_plan), never in the browser.
+   Only the super admin decides who may view or edit it (Settings › People & access). */
+(() => {
+  const F = { status: null, client: 'all', sub: 'all' };
+  const $id = id => document.getElementById(id);
+  const isPast = st => /^\s*(left|moved|inactive|terminated|absconded)/i.test(String(st || ''));
+  const g = (r, k) => { try { return String(gs(r, k) ?? '').trim(); } catch { return ''; } };
+  const allRows = () => { try { return Array.isArray(state.rows) ? state.rows : []; } catch { return []; } };
+  const statuses = () => [...new Set(allRows().map(r => g(r, 'status_column') || 'Not set'))].sort();
+  const stOn = st => F.status ? F.status.has(st) : !isPast(st);
+  const match = p => stOn(p.status) && (F.client === 'all' || p.client === F.client) && (F.sub === 'all' || p.type === F.sub);
+  let lastPeople = [];
+  function people() {
+    try { if (!state.schema) return lastPeople.map(p => ({ ...p, match: match(p) })); } catch { return lastPeople; }
+    const out = [], seen = new Set();
+    for (const r of allRows()) { const id = g(r, 'key_column'), name = g(r, 'name_column'); if (!name) continue; const u = id ? 'id_' + id.toLowerCase() : 'nm_' + name.toLowerCase().replace(/[^a-z0-9]+/g, '_'); if (seen.has(u)) continue; seen.add(u);
+      const p = { u, id, name, type: g(r, 'subclient_column') || 'Not set', client: g(r, 'client_column') || 'Not set', status: g(r, 'status_column') || 'Not set', tl: /team\s*lead|\btl\b/i.test(g(r, 'designation_column')) };
+      p.match = match(p); out.push(p); }
+    if (out.length) lastPeople = out;
+    return out;
+  }
+  const filterText = () => { const st = F.status ? [...F.status] : statuses().filter(s => !isPast(s)); return 'Showing ' + (st.length > 3 ? st.length + ' statuses' : st.join(', ') || 'no status') + ' · ' + (F.client === 'all' ? 'all clients' : F.client) + ' · ' + (F.sub === 'all' ? 'all sub clients' : F.sub); };
+  const X = t => String(t ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  async function excel(rows, sheetName, file) {
+    try {
+      const col = i => String.fromCharCode(65 + i);
+      const sheetRows = rows.map((r, ri) => `<row r="${ri + 1}">` + r.map((v, ci) => typeof v === 'number' ? `<c r="${col(ci)}${ri + 1}"${ri ? '' : ' s="1"'}><v>${v}</v></c>` : `<c r="${col(ci)}${ri + 1}" t="inlineStr"${ri ? '' : ' s="1"'}><is><t>${X(v)}</t></is></c>`).join('') + '</row>').join('');
+      const parts = {
+        '[Content_Types].xml': '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>',
+        '_rels/.rels': '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>',
+        'xl/workbook.xml': `<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="${X(sheetName.slice(0, 31))}" sheetId="1" r:id="rId1"/></sheets></workbook>`,
+        'xl/_rels/workbook.xml.rels': '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>',
+        'xl/styles.xml': '<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font></fonts><fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="2"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/></cellXfs></styleSheet>',
+        'xl/worksheets/sheet1.xml': `<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><cols><col min="1" max="1" width="16" customWidth="1"/><col min="2" max="2" width="32" customWidth="1"/><col min="3" max="3" width="14" customWidth="1"/></cols><sheetData>${sheetRows}</sheetData></worksheet>` };
+      const zip = new BE._internals.Zip(), enc = new TextEncoder(), hd = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n';
+      for (const [n, x] of Object.entries(parts)) await zip.set(n, enc.encode(hd + x));
+      const blob = new Blob([await zip.build().arrayBuffer()], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = file + '.xlsx'; document.body.append(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
+      toast('Excel file downloaded: ' + (rows.length - 1) + ' people with their desk.');
+    } catch (e) { toast('Could not make the Excel file: ' + e.message, true); }
+  }
+  function print(rows, title) {
+    const f = document.createElement('iframe'); f.style.cssText = 'position:fixed;right:0;bottom:0;width:0;height:0;border:0'; document.body.append(f);
+    const d = f.contentDocument; d.open(); d.write(`<!DOCTYPE html><html><head><meta charset="utf-8"><title>${X(title)}</title><style>body{font:12px -apple-system,Segoe UI,Arial,sans-serif;margin:24px;color:#111}h1{font-size:18px;margin:0 0 4px}p{color:#666;margin:0 0 14px}table{border-collapse:collapse;width:100%}th,td{border:1px solid #ccc;padding:6px 8px;text-align:left}th{background:#f2f2f7}tr:nth-child(even) td{background:#fafafa}</style></head><body><h1>${X(title)}</h1><p>${X(new Date().toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' }))} · ${rows.length - 1} people</p><table><thead><tr>${rows[0].map(h => `<th>${X(h)}</th>`).join('')}</tr></thead><tbody>${rows.slice(1).map(r => `<tr>${r.map(v => `<td>${X(v)}</td>`).join('')}</tr>`).join('')}</tbody></table></body></html>`); d.close();
+    setTimeout(() => { try { f.contentWindow.focus(); f.contentWindow.print(); } catch { } setTimeout(() => f.remove(), 2000); }, 250);
+  }
+  let counts = { n: 0, seated: 0 };
+  window.__floorBridge = {
+    load: () => { const v = (window.TD_SETTINGS || {}).floor_plan; return v && typeof v === 'object' ? JSON.parse(JSON.stringify(v)) : null; },
+    save: async o => { const fn = PERM.online() && !PERM.isSuper() ? window.saveSharedSetting : (window.saveTeamSetting || window.saveSharedSetting); await fn('floor_plan', o); },
+    canEdit: () => !!(window.PERM && PERM.canFloorEdit()),
+    people, filterText, excel, print,
+    toast: (t, bad) => toast(t, bad),
+    counts: (n, seated) => { counts = { n, seated }; const c = $id('fpCount'); if (c) c.textContent = n + ' people · ' + seated + ' seated · ' + (n - seated) + ' to seat'; },
+    height: h => { const f = $id('fpFrame'); if (f && Math.abs((parseInt(f.style.height, 10) || 0) - h) > 2) f.style.height = Math.max(600, h) + 'px'; },
+    viewport: () => { const f = $id('fpFrame'), r = f.getBoundingClientRect(), hb = (document.getElementById('pinnedHeader')?.getBoundingClientRect().bottom) || 0, top = Math.max(0, hb - r.top); return { top, h: window.innerHeight - Math.max(hb, r.top) }; },
+    scrollTo: y => { const f = $id('fpFrame'), hb = (document.getElementById('pinnedHeader')?.getBoundingClientRect().bottom) || 0; window.scrollTo({ top: window.scrollY + f.getBoundingClientRect().top + (y || 0) - hb - 10, behavior: 'smooth' }); }
+  };
+  const frameWin = () => { const f = $id('fpFrame'); return f && f.contentWindow; };
+  const refresh = () => { const w = frameWin(); try { w && w.__floorRefresh && w.__floorRefresh(); } catch { } };
+  function bar() {
+    const host = $id('fpBar'); if (!host) return;
+    const sts = statuses(), on = s => stOn(s), clients = [...new Set(allRows().map(r => g(r, 'client_column') || 'Not set'))].sort();
+    const subs = [...new Set(allRows().filter(r => F.client === 'all' || (g(r, 'client_column') || 'Not set') === F.client).map(r => g(r, 'subclient_column') || 'Not set'))].sort();
+    if (F.sub !== 'all' && !subs.includes(F.sub)) F.sub = 'all';
+    const stTxt = sts.filter(on); const stLabel = stTxt.length === sts.length ? 'All' : stTxt.length > 2 ? stTxt.length + ' chosen' : stTxt.join(', ') || 'None';
+    const stMenu = h('details', { class: 'fp-dd' }, h('summary', {}, h('b', {}, 'Status: '), stLabel, ' ▾'),
+      h('div', { class: 'fp-ddm' }, ...sts.map(s => h('label', {}, h('input', { type: 'checkbox', checked: on(s), onchange: e => { const cur = new Set(sts.filter(on)); e.target.checked ? cur.add(s) : cur.delete(s); F.status = cur; bar(); refresh(); } }), ' ' + s)),
+        h('div', { class: 'fp-ddb' }, h('button', { type: 'button', class: 'linkbtn', onclick: () => { F.status = new Set(sts); bar(); refresh(); } }, 'All'), h('button', { type: 'button', class: 'linkbtn', onclick: () => { F.status = null; bar(); refresh(); } }, 'Current team only'))));
+    const sel = (lab, val, opts, set) => h('label', { class: 'fp-sel' }, h('b', {}, lab + ': '), h('select', { onchange: e => { set(e.target.value); bar(); refresh(); } }, h('option', { value: 'all' }, 'All'), ...opts.map(o => h('option', { value: o, selected: o === val }, o))));
+    host.replaceChildren(h('span', { class: 'fp-cap' }, 'People from the deck'), stMenu, sel('Client', F.client, clients, v => { F.client = v; }), sel('Sub client', F.sub, subs, v => { F.sub = v; }), h('span', { class: 'grow' }),
+      h('span', { class: 'fp-count', id: 'fpCount' }, counts.n + ' people · ' + counts.seated + ' seated · ' + (counts.n - counts.seated) + ' to seat'),
+      h('span', { class: 'fp-role' }, PERM.canFloorEdit() ? 'Can edit' : 'View only'));
+  }
+  let mounted = false;
+  async function renderFloor() {
+    const page = $id('pageFloor'); if (!page || state.view !== 'floor') return;
+    if (!PERM.canFloor()) { page.querySelector('.fp-body').replaceChildren(h('div', { class: 'empty' }, 'Ask the super admin for access to the Floor plan.')); return; }
+    bar();
+    if (!mounted) { mounted = true; try { await window.loadTeamSettings?.(); } catch { }
+      const f = $id('fpFrame'), tpl = $id('fpTpl'); f.srcdoc = '<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head><body>' + tpl.innerHTML + '</body></html>';
+      f.addEventListener('load', () => { try { if (document.documentElement.getAttribute('data-theme') === 'dark') f.contentDocument.documentElement.classList.add('dark'); } catch { } }); }
+    else { try { await window.loadTeamSettings?.(); } catch { } const w = frameWin(); try { w && w.__floorRender && w.__floorRender(); } catch { } }
+  }
+  window.renderFloor = renderFloor;
+  window.__floorNav = k => { if (state.view !== 'floor') setView('floor'); setTimeout(() => { const w = frameWin(); try { w && w.__floorGo && w.__floorGo(k); } catch { } window.__floorSec = k; }, state.view === 'floor' ? 0 : 600); };
+})();
+</script>
 </body>
 </html>
