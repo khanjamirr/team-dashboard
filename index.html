@@ -16,7 +16,7 @@
 <meta name="apple-mobile-web-app-title" content="Blasters Deck">
 <meta name="application-name" content="Blasters Deck">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<title>Blasters Deck · 3.151.1</title>
+<title>Blasters Deck · 3.151.2</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
 :root {
@@ -13304,11 +13304,15 @@ function hideFormer() { try { if (!BE.isCloud()) return false; const u = CLOUD.u
 let TD_COLS_TRIED = false;
 async function tdEnsureCols() {
   if (TD_COLS_TRIED) return; TD_COLS_TRIED = true;
-  try { if (!(window.PERM && (PERM.isSuper() || PERM.can("emp.fields")))) return; const need = ["Moved Date", "Added On"].filter(n => !state.cols.some(c => c.name === n)); if (!need.length) return;
+  /* v3.151.2: tried once for the team (a shared setting remembers it), only by the super admin, and well after the page has loaded */
+  try { if (!(window.PERM && PERM.isSuper())) return; const has = n => state.cols.some(c => String(c.name).toLowerCase() === n.toLowerCase() || String(c.label || '').toLowerCase() === n.toLowerCase());
+    const need = ["Moved Date", "Added On"].filter(n => !has(n)); const done = (window.TD_SETTINGS || {}).cols_v151;
+    if (!need.length || done) { if (!done && window.saveSharedSetting) { try { await saveSharedSetting("cols_v151", true); } catch { } } return; }
+    if (window.saveSharedSetting) { try { await saveSharedSetting("cols_v151", true); } catch { } }
     for (const name of need) await api("POST", "/api/columns", { name }); await loadData(true); renderAll(); } catch (e) { console.warn("Could not add fields", e); }
 }
 function ingest(d) {
-  setTimeout(() => { if (state.cols && state.cols.length) tdEnsureCols(); }, 2500);
+  if (!TD_COLS_TRIED) setTimeout(() => { if (state.cols && state.cols.length && !TD_COLS_TRIED) { const go = () => tdEnsureCols(); window.requestIdleCallback ? requestIdleCallback(go, { timeout: 20000 }) : go(); } }, 15000);
   state.schema = d.schema; state.version = d.version; state.file = d.file; state.user = d.user;
   state.cols = d.schema.columns;
   state.idx = {}; state.cols.forEach((c, i) => { state.idx[c.name] = i; });
@@ -13377,7 +13381,7 @@ async function poll() {
 }
 
 /* ============================== filtering ============================== */
-const APP = { title: "Blasters Deck", version: "3.151.1", released: "2026-12-12" };
+const APP = { title: "Blasters Deck", version: "3.151.2", released: "2026-12-12" };
 const BASE_DIMS = { status: "status_column", desig: "designation_column", client: "client_column", mode: "mode_column" };
 const STANDARD_STATUSES = ["Active", "Manager", "OJT", "Bench", "New", "Projected", "Left", "Moved"];
 const TILE_ORDER = ["Active", "Manager", "OJT", "Bench", "New", "Projected"];
@@ -22250,6 +22254,7 @@ window.bdSearch = (() => {
 /* v3.96.0: "What's new" once per person after each update (remembered in the database); again from More or the bell */
 window.bdWhatsNew = (() => {
   const NOTES = [
+    { v: '3.151.2', items: [['⚡','Faster opening','The check that creates the new Moved Date and Added to the deck fields could run on every opening and rewrite the whole workbook, then load everything a second time. It now runs once for the team (remembered on the server), only for the super admin, and only well after the page has opened.']] },
     { v: '3.151.1', items: [['🚪','No more P after someone has left','A P saved on a day after a Left or Moved person’s last day (often from starting a month with P filled in) now shows as not tracked and no longer counts as present. Mark Left / Moved now also picks up these days and turns them into NA (left) or M (moved) in one go; with no Left / Moved Date, the last day with a real entry counts as their last day.']] },
     { v: '3.151.0', items: [['📅','Future days stay blank','A P saved on a day that has not come yet is now shown blank (as if empty); P appears on its own once the day arrives at midnight ET. Week offs and leave booked ahead still show.'],['🧾','Attendance runs from handover to the last day','Each person is tracked from their Handover Date, or the day they were added to the deck if there is no handover date. For Left or Moved people with no date, the last day that has attendance recorded counts as their last day. Days outside that range show as not tracked, and hovering explains why.'],['🚪','Exit fields only when they apply','In Add employee and the profile, Notice period shows only for someone resigning, Left Date only for Left and the new Moved Date only for Moved; the Exit section is hidden otherwise. A new Added to the deck date is filled with today when someone is added. Both new fields are created automatically the first time the super admin opens the deck.']] },
     { v: '3.150.5', items: [['🔧','Agenda oldest first; ⋯ menu in Seat roster opens','Attendance › Agenda now lists oldest first by default (it still opens on today). In Backups › Seat roster the ⋯ menu (Edit seat, Sub client, Seat history, Remove seat) was being cut off by the edge of its card when a group had only one or two names, so it looked like nothing opened; it now floats above the page.']] },
@@ -25461,7 +25466,7 @@ body.td-side #skPanel { right:auto; left:248px; top:16px; } body.td-side.td-side
   const HOLD = window.__tdFabHold = { on: false, seen: false, t: 0 };
   setInterval(() => { const b = document.body; if (!b.classList.contains('m-ios')) { b.classList.remove('td-modal'); HOLD.on = false; return; }
     const open = tdModalOpen(); if (HOLD.on) { if (open) HOLD.seen = true; else if (HOLD.seen || Date.now() - HOLD.t > 4000) { HOLD.on = false; HOLD.seen = false; } }
-    const on = open || HOLD.on; if (on !== b.classList.contains('td-modal')) { b.classList.toggle('td-modal', on); if (on) { const f = document.getElementById('mFab'); f && f.classList.remove('open'); } } }, 200);
+    if (document.hidden) return; const on = open || HOLD.on; if (on !== b.classList.contains('td-modal')) { b.classList.toggle('td-modal', on); if (on) { const f = document.getElementById('mFab'); f && f.classList.remove('open'); } } }, 200);
   const fab = document.createElement('div'); fab.id = 'mFab';
   let sig = '', popFor = null;
   const closePop = () => { pop.classList.remove('on', 'tree'); veil.classList.remove('on'); popFor = null; head.querySelectorAll('.open').forEach(x => x.classList.remove('open')); };
