@@ -4076,6 +4076,9 @@ details.emp-sec.ep-flash { box-shadow:0 0 0 3px rgba(0,122,255,.25) !important; 
 .psc-copy:hover { background:#eaf3ff; color:#007aff; } .psc-copyall { margin-left:10px; vertical-align:1px; }
 
 .bkr-views.bkr-one, #bkReportsHost .bkr-views { display:none !important; }   /* v3.159.0: one view on Backups; the Reports views are in the menu */
+
+/* v3.160.0 */
+.psh-remb { appearance:none; border:0; font-family:inherit; cursor:pointer; } .psh-remb:hover { filter:brightness(.95); text-decoration:underline; } .psh-remb i { font-style:normal; opacity:.7; }
 </style></head>
 
 
@@ -11659,7 +11662,7 @@ function bkPrevHtml(pKey, days, show) {
 function openBackupBox(pKey, iso, onDone, opts = {}) {
   if (!canBackup()) { toast('Your passcode can’t set backups.'); return; }
   /* v3.60.0: backups are only asked for people on a live (Active) seat */
-  if (!bkActive(pKey)) { const p0 = D(true).people.get(pKey); toast((p0 ? p0.name.trim() : 'This person') + ' is not on a live (Active) seat, so no backup is needed.'); if (opts.collect) { try { opts.collect(null); } catch { } } return; }
+  if (!(iso ? bkActiveOn(pKey, iso) : bkActive(pKey))) { const p0 = D(true).people.get(pKey); toast((p0 ? p0.name.trim() : 'This person') + ' was not on a live seat that day, so no backup is needed.'); if (opts.collect) { try { opts.collect(null); } catch { } } return; }
   const d = D(true), p = d.people.get(pKey); const name = p ? p.name : pKey;
   const cur = bkGet(pKey, iso), team = bkTeam(pKey, iso), days = bkStretch(p, iso), nmMode = bkNameMode();
   const curK = !cur ? '' : cur.live ? 'live' : cur.no ? 'no' : 'yes', dt = new Date(iso + 'T00:00:00Z');
@@ -11852,7 +11855,7 @@ function openBackupBox(pKey, iso, onDone, opts = {}) {
 /* v3.137.0: edit a backup right where it is: a small pop-up by the name, three choices and the backup person; More options opens the full box */
 function bkQuick(anchor, pKey, iso, onDone) {
   if (!canBackup()) { toast('Your passcode can’t set backups.'); return; }
-  if (!bkActive(pKey)) { const p0 = D(true).people.get(pKey); toast((p0 ? p0.name.trim() : 'This person') + ' is not on a live (Active) seat, so no backup is needed.'); return; }
+  if (!bkActiveOn(pKey, iso)) { const p0 = D(true).people.get(pKey); toast((p0 ? p0.name.trim() : 'This person') + ' was not on a live seat that day, so no backup is needed.'); return; }   /* v3.160.0: by the day, not by today's status */
   const cur = bkGet(pKey, iso);
   if (cur && (cur.other || cur.part || cur.half)) { openBackupBox(pKey, iso, onDone); return; }   /* split or half-covered days need the full box */
   const root = anchor.getRootNode(), host = root && root.host ? root : document.body;
@@ -12095,7 +12098,9 @@ function bkPsh(redraw) { if (window.__PSH === undefined) { window.__PSH = null; 
 const bkSegsOf = r => { const H = bkPsh(); if (!H || !H.length) return null; const w = rowRoster(r); if (!w) return null; const ids = new Set([String(w.id), ...(window.tdPrevIds ? tdPrevIds(w) : [])]); const m = H.filter(x => ids.has(String(x.key)) && x.pseudo); return m.length ? m : null; };
 const bkSegOn = (segs, iso) => segs.find(x => { const f = psnDay(x.from), t = psnDay(x.to); return (!f || f <= iso) && (!t || t >= iso); });
 const bkPseudoAt = (r, iso) => { const segs = iso ? bkSegsOf(r) : null; if (!segs) return bkPseudo(r); const sg = bkSegOn(segs, iso); return sg ? sg.pseudo : r.name.trim(); };
-const bkActiveOn = (pKey, iso) => { try { const p = D(true).people.get(pKey), segs = iso && p ? bkSegsOf(p.latest) : null; if (segs && iso < isoDate(TODAY)) return !!bkSegOn(segs, iso); } catch { } return bkActive(pKey); };
+const bkActiveOn = (pKey, iso) => { try { const p = D(true).people.get(pKey), segs = iso && p ? bkSegsOf(p.latest) : null; if (segs && iso < isoDate(TODAY)) { const sg = bkSegOn(segs, iso); if (!sg) return false;
+    const m = bkSeatOf(sg.pseudo); if (m && m.active === false && m.removed && psnDay(m.removed) && iso > psnDay(m.removed)) return false;   /* v3.160.0: not after the seat's last day */
+    return true; } } catch { } return bkActive(pKey); };
 const bkPseudo = r => { const pc = bkPseudoCol(), w = pc ? rowRoster(r) : null, v = w ? String(g(w, pc) ?? '').trim() : ''; return v || r.name.trim(); };
 const CYC_END = 25;
 const cycParts = ms => { const d = Engine.serialToDate(ms), y = d.getUTCFullYear(), m0 = d.getUTCMonth(); return { start: new Date(Date.UTC(y, m0 - 1, CYC_END + 1)), end: new Date(Date.UTC(y, m0, CYC_END)) }; };
@@ -12132,6 +12137,16 @@ const bkIn = (list, v) => !list.length || list.includes(v);
 const bkPassBase = (r, client, sub) => (client === 'all' ? bkIn(BKR.ms.client, bkClientOf(r)) : bkClientOf(r) === client) && (!sub || sub === 'all' ? bkIn(BKR.ms.sub, bkSubOf(r)) : bkSubOf(r) === sub);
 /* v3.69.0: the filters at the top of the page (status, designation, client, search…) apply here too */
 const bkHost = r => { try { return inScope(r); } catch { return true; } };
+/* v3.160.0: on a past day, a person also counts for the client / sub client of the seat they held THAT day (Seat roster),
+   so people on seats that were removed later still show in the backup reports for the days they held them */
+let bkMasterMap = null, bkMasterSrc = null;
+const bkSeatOf = name => { const M = typeof psnMaster === 'function' ? psnMaster() || [] : []; if (M !== bkMasterSrc) { bkMasterSrc = M; bkMasterMap = new Map(M.map(x => [String(x.name || '').trim().toLowerCase(), x])); } return bkMasterMap.get(String(name || '').trim().toLowerCase()) || null; };
+const bkPassOn = (r, client, sub, iso) => bkPass(r, client, sub) || bkSeatPass(r, client, sub, iso);
+const bkSeatPass = (r, client, sub, iso) => { if (!iso) return false;
+  let m = null; try { m = bkSeatOf(bkPseudoAt(r, iso)); } catch { } if (!m || !m.client) return false;
+  const cl = m.client, sc = m.sub || ''; if (!((client === 'all' ? bkIn(BKR.ms.client, cl) : cl === client) && (!sub || sub === 'all' ? bkIn(BKR.ms.sub, sc) : sc === sub))) return false;
+  if (m.active === false && m.removed && psnDay(m.removed) && iso > psnDay(m.removed)) return false;
+  return !BKR.q || tdMatch(r.name + ' ' + (r.id || '') + ' ' + (rowRoster(r) ? gs(rowRoster(r), 'key_column') : ''), BKR.q); };
 const bkPass = (r, client, sub) => bkPassBase(r, client, sub) && bkHost(r)
   && bkIn(BKR.ms.status, bkStatusOf(r)) && bkIn(BKR.ms.desig, bkDesigOf(r))
   && (!BKR.q || tdMatch(r.name + ' ' + (r.id || '') + ' ' + (rowRoster(r) ? gs(rowRoster(r), 'key_column') : ''), BKR.q));
@@ -12142,7 +12157,7 @@ function backupReportData(cycle, client, yn = 'all', range = null, sub = BKR.sub
     const ms = Engine.monthSerial(dt.getUTCFullYear(), dt.getUTCMonth()), i = dt.getUTCDate() - 1, iso = isoDate(dt);
     if (range && (iso < range.from || iso > range.to)) continue;
     for (const r of d.byMonth.get(ms) || []) {
-      const cl = bkClientOf(r); if (!bkPass(r, client, sub)) continue;
+      let cl = bkClientOf(r); if (!bkPassOn(r, client, sub, iso)) continue; if (!bkPass(r, client, sub)) { const m0 = bkSeatOf(bkPseudoAt(r, iso)); if (m0 && m0.client) cl = m0.client; }
       const c = catOf(r.days[i]); if (!c || !LEAVE_CATS.has(c)) continue;
       const key = personKey(r.name), b = bkGet(key, iso);
       const spx = b && b.half && b.other ? bkSplit(b, c) : null, split = spx ? Object.values(spx.halves).reduce((a, k) => (a[k] = (a[k] || 0) + .5, a), {}) : null;
@@ -12336,10 +12351,10 @@ function bkGridData(cycle, client, sub, range, merge) {
   days.forEach((dt, j) => {
     const ms = Engine.monthSerial(dt.getUTCFullYear(), dt.getUTCMonth()), i = dt.getUTCDate() - 1, iso = isoDate(dt), w = dt.getUTCDay();
     for (const r of d.byMonth.get(ms) || []) {
-      if (!bkPassBase(r, client, sub)) continue;
+      if (!bkPassBase(r, client, sub) && !bkSeatPass(r, client, sub, iso)) continue;   /* v3.160.0: or the seat they held that day */
       const key = personKey(r.name);
       if (!people.has(key)) people.set(key, { key, emp: String(r.empId || ''), name: r.name.trim(), pseudo: bkPseudoAt(r, iso), client: bkClientOf(r), sub: bkSubOf(r), cells: new Array(days.length).fill(null), total: 0, pass: false });
-      const P = people.get(key); if (P.pseudo === P.name) { const ps = bkPseudoAt(r, iso); if (ps && ps !== P.name) P.pseudo = ps; } if (bkPass(r, client, sub)) P.pass = true; const v = r.days[i], c = v == null ? null : catOf(v), code = v == null ? '' : String(v).trim().toUpperCase();
+      const P = people.get(key); if (P.pseudo === P.name) { const ps = bkPseudoAt(r, iso); if (ps && ps !== P.name) P.pseudo = ps; } if (bkPassOn(r, client, sub, iso)) P.pass = true; const v = r.days[i], c = v == null ? null : catOf(v), code = v == null ? '' : String(v).trim().toUpperCase();
       let k;
       if (v == null) k = !trackedOn(r, i) ? 'SR' : (w === 0 || w === 6) ? 'L' : 'P';
       else if (c === 'off') k = code === 'H' ? 'H' : 'L';
@@ -12390,7 +12405,8 @@ function bkGridData(cycle, client, sub, range, merge) {
     });
     /* v3.112.2: only the pseudo names in the list (Pseudo names page) for the chosen client / sub client, one row each, even with
        nobody on it. A weekday on which nobody had the pseudo name (its dates, or nobody tagged at all) shows "!" (not billed). */
-    const M = typeof psnMaster === 'function' ? (psnMaster() || []).filter(x => x.active) : [];
+    const g0 = G_days.length ? isoDate(G_days[0]) : '';   /* v3.160.0: a removed seat stays in the grid for the cycles up to its last day */
+    const M = typeof psnMaster === 'function' ? (psnMaster() || []).filter(x => x.active || (x.removed && psnDay(x.removed) && psnDay(x.removed) >= g0)) : [];
     if (M.length) {
       const PSH = window.__PSH || [], byKey = new Map(list.map(P => [String(P.pseudo || '').trim().toLowerCase(), P]));
       const subOfSeat = (x, P) => x.sub || (P ? P.sub : '') || '';
@@ -12400,7 +12416,9 @@ function bkGridData(cycle, client, sub, range, merge) {
         const k = x.name.toLowerCase(), H = PSH.filter(e => String(e.pseudo || '').trim().toLowerCase() === k);
         const P = byKey.get(k) || { key: '', emp: '', name: '', pseudo: x.name, client: x.client, sub: subOfSeat(x), cells: new Array(G_days.length).fill(null), total: 0, pass: true, parts: [], holders: [], hist: H, empty: true };
         const held = iso => H.length ? H.some(e => (!psnDay(e.from) || psnDay(e.from) <= iso) && (!psnDay(e.to) || iso <= psnDay(e.to))) : !P.empty;
+        const gone = x.active === false && x.removed ? psnDay(x.removed) : '';
         const cells = P.cells.map((c, j) => { const dt = G_days[j], iso = isoDate(dt);
+          if (gone && iso > gone) return { key: '', iso, t: BKG.SR[0], cls: BKG.SR[1], bill: 0, title: bkFmtD(iso) + ' · seat removed (its last day was ' + bkFmtD(gone) + ')' };
           if (held(iso)) { if (c) return c; const we = dt.getUTCDay() % 6 === 0, def = we ? BKG.L : BKG.P;   /* tagged, but no attendance row that month: a blank (present on a weekday), as elsewhere */
             return { key: P.key || '', iso, t: def[0], cls: def[1], bill: def[2], viaDates: true, title: bkFmtD(iso) + ' · “' + x.name + '” was tagged, but there is no attendance for that person this month, so the day counts as blank (' + (we ? 'week end' : 'present') + ')' }; }
           if (dt.getUTCDay() % 6 === 0) return { key: '', iso, t: '', cls: 'l', bill: 0, title: bkFmtD(iso) + ' · week end · nobody had this pseudo name' };
@@ -12543,7 +12561,7 @@ function bkCalData(cycle, client, sub, range, withLate) {
       if (inRange) {
         const ms = Engine.monthSerial(dt.getUTCFullYear(), dt.getUTCMonth()), i = dt.getUTCDate() - 1;
         for (const r of d.byMonth.get(ms) || []) {
-          if (!bkPass(r, client, sub)) continue;
+          if (!bkPassOn(r, client, sub, iso)) continue;
           const v = r.days[i]; if (v == null) continue;
           const c = catOf(v), key = personKey(r.name);
           let st = null, label = '';
@@ -14243,7 +14261,7 @@ async function poll() {
 }
 
 /* ============================== filtering ============================== */
-const APP = { title: "Blasters Deck", version: "3.159.2", released: "2026-12-12" };
+const APP = { title: "Blasters Deck", version: "3.160.0", released: "2026-12-12" };
 const BASE_DIMS = { status: "status_column", desig: "designation_column", client: "client_column", mode: "mode_column" };
 const STANDARD_STATUSES = ["Active", "Manager", "OJT", "Bench", "New", "Projected", "Left", "Moved"];
 const TILE_ORDER = ["Active", "Manager", "OJT", "Bench", "New", "Projected"];
@@ -17292,7 +17310,7 @@ async function openPseudoNames(focusId, host) {   /* v3.81.0: host = draw inside
       const person = (e, i) => h("span", { class: "psh-p" + (!e.to ? " now" : "") }, e.name || e.key || "—", h("small", {}, (e.from ? nice(e.from) : "before history") + " – " + (e.to ? nice(e.to) : "now")));
       const seatRow = x => h("div", { class: "psh-row" },
         h("span", { class: "psh-seat" }, h("b", {}, x.name, " ", iBtn(x.name)), h("small", {}, x.sub || "—")),
-        h("span", {}, x.removed ? h("span", { class: "psh-tag rem" }, "Removed" + (x.removedOn ? " " + nice(x.removedOn) : "")) : h("span", { class: "psh-tag act" }, "Active")),
+        h("span", {}, x.removed ? (admin ? h("button", { type: "button", class: "psh-tag rem psh-remb", title: "Change the seat’s last day", onclick: () => editRemoved(x) }, "Removed" + (x.removedOn ? " " + nice(x.removedOn) : ""), h("i", { "aria-hidden": "true" }, " ✎")) : h("span", { class: "psh-tag rem" }, "Removed" + (x.removedOn ? " " + nice(x.removedOn) : ""))) : h("span", { class: "psh-tag act" }, "Active")),
         h("span", { class: "psh-cnt" }, h("b", {}, String(x.ppl)), (x.ppl === 1 ? " person · " : " people · ") + (x.ch ? x.ch + (x.ch === 1 ? " change" : " changes") : "no change")),
         h("span", { class: "psh-tl" }, ...(x.ent.length ? x.ent.slice(0, 8).flatMap((e, i) => i ? [h("span", { class: "psh-ar" }, "←"), person(e, i)] : [person(e, i)]) : [h("span", { class: "hint" }, "Nobody has sat in it yet")]), x.ent.length > 8 ? h("span", { class: "hint" }, " +" + (x.ent.length - 8) + " more") : null),
         h("span", { class: "psh-last" }, x.last ? nice(x.last) : "—", x.lastTxt ? h("small", {}, x.lastTxt) : null, x.removed && admin ? h("button", { class: "psn-tb pri", type: "button", style: "margin-top:4px", onclick: () => bringBack(x.m, x.ent.find(e => e.to) || x.ent[0]) }, "↶ Bring back") : null));
@@ -17783,6 +17801,30 @@ async function openPseudoNames(focusId, host) {   /* v3.81.0: host = draw inside
       yes.disabled = true; if (s.r && !(await untag(s, day))) { yes.disabled = false; return; }
       try { await psnSaveMaster((psnMaster() || master).map(x => x.name === s.name ? { ...x, active: false, removed: day } : x), "Seat “" + s.name + "” removed on " + day); d.close(); editMeta = editing = null; toast("Seat “" + s.name + "” removed from " + psnNice(day) + "."); drawList(); }
       catch (e) { toast(e.message, true); yes.disabled = false; } };
+  }
+  /* v3.160.0: change a removed seat's last day. The people who sat in it up to then can be moved to the same last day,
+     so the backup reports (Calendar, Seat grid, History) show them, and their backups can be set, up to that day. */
+  function editRemoved(x) {
+    const m = x.m || {}, old = psnDay(m.removed), dIn = h("input", { class: "input", type: "date", value: old || psnToday(), max: psnToday(), "aria-label": "Last day of the seat" });
+    const lastTo = x.ent.filter(e => e.to).map(e => psnDay(e.to)).filter(Boolean).sort().pop() || "";
+    const ended = x.ent.filter(e => e.to);
+    const picks = ended.map(e => { const d = psnDay(e.to), on = !!d && (d === lastTo || d === old); return { e, cb: h("input", { type: "checkbox", checked: on }) }; });
+    const ok = h("button", { class: "btn primary", type: "button" }, "Save"), no = h("button", { class: "btn", type: "button" }, "Cancel");
+    const d = window.pdlg("Last day of “" + x.name + "”", h("div", { style: "min-width:min(460px,86vw)" },
+      h("p", { class: "set-hint", style: "margin:0 0 10px" }, "Now removed on " + (old ? psnNice(old) : "—") + ". Pick the seat’s real last day. Days after it show as SR (seat removed) in the backup reports."),
+      h("label", { class: "psn-dl" }, h("small", {}, "Last day"), dIn),
+      picks.length ? h("div", { style: "margin-top:12px" }, h("small", { class: "hint", style: "display:block;margin-bottom:6px" }, "Also end these people on the same day (their names then show in the backup reports up to that day, and their backups can be set):"),
+        ...picks.map(({ e, cb }) => h("label", { class: "chk-line", style: "margin:4px 0" }, cb, h("span", {}, h("b", {}, e.name || e.key || "—"), " · " + (e.from ? psnNice(e.from) : "before history") + " – " + (psnDay(e.to) ? psnNice(e.to) : e.to))))) : null), [no, ok]);
+    no.onclick = () => d.close();
+    ok.onclick = async () => { const day = dIn.value; if (!day) { toast("Pick the last day.", true); return; } ok.disabled = true; ok.textContent = "Saving…";
+      try {
+        const sel = picks.filter(p => p.cb.checked && psnDay(p.e.to) !== day);
+        const bad = sel.find(p => psnDay(p.e.from) && psnDay(p.e.from) > day); if (bad) throw new Error((bad.e.name || bad.e.key) + " only started on " + psnNice(bad.e.from) + ", after that day.");
+        if (old !== day) await psnSaveMaster((psnMaster() || []).map(y => y.name === m.name ? { ...y, active: false, removed: day } : y), "Seat “" + x.name + "”: last day " + psnNice(day) + (old ? " (was " + psnNice(old) + ")" : ""));
+        if (sel.length) await BE.pseudoHistoryEdit(sel.map(p => ({ pseudo: p.e.pseudo, key: p.e.key, from: p.e.from, to: p.e.to, newTo: day })));
+        window.__PSH = undefined; d.close(); toast("“" + x.name + "”: last day " + psnNice(day) + (sel.length ? " · " + sel.map(p => p.e.name || p.e.key).join(", ") + " until then" : "") + ".");
+        await reloadHist(); drawList();
+      } catch (e) { ok.disabled = false; ok.textContent = "Save"; toast(e.message || String(e), true); } };
   }
   /* v3.133.0: bring a removed seat back: active again from a date, and (if you like) back to the person who had it */
   function bringBack(x, last) {
@@ -23288,6 +23330,7 @@ window.bdSearch = (() => {
 /* v3.96.0: "What's new" once per person after each update (remembered in the database); again from More or the bell */
 window.bdWhatsNew = (() => {
   const NOTES = [
+    { v: '3.160.0', d: '2026-12-24', items: [['🪑','Change a removed seat’s last day','In Seat roster › History, click the red “Removed …” tag of a seat to change its last day. You can also end the people who sat in it on the same day.','new'],['📊','Removed seats in the backup reports','People on seats that were removed later now show in the Calendar, Seat grid and History for the days they held the seat, under that seat’s client. Days after the seat’s last day show as SR.','fix'],['✅','Set backups for past days','Backup provided / not provided can be set in the backup reports for anyone who was on a live seat that day, even if they have left or their seat was removed since.','fix']] },
     { v: '3.159.2', d: '2026-12-24', items: [['✍️','Clearer New employee defaults','The page now says plainly that the defaults apply to everyone you add, whatever their status. The Status row only sets which status a new person starts with.','fix']] },
     { v: '3.159.1', d: '2026-12-24', items: [['🕘','Shift time saves again','In the profile, clicking Shift Time now opens the list of shifts straight away and the chosen shift saves. The list was hidden behind the edge of the card, and saved shifts showed as empty.','fix']] },
     { v: '3.159.0', d: '2026-12-24', items: [['📊','Backups report in Reports','Seat grid, History and Revenue moved to Reports › Backups (in the menu). Backups › Backup report now opens straight on the Calendar. Who can see them is unchanged.','new'],['⧉','Copy the seat counts','In Seat roster › Counts by client and sub client, each client card has a small ⧉ Copy button, and there is ⧉ Copy all. It copies a table (client, sub client, tagged, vacant, need replacement, names, inactive) that pastes straight into Excel.','new'],['✂️','Backup report tabs','The Seat grid, History and Revenue tabs are gone from Backups › Backup report.','removed']] },
