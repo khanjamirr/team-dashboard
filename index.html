@@ -4067,7 +4067,7 @@ details.emp-sec.ep-flash { box-shadow:0 0 0 3px rgba(0,122,255,.25) !important; 
 .nd-x { appearance:none; border:0; background:none; font-size:14px; color:#aeaeb2; cursor:pointer; border-radius:8px; height:30px; } .nd-x:hover { color:#ff3b30; background:#fdecec; }
 .nd-fixed { background:#fafbff; } .nd-always { font-size:13px; color:var(--ink-2,#3a3a3c); } .nd-lock { text-align:center; font-size:12px; }
 .nd-addr { grid-template-columns:minmax(0,1fr); } .nd-add { max-width:420px; color:#007aff; font-weight:600; }
-.nd-foot .grow { flex:1; } .nd-foot { display:flex; align-items:center; gap:10px; margin-top:14px; }
+.nd-foot .grow { flex:1; } .nd-banner { display:flex; flex-direction:column; gap:3px; background:#eaf3ff; color:#0b4a8f; border-radius:12px; padding:11px 14px; font-size:13px; } .nd-banner b { font-size:13.5px; } .nd-foot { display:flex; align-items:center; gap:10px; margin-top:14px; }
 .def-tag { margin-left:6px; font-size:10.5px; font-weight:700; color:#007aff; background:#eaf3ff; border-radius:6px; padding:1px 6px; vertical-align:1px; letter-spacing:0; text-transform:none; }
 @media (max-width:700px) { .nd-r { grid-template-columns:minmax(0,1fr) 34px; } .nd-r > b { grid-column:1 / -1; } .nd-r > small { display:none; } .nd-h { display:none; } }
 
@@ -14243,7 +14243,7 @@ async function poll() {
 }
 
 /* ============================== filtering ============================== */
-const APP = { title: "Blasters Deck", version: "3.159.1", released: "2026-12-12" };
+const APP = { title: "Blasters Deck", version: "3.159.2", released: "2026-12-12" };
 const BASE_DIMS = { status: "status_column", desig: "designation_column", client: "client_column", mode: "mode_column" };
 const STANDARD_STATUSES = ["Active", "Manager", "OJT", "Bench", "New", "Projected", "Left", "Moved"];
 const TILE_ORDER = ["Active", "Manager", "OJT", "Bench", "New", "Projected"];
@@ -20592,7 +20592,7 @@ function drawNewDefaults(pane) {
   function draw() {
     const used = new Set(cur.map(x => x.k)), free = cols.filter(c => !used.has(c.name));
     const add = h('select', { class: 'input nd-add', 'aria-label': 'Add a field', onchange: e => { if (!e.target.value) return; const c = state.cols[state.idx[e.target.value]]; cur.push({ k: e.target.value, v: c.type === 'date' ? TODAY : '' }); draw(); } }, h('option', { value: '' }, '＋ Add a field…'), ...free.map(c => h('option', { value: c.name }, c.label || c.name)));
-    list.replaceChildren(h('div', { class: 'nd-r nd-h' }, h('span', {}, 'Field'), h('span', {}, 'Filled in with'), h('span', {}, 'Type'), h('span', {})),
+    list.replaceChildren(h('div', { class: 'nd-r nd-h' }, h('span', {}, 'Field'), h('span', {}, 'Every new person gets'), h('span', {}, 'Type'), h('span', {})),
       ...(ao ? [h('div', { class: 'nd-r nd-fixed' }, h('b', {}, ao.label || 'Added to the deck'), h('span', { class: 'nd-always' }, '📅 Today (the day they are added) · always'), h('small', {}, 'Date'), h('span', { class: 'nd-lock', title: 'Always filled in' }, '🔒'))] : []),
       ...cur.map((it, i) => { const c = state.cols[state.idx[it.k]]; return h('div', { class: 'nd-r' }, h('b', {}, c.label || c.name), editor(it), h('small', {}, typeOf(c)), h('button', { type: 'button', class: 'nd-x', title: 'Stop filling this in', 'aria-label': 'Remove ' + (c.label || c.name), onclick: () => { cur.splice(i, 1); draw(); } }, '✕')); }),
       free.length ? h('div', { class: 'nd-r nd-addr' }, add) : null);
@@ -20605,7 +20605,7 @@ function drawNewDefaults(pane) {
     catch (e) { status.textContent = ''; toast(e.message || String(e), true); } finally { save.disabled = false; } } }, 'Save defaults');
   const undo = h('button', { class: 'btn', type: 'button', onclick: () => { cur = Object.entries({ ...(typeof tdDefaultsRaw === 'function' ? tdDefaultsRaw() : {}) }).filter(([k]) => cols.some(c => c.name === k)).map(([k, v]) => ({ k, v })); draw(); } }, 'Undo changes');
   draw();
-  fill(pane, h('p', { class: 'set-hint' }, 'These values are filled in by themselves for every new person, in Add employee and in Import from Excel (for blank cells). Anyone adding someone can still change them in the form.'),
+  fill(pane, h('div', { class: 'nd-banner' }, h('b', {}, 'Applies to everyone you add'), h('span', {}, 'Whatever their status (New, Active, OJT, Bench…), every person added through Add employee or Import from Excel gets these values. Anyone adding someone can still change them in the form.')),
     list, h('div', { class: 'nd-foot' }, status, h('span', { class: 'grow' }), undo, save),
     h('p', { class: 'set-hint', style: 'margin-top:12px' }, 'Dates can be a fixed date or Today. Private fields (phone, WhatsApp, date of birth), the Emp ID, the name and the pseudo name can’t have defaults. “Added to the deck” is always the day the person is added (Eastern time).'));
 }
@@ -23288,6 +23288,7 @@ window.bdSearch = (() => {
 /* v3.96.0: "What's new" once per person after each update (remembered in the database); again from More or the bell */
 window.bdWhatsNew = (() => {
   const NOTES = [
+    { v: '3.159.2', d: '2026-12-24', items: [['✍️','Clearer New employee defaults','The page now says plainly that the defaults apply to everyone you add, whatever their status. The Status row only sets which status a new person starts with.','fix']] },
     { v: '3.159.1', d: '2026-12-24', items: [['🕘','Shift time saves again','In the profile, clicking Shift Time now opens the list of shifts straight away and the chosen shift saves. The list was hidden behind the edge of the card, and saved shifts showed as empty.','fix']] },
     { v: '3.159.0', d: '2026-12-24', items: [['📊','Backups report in Reports','Seat grid, History and Revenue moved to Reports › Backups (in the menu). Backups › Backup report now opens straight on the Calendar. Who can see them is unchanged.','new'],['⧉','Copy the seat counts','In Seat roster › Counts by client and sub client, each client card has a small ⧉ Copy button, and there is ⧉ Copy all. It copies a table (client, sub client, tagged, vacant, need replacement, names, inactive) that pastes straight into Excel.','new'],['✂️','Backup report tabs','The Seat grid, History and Revenue tabs are gone from Backups › Backup report.','removed']] },
     { v: '3.158.0', d: '2026-12-24', items: [['✍️','New employee defaults','Settings › Fields › New employee defaults: choose values that every new person gets (for example Status, Client, Work mode, Date of joining = Today). They are filled in by themselves in Add employee, with a small “default” tag, and in Import from Excel for blank cells. They can still be changed in the form.','new'],['📅','Added to the deck is always filled in','Every new person gets “Added to the deck” = the day they are added (Eastern time), also when they come in through Import from Excel.','fix']] },
