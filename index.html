@@ -3989,7 +3989,9 @@ html body #pageEmployees .bd-addgrp #btnAdd { border-radius:var(--r-btn, 10px) !
 .ep-g { background:var(--surface,#fff); border:1px solid #e7e9f1; border-radius:14px; padding:10px 12px; min-width:0; }
 .ep-g small { display:block; font-size:11px; font-weight:650; color:var(--muted,#8e8e93); } .ep-g b { display:block; font-size:13.5px; font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; margin-top:2px; } .ep-g b.none { color:#c7c7cc; }
 .ep-stp { display:inline-block; font-size:12px; font-weight:700; border-radius:8px; padding:1px 8px; background:#f2f2f7; color:#3a3a3c; } .ep-stp.ok { background:#e8f8ee; color:#16794a; } .ep-stp.mid { background:#fff4e0; color:#c46a00; } .ep-stp.bad { background:#fdecec; color:#b42318; }
-.drawer.emp2.ep-new .ep-dwrap details.emp-sec { padding:0 !important; overflow:hidden; }
+.drawer.emp2.ep-new .ep-dwrap details.emp-sec { padding:0 !important; overflow:visible !important; }
+.drawer.emp2.ep-new .ep-dwrap details.emp-sec > summary { border-radius:14px 14px 0 0; } .ep-kvl > .ep-kvr:last-child, .ep-inl:last-child { border-radius:0 0 14px 14px; }
+.drawer.emp2.ep-new .ep-dwrap details.emp-sec:not(.ep-ro) { position:relative; z-index:6; } .ep-inl .sh-pop { z-index:80; }
 .drawer.emp2.ep-new .ep-dwrap details.emp-sec > summary { padding:12px 16px !important; border-bottom:1px solid #f0f0f3; }
 .drawer.emp2.ep-new .ep-dwrap details.emp-sec > summary .emp-ic { width:28px; height:28px; border-radius:8px; display:grid; place-items:center; font-size:14px; background:#f2f2f7; }
 .ep-scnt { font-style:normal; font-size:11.5px; font-weight:600; color:var(--muted,#8e8e93); } .ep-scnt.miss { color:#e08600; }
@@ -4055,6 +4057,25 @@ details.emp-sec.ep-flash { box-shadow:0 0 0 3px rgba(0,122,255,.25) !important; 
 .pb2-opt:hover { border-color:#007aff; background:rgba(0,122,255,.03); } .pb2-opt b { font-size:14px; margin-top:6px; } .pb2-opt small { color:var(--muted,#8e8e93); font-size:12.5px; }
 @media (max-width:900px) { .pb2 { grid-template-columns:minmax(0,1fr); } .pb2-rail { position:static; } .pb2-cats { flex-direction:row; overflow-x:auto; scrollbar-width:none; } .pb2-cats button { white-space:nowrap; } .pb2-rules, .pb2-dds, .pb2-opts { grid-template-columns:minmax(0,1fr); } .pb2-last { display:none; } }
 :root[data-theme="dark"] .pb2-dos { background:#12321f; } :root[data-theme="dark"] .pb2-donts { background:#3a1717; } :root[data-theme="dark"] .pb2-tip { background:#3a3215; } :root[data-theme="dark"] .pb2-cats button.on { background:#16263f; }
+
+/* v3.158.0: New employee defaults */
+.nd-list { background:var(--surface,#fff); border:1px solid var(--border,#e7e9f1); border-radius:16px; overflow:hidden; margin-top:10px; }
+.nd-r { display:grid; grid-template-columns:minmax(140px,220px) minmax(0,1fr) 100px 34px; gap:12px; align-items:center; padding:9px 16px; border-bottom:1px solid #f2f2f5; }
+.nd-r:last-child { border-bottom:0; } .nd-r b { font-size:13.5px; } .nd-r small { color:var(--muted,#8e8e93); font-size:12px; }
+.nd-h { font-size:12px; color:var(--muted,#8e8e93); font-weight:600; padding:10px 16px; }
+.nd-ed { display:flex; gap:8px; } .nd-ed > * { flex:1; min-width:0; } .nd-r .input { width:100%; }
+.nd-x { appearance:none; border:0; background:none; font-size:14px; color:#aeaeb2; cursor:pointer; border-radius:8px; height:30px; } .nd-x:hover { color:#ff3b30; background:#fdecec; }
+.nd-fixed { background:#fafbff; } .nd-always { font-size:13px; color:var(--ink-2,#3a3a3c); } .nd-lock { text-align:center; font-size:12px; }
+.nd-addr { grid-template-columns:minmax(0,1fr); } .nd-add { max-width:420px; color:#007aff; font-weight:600; }
+.nd-foot .grow { flex:1; } .nd-foot { display:flex; align-items:center; gap:10px; margin-top:14px; }
+.def-tag { margin-left:6px; font-size:10.5px; font-weight:700; color:#007aff; background:#eaf3ff; border-radius:6px; padding:1px 6px; vertical-align:1px; letter-spacing:0; text-transform:none; }
+@media (max-width:700px) { .nd-r { grid-template-columns:minmax(0,1fr) 34px; } .nd-r > b { grid-column:1 / -1; } .nd-r > small { display:none; } .nd-h { display:none; } }
+
+/* v3.159.0: copy the seat counts */
+.psc-chips { align-items:center; } .psc-copy { appearance:none; margin-left:auto; border:0; background:transparent; font:inherit; font-size:11.5px; font-weight:650; color:var(--muted,#8e8e93); padding:3px 7px; border-radius:7px; cursor:pointer; line-height:1.2; }
+.psc-copy:hover { background:#eaf3ff; color:#007aff; } .psc-copyall { margin-left:10px; vertical-align:1px; }
+
+.bkr-views.bkr-one, #bkReportsHost .bkr-views { display:none !important; }   /* v3.159.0: one view on Backups; the Reports views are in the menu */
 </style></head>
 
 
@@ -4156,7 +4177,7 @@ details.emp-sec.ep-flash { box-shadow:0 0 0 3px rgba(0,122,255,.25) !important; 
       </aside>
     </div>
 
-    <div id="pageReports" hidden><div id="reportSticky"><div class="report-controls"><label for="reportGroup">Explore</label><select class="input" id="reportGroup"><option value="team" selected>Team composition</option><option value="growth">Tenure & growth</option><option value="location">Location & travel</option><option value="attendance">Attendance</option><option value="activities" id="optActivities" hidden>Activities</option><option value="custom">📊 Custom dashboards</option></select><button class="btn mini rep-toggle" id="repTables" type="button" aria-pressed="false" title="Show every chart on this page as a table, or back">Show all as tables</button></div></div>      <section class="charts" id="charts" aria-label="Charts">
+    <div id="pageReports" hidden><div id="reportSticky"><div class="report-controls"><label for="reportGroup">Explore</label><select class="input" id="reportGroup"><option value="team" selected>Team composition</option><option value="growth">Tenure & growth</option><option value="location">Location & travel</option><option value="attendance">Attendance</option><option value="activities" id="optActivities" hidden>Activities</option><option value="backups" id="optBackups" hidden>Backups</option><option value="custom">📊 Custom dashboards</option></select><button class="btn mini rep-toggle" id="repTables" type="button" aria-pressed="false" title="Show every chart on this page as a table, or back">Show all as tables</button></div></div>      <section class="charts" id="charts" aria-label="Charts">
         <div class="card chart" id="cardStatus"></div>
         <div class="card chart" id="cardTenure"></div>
         <div class="card chart" id="cardTrend"></div>
@@ -4170,7 +4191,7 @@ details.emp-sec.ep-flash { box-shadow:0 0 0 3px rgba(0,122,255,.25) !important; 
         <div class="card chart" id="cardDist"></div>
         <div class="card chart" id="cardArea"></div>
         <div class="card chart" id="cardAge"></div>
-      </section><div id="customDash" class="cd-page" hidden></div><div id="extReport" class="ext-report" hidden></div><div id="bkReportsWrap" class="card" hidden><div class="section-heading"><div><h2>Leave backups</h2><p>Backup Provided / Not Provided for each leave day, by 26th–25th cycle. Edit and copy from here.</p></div></div><div id="bkReportsHost" class="bkr"></div></div><div id="attReportsWrap" hidden><div class="section-heading"><div><h2>Attendance</h2><p>Leave, unplanned absences and who is out · from the attendance workbook · linked to your report selection</p></div></div><div id="slotReports"></div></div></div>
+      </section><div id="customDash" class="cd-page" hidden></div><div id="extReport" class="ext-report" hidden></div><div id="bkReportsWrap" class="card" hidden><div class="section-heading"><div><h2>Backups</h2><p>Seat grid, history and revenue for each 26th–25th cycle. The calendar is in Backups › Backup report.</p></div></div><div id="bkReportsHost" class="bkr"></div></div><div id="attReportsWrap" hidden><div class="section-heading"><div><h2>Attendance</h2><p>Leave, unplanned absences and who is out · from the attendance workbook · linked to your report selection</p></div></div><div id="slotReports"></div></div></div>
     <div id="pageAttendance" hidden><div id="slotAttendance"><div id="attHost"></div></div></div>
     <div id="pageActions" hidden>
       <div class="section-heading"><div><h2>Action center</h2><p>Everything that needs a decision or a fix, in one place · follows the filters at the top</p></div><span id="todayLabel"></span></div>
@@ -6341,9 +6362,11 @@ async function insertRow(book, schema, sets, values) {
   if (book.rows.some(r => keystr(r.vals[ki]).toLowerCase() === key.toLowerCase())) throw new ApiErr(409, lab(kcol) + " '" + key + "' already exists.");
   const prof = profile(book), nv = {};
   { const pc = pseudoColOf(H); if (pc && !isBlank(values[pc])) { const who = pseudoClash(book, schema, values[pc], null); if (who) throw pseudoErr(values[pc], who); } }
+  const DEF = (typeof window !== 'undefined' && window.tdAddDefaults) ? (() => { try { return window.tdAddDefaults(); } catch { return schema.add_defaults; } })() : schema.add_defaults;   /* v3.158.0 */
   H.forEach((h, i) => {
-    if (h in values && !sets.autoCols.has(h)) nv[h] = coerce(schema, sets, h, values[h], prof[i]);
-    else if (h in schema.add_defaults && isBlank(values[h])) nv[h] = schema.add_defaults[h];
+    if (h in values && !isBlank(values[h]) && !sets.autoCols.has(h)) nv[h] = coerce(schema, sets, h, values[h], prof[i]);
+    else if (h in DEF && !sets.autoCols.has(h)) nv[h] = DEF[h];
+    else if (h in values && !sets.autoCols.has(h)) nv[h] = coerce(schema, sets, h, values[h], prof[i]);
   });
   const dojV = schema.doj_column ? nv[schema.doj_column] : null;
   if (schema.tenure_column && H.includes(schema.tenure_column) && dojV != null) nv[schema.tenure_column] = tenureValue(schema, dojV);
@@ -12170,7 +12193,9 @@ function openBackupReport() {
   mountDrawer(aside); mountBackupReport(body);
 }
 /* v3.36.0: the same report can live in a drawer or inline on Reports > Leave backups */
-function mountBackupReport(body) {
+function mountBackupReport(body, mode) {
+  /* v3.159.0: two places: Backups › Backup report shows just the Calendar; Reports › Backups shows Seat grid, History and Revenue */
+  mode = mode || (body && body.id === 'bkReportsHost' ? 'rep' : 'cal'); body.dataset.bkMode = mode;
   if (!canBkRep()) { body.innerHTML = '<p class="sm muted">The Backup report needs access from the super admin.</p>'; return; }
   if (!document.getElementById('liGlobalCss')) { const st = document.createElement('style'); st.id = 'liGlobalCss'; st.textContent = PAST_CSS + LI_CSS + BKR_CSS; document.head.append(st); }
   const cycles = bkCycles();
@@ -12178,6 +12203,7 @@ function mountBackupReport(body) {
   const allClients = [...new Set(D(true).rows.map(bkClientOf).filter(Boolean))].sort();
   const draw = () => {
     if (BKR.view === 'grid') BKR.view = 'cal';   /* v3.116.0: the billing grid was removed */
+    if (mode === 'cal') BKR.view = 'cal'; else { if (BKR.view === 'cal' || (BKR.view === 'rev' && !isRevAdmin())) BKR.view = BKR.repView && (BKR.repView !== 'rev' || isRevAdmin()) ? BKR.repView : 'seat'; BKR.repView = BKR.view; }
     const RG = bkRange(BKR.month), WK = bkWeeks(BKR.month), R = backupReportData(BKR.month, BKR.client, BKR.yn, RG), T = R.total, clientView = BKR.client !== 'all', pc = bkPseudoCol(), nmOf = x => BKR.names === 'pseudo' ? x.pseudo : x.name, edit = canBackup();
     const subs = (() => { const L = new Set(D(true).rows.filter(r => !(BKR.fc && BKR.fc.length) || BKR.fc.includes(bkClientOf(r))).map(bkSubOf).filter(Boolean));
       try { if (typeof psnMaster === 'function') for (const x of psnMaster() || []) if (x.active && x.sub && (!(BKR.fc && BKR.fc.length) || BKR.fc.includes(x.client))) L.add(x.sub); } catch { }
@@ -12197,7 +12223,7 @@ function mountBackupReport(body) {
     const tile = (cls, n, l, sub) => `<div class="bkr-t ${cls}"><b>${n}</b><span>${l}</span><em>${sub}</em></div>`;
     const pl = n => n + ' ' + (n === 1 ? 'person' : 'people'), dl = n => fmt(n) + ' day' + (n === 1 ? '' : 's');
     /* v3.51.1: the views as tabs on their own row, so switching between Calendar and the Billing grid is one obvious click */
-    body.innerHTML = `<div class="bkr-views" role="tablist" aria-label="Report view">${[['cal', 'Calendar', 'Absenteeism and backups, week by week'], ['seat', 'Seat grid', 'One row per pseudo name, one column per day, with a code in each cell'], ['report', 'History', 'Totals, charts and the day-by-day list'], ...(isRevAdmin() ? [['rev', 'Revenue', 'Seat rates and the estimated revenue for the month (admins only)']] : [])].map(([v, l, t]) => `<button type="button" role="tab" data-bkr-t="view" data-v="${v}" aria-selected="${BKR.view === v}" title="${t}">${l}</button>`).join('')}</div>
+    body.innerHTML = `<div class="bkr-views${mode === 'cal' ? ' bkr-one' : ''}"${mode === 'cal' ? ' style="display:none"' : ''} role="tablist" aria-label="Report view">${[['cal', 'Calendar', 'Absenteeism and backups, week by week'], ['seat', 'Seat grid', 'One row per pseudo name, one column per day, with a code in each cell'], ['report', 'History', 'Totals, charts and the day-by-day list'], ...(isRevAdmin() ? [['rev', 'Revenue', 'Seat rates and the estimated revenue for the month (admins only)']] : [])].filter(([v]) => mode === 'cal' ? v === 'cal' : v !== 'cal').map(([v, l, t]) => `<button type="button" role="tab" data-bkr-t="view" data-v="${v}" aria-selected="${BKR.view === v}" title="${t}">${l}</button>`).join('')}</div>
       <div class="bkr-fbar" role="group" aria-label="Filter the report">${msel('client', 'Client', 'All clients', allClients)}${subs.length ? msel('sub', 'Sub client', 'All sub clients', subs) : ''}${(BKR.fc && BKR.fc.length) || (BKR.fs && BKR.fs.length) ? `<button type="button" class="linkbtn sm" data-bkr-fclear>Clear</button>` : ''}<span class="sm muted bkr-fhint">${esc(cycLabel(BKR.month))}</span></div>
       <div class="bkr-bar bkr-tb">
         <div class="bkr-grp"><small>Cycle</small><div class="bkr-cycn"><button type="button" class="bkr-ar" data-bkr-cyc="-1" aria-label="Previous cycle" title="Previous cycle">‹</button><select data-bkr="month" aria-label="Cycle" title="${esc(cycLabel(BKR.month))}">${cycles.map(m => `<option value="${m}"${m === BKR.month ? ' selected' : ''}>${esc(String(cycLabel(m)).replace(/\s*\(.*\)\s*$/, ''))}</option>`).join('')}</select><button type="button" class="bkr-ar" data-bkr-cyc="1" aria-label="Next cycle" title="Next cycle">›</button></div></div>
@@ -13789,6 +13815,28 @@ function isoToSerial(s) {
   const [y, m, d] = s.split("-").map(Number);
   return Math.round((Date.UTC(y, m - 1, d) - EPOCH) / 86400000);
 }
+/* v3.158.0: today's date as an Excel serial, on Eastern time (the deck runs on EST) */
+function tdEstSerial() { try { const p = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date()).split('-').map(Number); return Math.round((Date.UTC(p[0], p[1] - 1, p[2]) - EPOCH) / 86400000); } catch { return todaySerial(); } }
+window.tdEstSerial = tdEstSerial;
+/* v3.159.0: copy a table so it pastes as a table into Excel or an email (HTML + tab-separated text) */
+async function tdCopyTable(head, rows, msg) {
+  const esc = t => String(t == null ? '' : t).replace(/&/g, '&amp;').replace(/</g, '&lt;');
+  const tsv = [head, ...rows].map(r => r.map(c => String(c == null ? '' : c).replace(/[\t\n]/g, ' ')).join('\t')).join('\n');
+  const html = '<table border="1" style="border-collapse:collapse;font-family:Arial;font-size:12px"><tr>' + head.map(x => '<th style="background:#f2f2f7;padding:4px 8px;text-align:left">' + esc(x) + '</th>').join('') + '</tr>' + rows.map(r => '<tr>' + r.map(c => '<td style="padding:4px 8px">' + esc(c) + '</td>').join('') + '</tr>').join('') + '</table>';
+  try { if (window.ClipboardItem && navigator.clipboard.write) await navigator.clipboard.write([new ClipboardItem({ 'text/plain': new Blob([tsv], { type: 'text/plain' }), 'text/html': new Blob([html], { type: 'text/html' }) })]); else await navigator.clipboard.writeText(tsv); toast(msg || 'Copied. Paste it into Excel.'); return true; }
+  catch { try { await navigator.clipboard.writeText(tsv); toast(msg || 'Copied. Paste it into Excel.'); return true; } catch { toast('Copy did not work in this browser.', true); return false; } }
+}
+window.tdCopyTable = tdCopyTable;
+/* v3.158.0: the values every new person gets (Settings › Fields › New employee defaults). "__today__" means the day they are added. */
+const TD_TODAY = '__today__';
+function tdDefaultsRaw() { const v = (window.TD_SETTINGS || {}).new_emp_defaults; if (v && typeof v === 'object' && !Array.isArray(v)) return v; const sc = state.schema || {}; return { ...(sc.add_defaults || {}), ...(sc.doj_column ? { [sc.doj_column]: TD_TODAY } : {}) }; }
+function tdAddDefaults() {
+  const out = {}, raw = tdDefaultsRaw();
+  for (const [k, v] of Object.entries(raw)) { if (state.idx[k] == null || v == null || v === '') continue; try { if (window.tdPrivate && tdPrivate(k)) continue; } catch { } out[k] = v === TD_TODAY ? tdEstSerial() : v; }
+  const ao = (state.cols || []).find(c => /^added\s*on$/i.test(c.name)); if (ao) out[ao.name] = tdEstSerial();   /* always: the day they were added to the deck */
+  return out;
+}
+window.tdAddDefaults = tdAddDefaults;
 function todaySerial() {
   const t = new Date();
   return Math.round((Date.UTC(t.getFullYear(), t.getMonth(), t.getDate()) - EPOCH) / 86400000);
@@ -14195,7 +14243,7 @@ async function poll() {
 }
 
 /* ============================== filtering ============================== */
-const APP = { title: "Blasters Deck", version: "3.157.0", released: "2026-12-12" };
+const APP = { title: "Blasters Deck", version: "3.159.1", released: "2026-12-12" };
 const BASE_DIMS = { status: "status_column", desig: "designation_column", client: "client_column", mode: "mode_column" };
 const STANDARD_STATUSES = ["Active", "Manager", "OJT", "Bench", "New", "Projected", "Left", "Moved"];
 const TILE_ORDER = ["Active", "Manager", "OJT", "Bench", "New", "Projected"];
@@ -15298,11 +15346,11 @@ function renderCharts() {
   if (window.REPORT_TABLES && !renderCharts._init) { renderCharts._init = true; for (const c of document.querySelectorAll("#charts > .card")) if (!state.chartView[c.id]) state.chartView[c.id] = "table"; }
   
   const groups = { backups: [], team: repClean() ? ["cardStatus","cardClient","cardSub","cardDesig","cardMix","cardAge"] : ["cardStatus","cardClient","cardSub","cardDesig","cardMode","cardGender","cardLang","cardAge"], growth: ["cardTenure","cardTrend"], location: ["cardArea","cardDist"], attendance: [], custom: [] };
-  const ob = $("#optBackups"), okBk = false;   /* v3.53.0: Leave backups moved to its own page (Backup report) */ if (ob) ob.hidden = !okBk;
+  const ob = $("#optBackups"), okBk = !!(window.PERM && PERM.canBkReport() && window.ATT && ATT.mountBackupReport);   /* v3.159.0: Seat grid, History and Revenue live in Reports › Backups */   /* v3.53.0: Leave backups moved to its own page (Backup report) */ if (ob) ob.hidden = !okBk;
   if ($("#reportGroup").value === "backups" && !okBk) $("#reportGroup").value = "team";
   /* v3.85.0: Planner and Activities reports */
   { const op = $("#optPlanner"), oa = $("#optActivities"); if (op) op.hidden = !(window.PERM && PERM.online() && PERM.canView('planner')); if (oa) oa.hidden = !(window.PERM && PERM.online() && PERM.canView('activities'));
-    const v0 = $("#reportGroup").value; if (["planner", "backups"].includes(v0) || (v0 === "activities" && oa && oa.hidden) || !v0) $("#reportGroup").value = "team"; }   /* v3.97.3: those reports live in Planner, Activities and Backups */
+    const v0 = $("#reportGroup").value; if (["planner"].includes(v0) || (v0 === "activities" && oa && oa.hidden) || !v0) $("#reportGroup").value = "team"; }   /* v3.97.3: those reports live in Planner, Activities and Backups */
   { const ext = $("#extReport"), v1 = $("#reportGroup").value; if (ext) { ext.hidden = v1 !== "planner" && v1 !== "activities";
     if (!ext.hidden) { $("#charts").hidden = true; const cd = $("#customDash"); if (cd) cd.hidden = true; const bw0 = $("#bkReportsWrap"); if (bw0) bw0.hidden = true; const aw = $("#attReportsWrap"); if (aw) aw.hidden = true; const rt0 = $("#repTables"); if (rt0) rt0.hidden = true;
       if (v1 === "planner") window.renderPlannerReport?.(ext); else window.renderActivityReport?.(ext); return; } } }
@@ -17312,14 +17360,22 @@ async function openPseudoNames(focusId, host) {   /* v3.81.0: host = draw inside
           h("button", { type: "button", class: "psc-head" + (client === c && sub === "all" ? " on" : ""), onclick: () => pick(c, "all"), title: "Show only " + (c || "no client") },
             h("span", { class: "psc-name" }, c || "No client"), h("span", { class: "psc-num" }, h("b", {}, String(n)), h("small", {}, n === 1 ? "name" : "names"))),
           bar(n, t, v, f),
-          h("div", { class: "psc-chips" }, h("span", { class: "psc-c ok" }, t + " tagged"), v ? h("span", { class: "psc-c v" }, v + " vacant") : null, f ? h("span", { class: "psc-c f" }, f + " need" + (f === 1 ? "s" : "") + " replacement") : null, off ? h("span", { class: "psc-c off" }, off + " inactive") : null),
+          h("div", { class: "psc-chips" }, h("span", { class: "psc-c ok" }, t + " tagged"), v ? h("span", { class: "psc-c v" }, v + " vacant") : null, f ? h("span", { class: "psc-c f" }, f + " need" + (f === 1 ? "s" : "") + " replacement") : null, off ? h("span", { class: "psc-c off" }, off + " inactive") : null,
+            h("button", { type: "button", class: "psc-copy", title: "Copy this client’s counts as a table (paste into Excel or an email)", "aria-label": "Copy " + (c || "no client") + " counts", onclick: e => { e.stopPropagation(); psnCopyCounts([[c, subs]]); } }, "⧉ Copy")),   /* v3.159.0 */
           showSubs ? h("div", { class: "psc-subs" }, ...named.sort((a, b) => (a ? 0 : 1) - (b ? 0 : 1) || a.localeCompare(b)).map(sc => { const [n2, t2, v2, f2] = cnt(subs.get(sc));
             return h("button", { type: "button", class: "psc-sub" + (client === c && sub === sc ? " on" : ""), onclick: () => pick(c, sc) },
               h("span", { class: "psc-sn" }, sc || "No sub client"), f2 ? h("span", { class: "psc-dot f", title: f2 + " need a replacement" }, String(f2)) : null, v2 ? h("span", { class: "psc-dot v", title: v2 + " vacant" }, String(v2)) : null,
               h("span", { class: "psc-sc" }, t2 + "/" + n2)); })) : null));
       }
+      /* v3.159.0: the counts as a table for Excel: one row per sub client, then the client total */
+      const psnCopyCounts = list => { const rows = [];
+        for (const [c, subs] of list) { const all = [...subs.values()].flat(), [n, t, v, f, off] = cnt(all);
+          for (const sc of [...subs.keys()].sort((a, b) => (a ? 0 : 1) - (b ? 0 : 1) || a.localeCompare(b))) { const [n2, t2, v2, f2, o2] = cnt(subs.get(sc)); rows.push([c || "No client", sc || "No sub client", t2, v2, f2, n2, o2]); }
+          rows.push([(c || "No client") + " total", "", t, v, f, n, off]); }
+        tdCopyTable(["Client", "Sub client", "Tagged", "Vacant", "Need replacement", "Names (active)", "Inactive"], rows, "Copied " + (list.length === 1 ? (list[0][0] || "No client") + "’s counts" : "the counts for " + list.length + " clients") + ". Paste it into Excel."); };
       const open = psnCountsOpen;
-      parts.push(h("details", { class: "psn-counts psc", ...(open ? { open: true } : {}), ontoggle: e => { psnCountsOpen = e.currentTarget.open; } }, h("summary", {}, "Counts by client and sub client", h("small", { class: "psc-hint" }, "click a client or sub client to show only those")),
+      const tree2 = [...tree.entries()].sort((a, b) => (a[0] ? 0 : 1) - (b[0] ? 0 : 1) || a[0].localeCompare(b[0]));
+      parts.push(h("details", { class: "psn-counts psc", ...(open ? { open: true } : {}), ontoggle: e => { psnCountsOpen = e.currentTarget.open; } }, h("summary", {}, "Counts by client and sub client", h("small", { class: "psc-hint" }, "click a client or sub client to show only those"), h("button", { type: "button", class: "psc-copy psc-copyall", title: "Copy every client’s counts as one table", onclick: e => { e.preventDefault(); e.stopPropagation(); psnCopyCounts(tree2); } }, "⧉ Copy all")),
         h("div", { class: "psc-grid" }, ...cards)));
     }
     if (admin) parts.push(addForm(master, clients));
@@ -17787,11 +17843,12 @@ function openDrawer(row) {
       for (const c of list) {
         let val = base ? base.v[state.idx[c.name]] : null;
         if (isNew && val == null) {
-          if (c.name in sch.add_defaults) val = sch.add_defaults[c.name];
-          if (c.name === sch.doj_column) val = todaySerial();
-          if (/^added\s*on$/i.test(c.name)) val = todaySerial();   /* v3.151.0: the day they were added to the deck */
+          const D = tdAddDefaults();   /* v3.158.0: New employee defaults (Settings › Fields) */
+          if (c.name in D) { val = D[c.name]; c._def = true; } else c._def = false;
+          if (/^added\s*on$/i.test(c.name)) val = tdEstSerial();   /* v3.151.0: the day they were added to the deck */
         }
         const f = buildField(c, val, isNew);
+        if (isNew && c._def && val != null && val !== '') { const lab = f.wrap.querySelector('label'); if (lab) { const tg = h('span', { class: 'def-tag', title: 'Filled in from Settings › Fields › New employee defaults. You can change it.' }, /^added\s*on$/i.test(c.name) ? 'today' : 'default'); lab.append(tg); f.wrap.addEventListener('input', () => tg.remove(), { once: true }); f.wrap.addEventListener('change', () => tg.remove(), { once: true }); } }
         if (c.name === pseudoCol() && psnMaster()) {   /* v3.68.0: pseudo names are given in the Pseudo names panel (dates and history kept there) */
           f.get = () => (base ? base.v[state.idx[c.name]] : null);
           f.wrap.querySelectorAll("input,select,textarea").forEach(el => { el.disabled = true; el.title = "Pseudo names are given in the Pseudo names panel"; });
@@ -19101,14 +19158,14 @@ const drawPrefsTools = pane => { const a = h('div'), b = h('div'); fill(pane, a,
 const MODULES = [
   { id: 'people', group: 'Team', name: 'People & access', show: () => PERM.online() && PERM.isOwner(), draw: drawPeople },
   { id: 'signins', group: 'Team', name: 'Sign-in log', show: () => PERM.online() && PERM.can('set.workbook') && !PERM.isOwner(), draw: drawSignins },   /* the super admin finds it in People & access */
-  { id: 'fields', group: 'Data', name: 'Fields', show: () => PERM.isSuper() || PERM.can('set.fields'), draw: tabbed('fields', [...[['emp', 'Employee fields'], ['att', 'Attendance fields'], ['priv', '🔒 Private details']].map(([k, n]) => ({ id: k === 'emp' ? 'choices' : k, name: n, show: () => k !== 'priv' || (PERM.isSuper() && PERM.online()), draw: pane => { drawChoices.tab = k; drawChoices.flat = true; return drawChoices(pane); } })), { id: 'mandatory', name: 'Mandatory fields', draw: drawFields }, { id: 'backups', name: 'Leave backups', draw: drawBackupSettings }]) },   /* v3.82.1: Leave backups moved here */
+  { id: 'fields', group: 'Data', name: 'Fields', show: () => PERM.isSuper() || PERM.can('set.fields'), draw: tabbed('fields', [...[['emp', 'Employee fields'], ['att', 'Attendance fields'], ['priv', '🔒 Private details']].map(([k, n]) => ({ id: k === 'emp' ? 'choices' : k, name: n, show: () => k !== 'priv' || (PERM.isSuper() && PERM.online()), draw: pane => { drawChoices.tab = k; drawChoices.flat = true; return drawChoices(pane); } })),  { id: 'mandatory', name: 'Mandatory fields', draw: drawFields }, { id: 'newdef', name: 'New employee defaults', draw: drawNewDefaults }, { id: 'backups', name: 'Leave backups', draw: drawBackupSettings }]) },   /* v3.82.1: Leave backups moved here */
   { id: 'data', group: 'Data', name: 'Workbook & storage', show: () => PERM.isSuper(), draw: drawWbStorage },   /* v3.87.1: one page, no tabs */
   { id: 'bulk', group: 'Data', name: 'Import & bulk edit', show: () => PERM.can('emp.bulk') || PERM.can('emp.add') || PERM.can('emp.edit') || PERM.can('emp.fields'), draw: drawBulkTools },   /* v3.157.0: the tools that were under More on the People page */
   { id: 'prefs', group: 'You', name: 'Preferences', show: () => true, draw: drawPrefsTools },
 ];
 window.TDSETMODS = MODULES;   /* v3.105.0: for the master search */
 /* old page names still work (links inside the dashboard) */
-const SET_ALIAS = { workbook: ['data'], storage: ['data'], backups: ['fields', 'backups'], att: ['fields', 'att'], priv: ['fields', 'priv'], workbook: ['data', 'workbook'], storage: ['data', 'storage'], choices: ['fields', 'choices'], mandatory: ['fields', 'mandatory'], tools: ['prefs'], sync: ['prefs'] };
+const SET_ALIAS = { newdef: ['fields', 'newdef'], workbook: ['data'], storage: ['data'], backups: ['fields', 'backups'], att: ['fields', 'att'], priv: ['fields', 'priv'], workbook: ['data', 'workbook'], storage: ['data', 'storage'], choices: ['fields', 'choices'], mandatory: ['fields', 'mandatory'], tools: ['prefs'], sync: ['prefs'] };
 let current = null, ticker = null;
 /* v3.12: Settings is a page in the left menu (no longer a dialog) */
 window.openSettings = id => {
@@ -20507,6 +20564,51 @@ async function drawAttFieldNames(pane, tabs, sup) {
 }
 
 /* ----- Mandatory fields ----- */
+/* v3.158.0: Settings › Fields › New employee defaults: values every new person gets, in Add employee and in Import from Excel */
+function drawNewDefaults(pane) {
+  const TODAY = '__today__', sch = state.schema || {};
+  if (!sch.columns) { fill(pane, h('p', { class: 'set-hint' }, 'Open the workbook first.')); return; }
+  const cols = state.cols.filter(c => !c.auto && c.name !== sch.key_column && c.name !== sch.name_column && !/^added\s*on$/i.test(c.name) && !(window.tdPrivate && tdPrivate(c.name)) && !(window.pseudoCol && c.name === pseudoCol()));
+  const raw = { ...(typeof tdDefaultsRaw === 'function' ? tdDefaultsRaw() : {}) };
+  let cur = Object.entries(raw).filter(([k]) => cols.some(c => c.name === k)).map(([k, v]) => ({ k, v }));
+  const ao = state.cols.find(c => /^added\s*on$/i.test(c.name));
+  const list = h('div', { class: 'nd-list' }), status = h('span', { class: 'set-hint', style: 'margin:0' });
+  const typeOf = c => c.type === 'date' ? 'Date' : fieldChoice(c.name).mode === 'list' ? 'Drop-down' : 'Text';
+  const optsOf = c => { const f = fieldChoice(c.name); let o = f.mode === 'list' ? (f.choices || []) : []; if (!o.length) { try { o = suggestions(c.name) || []; } catch { o = []; } } if (c.name === sch.status_column && typeof STANDARD_STATUSES !== 'undefined') o = [...new Set([...o, ...STANDARD_STATUSES])]; return o.filter(Boolean).map(String); };
+  function editor(it) {
+    const c = state.cols[state.idx[it.k]];
+    if (c.type === 'date') {
+      const mode = h('select', { class: 'input' }, h('option', { value: 'today', selected: it.v === TODAY }, '📅 Today (the day they are added)'), h('option', { value: 'fixed', selected: it.v !== TODAY }, 'A fixed date'));
+      const d = h('input', { class: 'input', type: 'date', value: it.v !== TODAY && typeof it.v === 'number' ? serialToISO(it.v) : '' }); d.hidden = it.v === TODAY;
+      mode.onchange = () => { d.hidden = mode.value === 'today'; it.v = mode.value === 'today' ? TODAY : (d.value ? isoToSerial(d.value) : ''); };
+      d.onchange = () => { it.v = d.value ? isoToSerial(d.value) : ''; };
+      return h('div', { class: 'nd-ed' }, mode, d);
+    }
+    const o = optsOf(c), lid = 'nd_' + state.idx[it.k];
+    if (fieldChoice(c.name).mode === 'list' && o.length) { const sel = h('select', { class: 'input' }, h('option', { value: '' }, 'Choose…'), ...o.map(x => h('option', { value: x, selected: String(it.v) === x }, x))); if (it.v && !o.includes(String(it.v))) sel.prepend(h('option', { value: String(it.v), selected: true }, String(it.v))); sel.onchange = () => { it.v = sel.value; }; return sel; }
+    const inp = h('input', { class: 'input', value: it.v == null ? '' : String(it.v), list: lid, placeholder: 'Type the value' }); inp.oninput = () => { it.v = inp.value; };
+    return h('div', { class: 'nd-ed' }, inp, h('datalist', { id: lid }, ...o.slice(0, 200).map(x => h('option', { value: x }))));
+  }
+  function draw() {
+    const used = new Set(cur.map(x => x.k)), free = cols.filter(c => !used.has(c.name));
+    const add = h('select', { class: 'input nd-add', 'aria-label': 'Add a field', onchange: e => { if (!e.target.value) return; const c = state.cols[state.idx[e.target.value]]; cur.push({ k: e.target.value, v: c.type === 'date' ? TODAY : '' }); draw(); } }, h('option', { value: '' }, '＋ Add a field…'), ...free.map(c => h('option', { value: c.name }, c.label || c.name)));
+    list.replaceChildren(h('div', { class: 'nd-r nd-h' }, h('span', {}, 'Field'), h('span', {}, 'Filled in with'), h('span', {}, 'Type'), h('span', {})),
+      ...(ao ? [h('div', { class: 'nd-r nd-fixed' }, h('b', {}, ao.label || 'Added to the deck'), h('span', { class: 'nd-always' }, '📅 Today (the day they are added) · always'), h('small', {}, 'Date'), h('span', { class: 'nd-lock', title: 'Always filled in' }, '🔒'))] : []),
+      ...cur.map((it, i) => { const c = state.cols[state.idx[it.k]]; return h('div', { class: 'nd-r' }, h('b', {}, c.label || c.name), editor(it), h('small', {}, typeOf(c)), h('button', { type: 'button', class: 'nd-x', title: 'Stop filling this in', 'aria-label': 'Remove ' + (c.label || c.name), onclick: () => { cur.splice(i, 1); draw(); } }, '✕')); }),
+      free.length ? h('div', { class: 'nd-r nd-addr' }, add) : null);
+  }
+  const save = h('button', { class: 'btn primary', type: 'button', onclick: async () => {
+    const out = {}; for (const it of cur) if (it.v !== '' && it.v != null) out[it.k] = it.v;
+    save.disabled = true; status.textContent = 'Saving…';
+    try { await saveTeamSetting('new_emp_defaults', out, { name: 'New employee defaults', text: 'New employee defaults: ' + (Object.entries(out).map(([k, v]) => k + ' = ' + (v === TODAY ? 'Today' : typeof v === 'number' && state.cols[state.idx[k]].type === 'date' ? serialToISO(v) : v)).join(', ') || 'none') });
+      status.textContent = ''; toast('Saved. New people get these values from now on.'); cur = Object.entries(out).map(([k, v]) => ({ k, v })); draw(); }
+    catch (e) { status.textContent = ''; toast(e.message || String(e), true); } finally { save.disabled = false; } } }, 'Save defaults');
+  const undo = h('button', { class: 'btn', type: 'button', onclick: () => { cur = Object.entries({ ...(typeof tdDefaultsRaw === 'function' ? tdDefaultsRaw() : {}) }).filter(([k]) => cols.some(c => c.name === k)).map(([k, v]) => ({ k, v })); draw(); } }, 'Undo changes');
+  draw();
+  fill(pane, h('p', { class: 'set-hint' }, 'These values are filled in by themselves for every new person, in Add employee and in Import from Excel (for blank cells). Anyone adding someone can still change them in the form.'),
+    list, h('div', { class: 'nd-foot' }, status, h('span', { class: 'grow' }), undo, save),
+    h('p', { class: 'set-hint', style: 'margin-top:12px' }, 'Dates can be a fixed date or Today. Private fields (phone, WhatsApp, date of birth), the Emp ID, the name and the pseudo name can’t have defaults. “Added to the deck” is always the day the person is added (Eastern time).'));
+}
 async function drawFields(pane) {
   if (!state.schema) { fill(pane, h('p', { class: 'set-hint' }, 'Open the workbook first.')); return; }
   const chosen = new Set(requiredCols().map(x => x[0]));
@@ -22292,7 +22394,7 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden && on
       if (vs.length) vs[0].parentElement.classList.add('tt-moved');
       const g2 = vs.length >= 2 ? vs.map(b => ({ label: b.textContent, on: b.getAttribute('aria-selected') === 'true', go: () => b.click() })) : null;
       /* v3.82.1: the report's own views open as a drop-down from the "Backup report" tab */
-      if (g1 && g2) { const rp = g1.find(i => /backup report/i.test(i.label)); if (rp) { rp.kids = g2; return g1; } }
+      if (g1 && g2) { const rp = g1.find(i => /backup report/i.test(i.label)); if (rp) { if (g2.length > 1) rp.kids = g2; return g1; } }
       const gs = [g1, g2].filter(Boolean); return gs.length ? gs : null; },
     activities: () => { const t = document.querySelector('#actHost .act-tabs'); const bs = t ? [...t.querySelectorAll('button')] : []; if (bs.length < 2) return null; t.classList.add('tt-moved');
       return bs.map(b => ({ label: b.textContent, on: b.getAttribute('aria-pressed') === 'true', go: () => b.click() })); },
@@ -23085,6 +23187,7 @@ window.bdSearch = (() => {
     SET('fields', 'priv', '🔒', 'Private details fields', 'Fields › Private details', 'phone whatsapp dob encrypted private fields who can see number requests approve', 'Private details');
     SET('fields', 'priv', '🔐', 'Number requests to approve', 'Fields › Private details', 'phone number request approve whatsapp access', 'Number requests');
     SET('fields', 'mandatory', '❗', 'Mandatory fields', 'Fields › Mandatory fields', 'required fields must fill');
+    SET('fields', 'newdef', '✍️', 'New employee defaults', 'Fields › New employee defaults', 'default prefill pre-fill new employee add values automatic');
     SET('fields', 'backups', '⛨', 'Leave backup settings', 'Fields › Leave backups', 'backup person name backup required seat shown live', 'Backup');
     SET('data', null, '📗', 'Workbook download', 'Workbook & storage', 'download excel backup encrypted decrypted password export', 'Workbook');
     SET('data', null, '♻️', 'Replace the workbook', 'Workbook & storage', 'upload replace restore excel file import', 'Workbook');
@@ -23185,6 +23288,9 @@ window.bdSearch = (() => {
 /* v3.96.0: "What's new" once per person after each update (remembered in the database); again from More or the bell */
 window.bdWhatsNew = (() => {
   const NOTES = [
+    { v: '3.159.1', d: '2026-12-24', items: [['🕘','Shift time saves again','In the profile, clicking Shift Time now opens the list of shifts straight away and the chosen shift saves. The list was hidden behind the edge of the card, and saved shifts showed as empty.','fix']] },
+    { v: '3.159.0', d: '2026-12-24', items: [['📊','Backups report in Reports','Seat grid, History and Revenue moved to Reports › Backups (in the menu). Backups › Backup report now opens straight on the Calendar. Who can see them is unchanged.','new'],['⧉','Copy the seat counts','In Seat roster › Counts by client and sub client, each client card has a small ⧉ Copy button, and there is ⧉ Copy all. It copies a table (client, sub client, tagged, vacant, need replacement, names, inactive) that pastes straight into Excel.','new'],['✂️','Backup report tabs','The Seat grid, History and Revenue tabs are gone from Backups › Backup report.','removed']] },
+    { v: '3.158.0', d: '2026-12-24', items: [['✍️','New employee defaults','Settings › Fields › New employee defaults: choose values that every new person gets (for example Status, Client, Work mode, Date of joining = Today). They are filled in by themselves in Add employee, with a small “default” tag, and in Import from Excel for blank cells. They can still be changed in the form.','new'],['📅','Added to the deck is always filled in','Every new person gets “Added to the deck” = the day they are added (Eastern time), also when they come in through Import from Excel.','fix']] },
     { v: '3.157.0', d: '2026-12-24', items: [['👤','A cleaner profile','The Details tab is now a set of simple lists: the label on the left, the value on the right. Click any value to change just that one, with Save and Cancel right there. On the left: how complete the profile is, a list to jump to each section (orange means something is missing) and a “Show only what’s missing” switch. Along the top: status, client, work mode, shift, area and distance at a glance.','new'],['📍','Distance in one click','Distance to office has a 📍 Calculate button in the profile: it works out the distance from the person’s current area and saves it straight away.','new'],['🎉','Activities in the profile','A new Activities tab in each profile shows which floor activities the person took part in, their wins and the last one. The list of record changes is now called Change log.','new'],['📊','Activities report moved to Reports','Reports › Activities has the overview and the People list (who took part, and who hasn’t yet). The Activities page now shows just the list of activities.','new'],['📘','Playbook reads like a guide','Kinds of entries on the left; rules as numbered cards, steps as a numbered path, do’s and don’ts side by side, tips as notes, and pinned entries in a “Read this first” bar.','new'],['⧉','Copy table on People','The People page has just Columns, ⧉ Copy table and + Add employee. Copy table copies the rows and columns you see, ready for Excel or an email.','new'],['🧰','Import & bulk edit','Fill in bulk, Update from Excel, Import many from Excel, the template and Add or delete fields moved to Settings › Import & bulk edit.','new'],['🗂','Activities cards removed','The Cards view and the Activities sub menu are gone.','removed']] },
     { v: '3.156.0', d: '2026-12-24', items: [['🪑','Seat roster history by client','Backups › Seat roster › History is grouped by client. Each seat shows whether it is Active or Removed, how many people sat in it and how many changes there were, who sat in it newest first with their dates, and the last change (e.g. Dimple → Aayush, Dec 12). Filter All seats, Changed or Removed, and Last 30 days, This year or All time. Removed seats sit inside their client with Bring back.','new'],['☰','A simpler Planner menu','The Planner menu is now one short list: My tasks, Created by me, Team, All tasks and Report. Board or List is a small switch on the page and is remembered.','fix']] },
     { v: '3.155.0', d: '2026-12-24', items: [['🪑','Floor plan: pods, two new desks and a name you choose','Each pod is labelled on the map (Pod A 3–20 up to Pod F 89–106, plus Top). Two new desks, 116 and 117, sit to the right of the Entrance. Click the floor’s name above the map to rename it.','new'],['🔁','Floor plan: desk changes','Every time someone is given a desk, moved or taken off one, Desk changes lists the old desk, the new desk, who did it and when. Copy or download it as Excel. Also in the Floor plan menu.','new'],['🏠','Floor plan: leave out work from home','A new Exclude work from home tick (on by default) leaves out people whose work mode is Home / Remote, from the list and the counts check.','new'],['🏷️','Floor plan: pseudo names and sub client on desks','Pseudo names now come from the Seat roster, so Names and Pseudo names show different labels. Each seated desk also shows the person’s sub client under the name.','fix'],['🧹','Floor plan: fewer extras','Seats per sub client (and its settings), the seats still to place message, Use these as seats per sub client and Desks used per pod are gone.','removed']] },
@@ -25104,7 +25210,8 @@ html body #pageSummary .ovl-rz { position:absolute !important; right:3px !import
     const secs = [...body.querySelectorAll('details.emp-sec')].filter(sc => sc.querySelector('.fgrid'));
     const canEdit = !window.PERM || PERM.can('emp.edit');
     const chips = el('nav', { class: 'ep-chipsbar', 'aria-label': 'Sections' });
-    const valTxt = w => { const inp = w.querySelector('input:not([type=hidden]), select, textarea'); if (!inp) return { t: '', empty: true };
+    const valTxt = w => { const shb = w.querySelector('.sh-btn'); if (shb) { const t = ((shb.querySelector('.sh-face b') || {}).textContent || '').trim(); return { t, empty: !t }; }   /* v3.159.1: the shift picker is a button, not an input */
+      const inp = w.querySelector('input:not([type=hidden]), select, textarea'); if (!inp) return { t: '', empty: true };
       if (inp.dataset.locked === '1') return { t: '🔒 Private', empty: false, locked: true };
       if (inp.type === 'checkbox') return { t: inp.checked ? 'Yes' : 'No', empty: false };
       let v = inp.tagName === 'SELECT' ? (inp.value ? inp.options[inp.selectedIndex].text : '') : inp.value;
@@ -25116,7 +25223,7 @@ html body #pageSummary .ovl-rz { position:absolute !important; right:3px !import
     /* v3.157.0: each section is a clean list (label | value); click a line to change just that value */
     const sch0 = state.schema || {}, distIdx = sch0.distance_column != null ? state.idx[sch0.distance_column] : null;
     const isDist = w => distIdx != null && !!w.querySelector('#f_' + distIdx);
-    const editable = w => !!w.querySelector('input:not([disabled]):not([type=hidden]), select:not([disabled]), textarea:not([disabled])');
+    const editable = w => !!w.querySelector('.sh-btn:not([disabled]), input:not([disabled]):not([type=hidden]), select:not([disabled]), textarea:not([disabled])');
     function calcDist(sc, w, btn) {
       const inp = w.querySelector('input, select, textarea'); if (!inp || !window.tdDistanceFor) return;
       const aCol = [((window.GD && GD.config) || {}).addressColumn, sch0.current_area_column, ((state.cols || []).find(c => /^(current|present|residential)[ _]*(address|area)$/i.test(c.name)) || {}).name].find(n => n && state.idx[n] != null);
@@ -25148,7 +25255,8 @@ html body #pageSummary .ovl-rz { position:absolute !important; right:3px !import
       const rows = [...sc.querySelectorAll(':scope > .ep-kvl > .ep-kvr')], idx = wraps(sc).indexOf(w), at = rows[idx];
       if (at) { const mark = document.createComment('ep'); w.before(mark); w._epMark = mark; const hold = el('div', { class: 'ep-inl' }); at.after(hold); hold.append(w); at.classList.add('ep-hid'); sc._epW = w; }
       if (sc.classList.contains('ep-ro')) edit(sc, true);
-      setTimeout(() => { const i = w.querySelector('input:not([disabled]):not([type=hidden]), select:not([disabled]), textarea:not([disabled])'); if (i) { i.focus(); try { if (i.select && i.type !== 'date') i.select(); } catch { } } }, 40);
+      setTimeout(() => { const shb = w.querySelector('.sh-btn'); if (shb) { shb.focus(); shb.click(); return; }   /* v3.159.1: open the shift list straight away */
+        const i = w.querySelector('input:not([disabled]):not([type=hidden]), select:not([disabled]), textarea:not([disabled])'); if (i) { i.focus(); try { if (i.select && i.type !== 'date') i.select(); } catch { } } }, 40);
     }
     /* v3.136.0: one step: Edit opens the section, Save keeps it straight away, Cancel puts the values back */
     const inputsOf = sc => [...sc.querySelectorAll('.fgrid input, .fgrid select, .fgrid textarea')];
@@ -25474,11 +25582,15 @@ html body #pageSummary .ovl-rz { position:absolute !important; right:3px !import
       it.kids = [{ label: 'Team', on: !!it.on && m === 'team', go: go('team') }, { label: 'Person', on: !!it.on && m === 'person', go: go('person') }]; } }
     if (v === 'reports') { const it = gs.flat().find(i => /^activities$/i.test(String(i.label).trim())); if (it) { const m = window.__actRepTab === 'people' ? 'people' : 'overview', go = k => () => { window.__actRepTab = k; if (!it.on && it.go) it.go(); else { const ex = document.getElementById('extReport'); if (ex && window.renderActivityReport) renderActivityReport(ex); } };
       it.kids = [{ label: 'Overview', on: !!it.on && m === 'overview', go: go('overview') }, { label: 'People', on: !!it.on && m === 'people', go: go('people') }]; } }   /* v3.157.0 */
+    if (v === 'reports') { const it = gs.flat().find(i => /^backups$/i.test(String(i.label).trim())); if (it) {   /* v3.159.0: Reports › Backups › Seat grid / History / Revenue */
+      const bs = [...document.querySelectorAll('#bkReportsHost .bkr-views > button')], on = !!it.on;
+      const want = l => () => { window.__bkRepWant = l; if (!it.on && it.go) { it.go(); setTimeout(() => { const b = [...document.querySelectorAll('#bkReportsHost .bkr-views > button')].find(x => x.textContent.trim() === l); if (b && b.getAttribute('aria-selected') !== 'true') b.click(); }, 150); } else { const b = [...document.querySelectorAll('#bkReportsHost .bkr-views > button')].find(x => x.textContent.trim() === l); if (b) b.click(); } };
+      it.kids = (bs.length ? bs.map(b => b.textContent.trim()) : ['Seat grid', 'History', ...(window.PERM && PERM.isSuper && PERM.isSuper() ? ['Revenue'] : [])]).map(l => ({ label: l, on: on && !!bs.find(b => b.textContent.trim() === l && b.getAttribute('aria-selected') === 'true'), go: want(l) })); } }
     return gs;
   }
   /* v3.124.2: Settings: its sections (the left list) and each section's own tabs */
   const SETK = {   /* module id -> its tab names (filled in from the page on each visit) */
-    fields: () => [{ label: 'Employee fields' }, { label: 'Attendance fields' }, ...(window.PERM && PERM.isSuper() && PERM.online() ? [{ label: '🔒 Private details' }] : []), { label: 'Mandatory fields' }, { label: 'Leave backups' }],
+    fields: () => [{ label: 'Employee fields' }, { label: 'Attendance fields' }, ...(window.PERM && PERM.isSuper() && PERM.online() ? [{ label: '🔒 Private details' }] : []), { label: 'Mandatory fields' }, { label: 'New employee defaults' }, { label: 'Leave backups' }],
     people: () => [{ label: 'People' }, { label: 'Roles' }, { label: 'Passcodes' }, { label: 'Sign-in log' }, ...(window.PERM && PERM.isOwner() ? [{ label: 'Private details log' }] : [])] };
   const kidsOf = id => { const k = SETK[id]; return typeof k === 'function' ? k() : k; };
   const setHost = () => document.getElementById('pageSettings');
@@ -25505,7 +25617,7 @@ html body #pageSummary .ovl-rz { position:absolute !important; right:3px !import
     let n = 0; const step = () => { const t = setTabsEl(), b = t ? [...t.querySelectorAll('button')].find(x => norm(x.textContent) === norm(kid)) : null; if (!b) { if (++n < 40) setTimeout(step, 80); return; } if (!(b.getAttribute('aria-pressed') === 'true' || b.classList.contains('on'))) b.click(); };
     setTimeout(step, 60);
   }
-  const DEF = { planner: [[{ label: 'My tasks' }, { label: 'Created by me' }, { label: 'Team' }, { label: 'All tasks' }, { label: 'Report' }]], attendance: [[{ label: 'Attendance' }, { label: 'Agenda' }, { label: 'History & upcoming' }]], backups: [[{ label: 'Seat roster', kids: [{ label: 'Seat roster' }, { label: 'History' }] }, { label: 'Backup report', kids: [{ label: 'Calendar' }, { label: 'Seat grid' }, { label: 'History' }, { label: 'Revenue' }] }]] };
+  const DEF = { planner: [[{ label: 'My tasks' }, { label: 'Created by me' }, { label: 'Team' }, { label: 'All tasks' }, { label: 'Report' }]], attendance: [[{ label: 'Attendance' }, { label: 'Agenda' }, { label: 'History & upcoming' }]], backups: [[{ label: 'Seat roster', kids: [{ label: 'Seat roster' }, { label: 'History' }] }, { label: 'Backup report' }]] };
   const cache = {};
   const norm = t => String(t || '').replace(/\s+/g, ' ').replace(/\d+$/, '').trim().toLowerCase();
   const plain = gs => (gs || []).map(g => g.map(i => ({ label: String(i.label || '').trim(), on: !!i.on, badge: i.badge || '', kids: i.kids ? i.kids.map(k => ({ label: String(k.label || '').trim(), on: !!k.on })) : null })));
