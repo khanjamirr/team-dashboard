@@ -3869,6 +3869,23 @@ input.wa-linked { background:color-mix(in srgb, #25a244 7%, var(--surface, #fff)
 .upd-t { flex:1; min-width:0; } .upd-t b { display:block; font-size:14.5px; } .upd-t small { display:block; font-size:12.5px; color:var(--muted,#6b7280); }
 @media (max-width:700px) { .upd-bar { top:calc(8px + env(safe-area-inset-top)); flex-wrap:wrap; } .upd-t { flex:1 1 calc(100% - 60px); } }
 </style>
+<style id="psh156">
+.psh-bar { display:flex; gap:10px; flex-wrap:wrap; margin:6px 0 10px; }
+.psh-chips { display:flex; gap:8px; flex-wrap:wrap; margin:0 0 12px; } .psh-chip { background:var(--surface,#fff); border-radius:12px; padding:9px 14px; box-shadow:0 0 0 1px rgba(0,0,0,.06); } .psh-chip small { display:block; color:#8e8e93; font-size:12px; font-weight:600; } .psh-chip b { font-size:19px; }
+.psh-cl { background:var(--surface,#fff); border-radius:14px; margin:0 0 12px; box-shadow:0 0 0 1px rgba(0,0,0,.06); overflow:hidden; }
+.psh-ch { display:flex; align-items:center; gap:10px; width:100%; border:0; background:none; padding:13px 16px; font:inherit; text-align:left; cursor:pointer; border-bottom:1px solid var(--border,#f0f0f3); }
+.psh-ch b { font-size:15.5px; } .psh-ch span { color:#8e8e93; font-size:13px; } .psh-ch .grow { flex:1; } .psh-tog { color:#007aff !important; font-weight:600; }
+.psh-hd, .psh-row { display:grid; grid-template-columns:minmax(150px,1.1fr) 165px 140px minmax(0,3.2fr) 140px; gap:12px; align-items:center; padding:9px 16px; }
+.psh-hd { font-size:11px; font-weight:800; color:#8e8e93; text-transform:uppercase; letter-spacing:.4px; background:var(--surface-2,#fafafc); padding-top:7px; padding-bottom:7px; }
+.psh-row { border-bottom:1px solid var(--border,#f4f4f6); } .psh-row:last-child { border-bottom:0; }
+.psh-seat b { display:flex; align-items:center; gap:6px; } .psh-seat small, .psh-last small { display:block; color:#8e8e93; font-size:12px; }
+.psh-tag { font-size:11px; font-weight:800; border-radius:6px; padding:2px 7px; white-space:nowrap; } .psh-tag.act { background:#e3f4e8; color:#1a7f37; } .psh-tag.rem { background:#fde8e7; color:#b42318; }
+.psh-cnt { font-size:13px; } .psh-cnt b { font-size:15px; }
+.psh-tl { display:flex; flex-wrap:wrap; gap:6px; align-items:center; } .psh-p { background:var(--surface-2,#f2f2f7); border-radius:9px; padding:5px 9px; font-size:12.5px; } .psh-p.now { background:#e8f1ff; color:#0a58ca; font-weight:600; }
+.psh-p small { display:block; color:#8e8e93; font-size:11px; font-weight:500; } .psh-ar { color:#c7c7cc; }
+.psh-last { font-size:12.5px; text-align:right; }
+@media (max-width:900px) { .psh-hd { display:none; } .psh-row { grid-template-columns:1fr auto; } .psh-tl, .psh-cnt { grid-column:1/-1; } .psh-last { text-align:left; } }
+</style>
 <style id="fp153">
 #pageFloor .fp-page { padding:0; }
 .fp-bar { display:flex; flex-wrap:wrap; gap:8px; align-items:center; background:var(--surface,#fff); border-radius:14px; padding:10px 14px; margin:0 0 12px; box-shadow:0 0 0 1px rgba(0,0,0,.05); }
@@ -3879,6 +3896,7 @@ input.wa-linked { background:color-mix(in srgb, #25a244 7%, var(--surface, #fff)
 .fp-ddm { position:absolute; z-index:50; top:calc(100% + 4px); left:0; background:var(--surface,#fff); border:1px solid var(--border,#e3e5ec); border-radius:12px; box-shadow:0 10px 30px rgba(0,0,0,.15); padding:8px 10px; min-width:220px; max-height:340px; overflow:auto; display:grid; gap:2px; }
 .fp-ddm label { display:flex; gap:6px; align-items:center; font-size:13px; padding:4px 2px; cursor:pointer; } .fp-ddb { display:flex; gap:12px; border-top:1px solid var(--border,#eee); padding-top:6px; margin-top:4px; }
 .fp-bar .grow { flex:1; } .fp-count { background:#e8f1ff; color:#0a58ca; border-radius:99px; padding:4px 10px; font-size:12.5px; font-weight:600; }
+.fp-ck { padding:7px 12px; gap:6px; font-weight:600; cursor:pointer; } .fp-ck input { margin:0; }
 .fp-role { font-size:12px; font-weight:700; background:#e3f4e8; color:#1a7f37; border-radius:99px; padding:3px 10px; }
 .sidebar nav.tabs .tab[data-view="floor"]::before { -webkit-mask-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%272%27%20stroke-linejoin%3D%27round%27%3E%3Crect%20x%3D%273%27%20y%3D%274%27%20width%3D%2718%27%20height%3D%2716%27%20rx%3D%272%27/%3E%3Cpath%20d%3D%27M3%2010h7v10M14%204v7h7%27/%3E%3C/svg%3E"); mask-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%272%27%20stroke-linejoin%3D%27round%27%3E%3Crect%20x%3D%273%27%20y%3D%274%27%20width%3D%2718%27%20height%3D%2716%27%20rx%3D%272%27/%3E%3Cpath%20d%3D%27M3%2010h7v10M14%204v7h7%27/%3E%3C/svg%3E"); }
 .tab[data-view="floor"]::before { content:'▦'; } .mob-ic[data-view="floor"]::before { content:"▦"; }
@@ -3938,6 +3956,105 @@ html[data-look] body.m-ios #pinnedHeader header.top #wnBtn#wnBtn { display:none 
 .rp-lg { display:flex; gap:4px 14px; flex-wrap:wrap; margin-top:6px; }
 .rp-lg button { border:0; background:none; padding:2px 0; font-family:inherit; font-size:12px; color:#3a3a3c; cursor:pointer; } .rp-lg button.dim { opacity:.4; }
 .rp-lg button:before { content:""; display:inline-block; width:8px; height:8px; border-radius:2px; background:var(--c); margin-right:5px; }
+
+/* v3.157.0 */
+html body #pageEmployees #empMore, html body #pageEmployees #btnAddMore { display:none !important; }
+html body #pageEmployees .bd-addgrp #btnAdd { border-radius:var(--r-btn, 10px) !important; }
+.bt-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(260px,1fr)); gap:12px; margin-top:6px; }
+.bt-tool { display:flex; gap:12px; align-items:flex-start; text-align:left; background:var(--surface,#fff); border:1px solid var(--border,#e5e5ea); border-radius:14px; padding:14px; cursor:pointer; font:inherit; color:var(--ink); }
+.bt-tool:hover { border-color:#007aff; background:rgba(0,122,255,.04); }
+.bt-tool b { display:block; font-size:14px; margin-bottom:3px; } .bt-tool small { color:var(--muted,#8e8e93); font-size:12.5px; line-height:1.4; }
+.bt-ic { flex:none; width:34px; height:34px; border-radius:10px; display:grid; place-items:center; background:rgba(0,122,255,.1); color:#007aff; font-size:16px; font-weight:700; }
+.acr-seg { display:none !important; }   /* the sections are in the menu: Reports › Activities › Overview / People */
+.acr-bar { display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:14px; } .acr-bar select { width:auto; min-width:130px; }
+
+/* v3.157.0: profile Details: rail, glance strip, clean label | value lists, one value at a time */
+.ep-dwrap .ep-secgrid { display:block !important; columns:2; column-gap:14px; } .ep-dwrap .ep-secgrid > details.emp-sec { break-inside:avoid; display:block; margin:0 0 14px !important; width:100%; }
+@media (max-width:1100px) { .ep-dwrap .ep-secgrid { columns:1; } }
+.ep-dwrap { display:grid; grid-template-columns:220px minmax(0,1fr); gap:18px; align-items:start; padding-top:14px; }
+.ep-rail { position:sticky; top:8px; display:flex; flex-direction:column; gap:12px; }
+.ep-ring { background:var(--surface,#fff); border:1px solid #e7e9f1; border-radius:16px; padding:16px 12px; text-align:center; }
+.ep-ring > b { display:block; font-size:13.5px; margin-top:8px; } .ep-ring small { color:var(--muted,#8e8e93); font-size:12px; }
+.ep-rc { --p:0; width:84px; height:84px; border-radius:50%; margin:0 auto; background:conic-gradient(#34c759 calc(var(--p)*1%), #ececf0 0); display:grid; place-items:center; }
+.ep-rc b { width:66px; height:66px; border-radius:50%; background:var(--surface,#fff); display:grid; place-items:center; font-size:18px; font-weight:800; }
+.ep-rnav { background:var(--surface,#fff); border:1px solid #e7e9f1; border-radius:16px; padding:6px; display:flex; flex-direction:column; gap:2px; }
+.ep-rnav button { appearance:none; border:0; background:none; font:inherit; display:flex; align-items:center; gap:9px; padding:8px 10px; border-radius:10px; font-size:13px; font-weight:600; color:var(--ink,#111827); cursor:pointer; text-align:left; }
+.ep-rnav button:hover { background:#f2f6ff; color:#007aff; } .ep-rnav .ep-rn { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.ep-rnav em { font-style:normal; font-size:11.5px; color:var(--muted,#8e8e93); font-weight:650; } .ep-rnav button.miss em { color:#e08600; }
+.ep-sw { appearance:none; border:0; background:none; font:inherit; display:flex; align-items:center; gap:9px; font-size:12.5px; font-weight:600; color:var(--ink-2,#3a3a3c); cursor:pointer; padding:0 4px; text-align:left; }
+.ep-sw i { flex:none; width:34px; height:20px; border-radius:10px; background:#d1d1d6; position:relative; transition:background .15s; }
+.ep-sw i::after { content:""; position:absolute; top:2px; left:2px; width:16px; height:16px; border-radius:50%; background:#fff; box-shadow:0 1px 2px rgba(0,0,0,.2); transition:left .15s; }
+.ep-sw.on i { background:#34c759; } .ep-sw.on i::after { left:16px; }
+.ep-glance { display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); gap:10px; margin-bottom:14px; }
+.ep-g { background:var(--surface,#fff); border:1px solid #e7e9f1; border-radius:14px; padding:10px 12px; min-width:0; }
+.ep-g small { display:block; font-size:11px; font-weight:650; color:var(--muted,#8e8e93); } .ep-g b { display:block; font-size:13.5px; font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; margin-top:2px; } .ep-g b.none { color:#c7c7cc; }
+.ep-stp { display:inline-block; font-size:12px; font-weight:700; border-radius:8px; padding:1px 8px; background:#f2f2f7; color:#3a3a3c; } .ep-stp.ok { background:#e8f8ee; color:#16794a; } .ep-stp.mid { background:#fff4e0; color:#c46a00; } .ep-stp.bad { background:#fdecec; color:#b42318; }
+.drawer.emp2.ep-new .ep-dwrap details.emp-sec { padding:0 !important; overflow:hidden; }
+.drawer.emp2.ep-new .ep-dwrap details.emp-sec > summary { padding:12px 16px !important; border-bottom:1px solid #f0f0f3; }
+.drawer.emp2.ep-new .ep-dwrap details.emp-sec > summary .emp-ic { width:28px; height:28px; border-radius:8px; display:grid; place-items:center; font-size:14px; background:#f2f2f7; }
+.ep-scnt { font-style:normal; font-size:11.5px; font-weight:600; color:var(--muted,#8e8e93); } .ep-scnt.miss { color:#e08600; }
+.drawer.emp2.ep-new .ep-dwrap details.emp-sec > summary .ep-edit { display:none !important; }
+.drawer.emp2.ep-new .ep-dwrap details.emp-sec > .fgrid { padding:12px 16px 14px; }
+.drawer.emp2.ep-new .ep-secgrid .ep-rov.ep-kvl, .ep-kvl { display:block !important; padding:0 !important; }
+.ep-kvr { display:grid; grid-template-columns:minmax(110px,40%) minmax(0,1fr) 18px; align-items:center; gap:10px; min-height:40px; padding:8px 16px; border-bottom:1px solid #f4f4f6; font-size:13.5px; }
+.ep-kvr:last-child { border-bottom:0; } .ep-kvr.can { cursor:pointer; } .ep-kvr.can:hover, .ep-kvr.can:focus-visible { background:#f5f9ff; outline:none; }
+.ep-kl { color:var(--muted,#8e8e93); font-size:12.5px; } .ep-kvv { min-width:0; display:flex; align-items:center; flex-wrap:wrap; gap:6px 8px; } .ep-kvv b { font-weight:600; word-break:break-word; } .ep-kvv b.none { color:#c7c7cc; font-weight:500; }
+.ep-addv { color:#e08600; font-weight:650; font-size:12.5px; }
+.ep-pen { font-style:normal; color:transparent; font-size:13px; text-align:right; } .ep-kvr.can .ep-pen { color:#d1d1d6; } .ep-kvr.can:hover .ep-pen { color:#007aff; }
+.ep-calc { appearance:none; border:0; font:inherit; font-size:12px; font-weight:700; color:#007aff; background:#eaf3ff; border-radius:8px; padding:4px 9px; cursor:pointer; white-space:nowrap; } .ep-calc:hover { background:#d8e9ff; } .ep-calc:disabled { opacity:.7; cursor:default; }
+.ep-kvr.miss:has(.ep-calc) { background:#fffaf0; }
+.drawer.emp2.ep-new details.emp-sec.ep-one > .fgrid > *:not(.ep-tgt) { display:none !important; }
+.drawer.emp2.ep-new details.emp-sec.ep-one > .fgrid { grid-template-columns:1fr !important; background:#f7faff; }
+.ep-inl { padding:10px 16px 12px; background:#f5f9ff; border-bottom:1px solid #e6efff; } .ep-inl > * { margin:0 !important; } .ep-kvr.ep-hid { display:none !important; }
+.drawer.emp2.ep-new details.emp-sec:not(.ep-ro):not(.ep-one) > .ep-kvl { display:none !important; }
+.drawer.emp2.ep-new details.emp-sec.ep-one > .fgrid { display:none !important; }
+.ep-onlymiss .ep-kvr:not(.miss) { display:none; } .ep-onlymiss details.emp-sec.ep-nomiss.ep-ro { display:none !important; }
+details.emp-sec.ep-flash { box-shadow:0 0 0 3px rgba(0,122,255,.25) !important; transition:box-shadow .3s; }
+@media (max-width:980px) { .ep-dwrap { grid-template-columns:minmax(0,1fr); } .ep-rail { position:static; } .ep-ring { display:none; } .ep-rnav { flex-direction:row; overflow-x:auto; scrollbar-width:none; } .ep-rnav button { white-space:nowrap; } .ep-glance { grid-template-columns:repeat(3,minmax(0,1fr)); } }
+@media (max-width:560px) { .ep-glance { grid-template-columns:repeat(2,minmax(0,1fr)); } .ep-kvr { grid-template-columns:minmax(90px,40%) minmax(0,1fr) 14px; padding:8px 12px; } }
+:root[data-theme="dark"] .ep-ring, :root[data-theme="dark"] .ep-rnav, :root[data-theme="dark"] .ep-g { border-color:#2a2f3a; } :root[data-theme="dark"] .ep-kvr { border-color:#232733; } :root[data-theme="dark"] .ep-kvr.can:hover { background:#1a2233; }
+.ep-funh { color:var(--muted,#8e8e93); font-size:12px; font-weight:600; } .ep-fun .ep-li { grid-template-columns:120px minmax(0,1fr) 130px 140px; }
+.ep-funr { cursor:pointer; } .ep-funr:hover { background:#f7f9ff; }
+.ep-cat { display:inline-block; font-size:12px; font-weight:600; background:#f2f2f7; border-radius:9px; padding:2px 9px; } .ep-win { display:inline-block; font-size:12px; font-weight:700; background:#fff4d6; color:#a06a00; border-radius:9px; padding:2px 9px; } .ep-win.s { background:#eef0f4; color:#3a3a3c; }
+
+/* v3.157.0: Playbook as a guide */
+.pb2 { display:grid; grid-template-columns:230px minmax(0,1fr); gap:20px; align-items:start; }
+.pb2-rail { position:sticky; top:8px; display:flex; flex-direction:column; gap:12px; }
+.pb2-cats { background:var(--surface,#fff); border:1px solid var(--border,#e7e9f1); border-radius:16px; padding:6px; display:flex; flex-direction:column; gap:2px; }
+.pb2-cats button { appearance:none; border:0; background:none; font:inherit; display:flex; align-items:center; gap:10px; padding:8px 10px; border-radius:10px; font-size:13.5px; font-weight:600; color:var(--ink,#111827); cursor:pointer; text-align:left; }
+.pb2-cats button:hover { background:#f5f7fb; } .pb2-cats button.on { background:#eaf3ff; color:#007aff; } .pb2-cats em { font-style:normal; font-size:12px; color:var(--muted,#8e8e93); font-weight:600; }
+.pb2-ic { flex:none; width:26px; height:26px; border-radius:8px; display:grid; place-items:center; font-size:13px; font-weight:800; }
+.pb2-last { font-size:12px; color:var(--muted,#8e8e93); margin:0 4px; }
+.pb2-top { display:flex; gap:10px; align-items:center; margin-bottom:16px; } .pb2-top .pb-search { flex:1; height:42px; font-size:14px; max-width:none !important; width:auto !important; }
+.pb2-pin { display:flex; gap:16px; align-items:center; background:linear-gradient(135deg,#007aff,#5856d6); color:#fff; border-radius:18px; padding:16px 20px; margin-bottom:6px; }
+.pb2-pinic { font-size:26px; } .pb2-pin b { font-size:16px; } .pb2-pinl { display:flex; flex-wrap:wrap; gap:6px; margin-top:6px; }
+.pb2-pinl button { appearance:none; border:0; font:inherit; font-size:12.5px; font-weight:600; color:#fff; background:rgba(255,255,255,.2); border-radius:9px; padding:4px 10px; cursor:pointer; } .pb2-pinl button:hover { background:rgba(255,255,255,.32); }
+.pb2-h { display:flex; align-items:center; gap:10px; margin:20px 0 10px; } .pb2-h b { font-size:17px; } .pb2-h em { font-style:normal; color:var(--muted,#8e8e93); font-size:13px; }
+.pb2-rt { display:flex; align-items:center; gap:8px; flex-wrap:wrap; } .pb2-rt > b { font-size:14.5px; }
+.pb2-tools { margin-left:auto; display:inline-flex; gap:2px; opacity:0; transition:opacity .12s; } :is(.pb2-rule,.pb2-st,.pb2-dd,.pb2-tip):hover .pb2-tools, .pb2-tools:focus-within { opacity:1; }
+@media (hover:none) { .pb2-tools { opacity:1; } }
+.pb2 .pb-body { font-size:13.5px; line-height:1.5; color:var(--ink-2,#3a3a3c); margin-top:5px; } .pb2 .pb-body > :first-child { margin-top:0; } .pb2 .pb-body > :last-child { margin-bottom:0; }
+.pb2-tags { display:flex; gap:6px; margin-top:8px; flex-wrap:wrap; } .pb2-tags:empty { display:none; }
+.pb2-rules { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
+.pb2-rule { background:var(--surface,#fff); border-radius:14px; padding:14px 16px; border:1px solid var(--border,#e7e9f1); border-left:4px solid #007aff; }
+.pb2-steps { background:var(--surface,#fff); border:1px solid var(--border,#e7e9f1); border-radius:16px; padding:16px 18px; }
+.pb2-st { display:grid; grid-template-columns:34px minmax(0,1fr); gap:12px; position:relative; padding-bottom:16px; } .pb2-st:last-child { padding-bottom:0; }
+.pb2-st:not(:last-child)::before { content:""; position:absolute; left:16px; top:34px; bottom:2px; width:2px; background:#e5e5ea; }
+.pb2-n { width:32px; height:32px; border-radius:50%; background:#34c759; color:#fff; display:grid; place-items:center; font-weight:800; font-size:14px; }
+.pb2-sb { padding-top:5px; min-width:0; }
+.pb2-dds { display:grid; grid-template-columns:1fr 1fr; gap:12px; } .pb2-dds.one { grid-template-columns:1fr; }
+.pb2-col { border-radius:16px; padding:14px 16px; } .pb2-col h4 { margin:0 0 4px; font-size:14.5px; display:flex; gap:8px; align-items:center; } .pb2-col h4 em { font-style:normal; font-size:12px; font-weight:600; opacity:.7; }
+.pb2-dos { background:#e8f8ee; } .pb2-dos h4, .pb2-dos .pb2-mk { color:#1f9d55; } .pb2-donts { background:#fdecec; } .pb2-donts h4, .pb2-donts .pb2-mk { color:#d93025; }
+.pb2-dd { background:var(--surface,#fff); border-radius:10px; padding:10px 12px; margin-top:8px; } .pb2-dd .pb2-rt > b { font-size:13.5px; } .pb2-mk { font-weight:800; }
+.pb2-tips { display:grid; grid-template-columns:repeat(auto-fill,minmax(260px,1fr)); gap:12px; } .pb2-tip { background:#fff8dc; border-radius:14px; padding:13px 15px; }
+.pb2-none { color:var(--muted,#8e8e93); font-size:13px; margin:4px 0; }
+.pb2-flash { box-shadow:0 0 0 3px rgba(0,122,255,.35) !important; transition:box-shadow .3s; }
+.pb2-start { background:var(--surface,#fff); border-radius:18px; padding:28px; text-align:center; } .pb2-start > b { font-size:17px; } .pb2-start > p { color:var(--muted,#8e8e93); margin:6px 0 16px; }
+.pb2-opts { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; text-align:left; }
+.pb2-opt { appearance:none; font:inherit; color:var(--ink,#111827); background:var(--surface,#fff); border:1.5px dashed #c7c7cc; border-radius:14px; padding:14px; cursor:pointer; display:flex; flex-direction:column; align-items:flex-start; gap:4px; text-align:left; }
+.pb2-opt:hover { border-color:#007aff; background:rgba(0,122,255,.03); } .pb2-opt b { font-size:14px; margin-top:6px; } .pb2-opt small { color:var(--muted,#8e8e93); font-size:12.5px; }
+@media (max-width:900px) { .pb2 { grid-template-columns:minmax(0,1fr); } .pb2-rail { position:static; } .pb2-cats { flex-direction:row; overflow-x:auto; scrollbar-width:none; } .pb2-cats button { white-space:nowrap; } .pb2-rules, .pb2-dds, .pb2-opts { grid-template-columns:minmax(0,1fr); } .pb2-last { display:none; } }
+:root[data-theme="dark"] .pb2-dos { background:#12321f; } :root[data-theme="dark"] .pb2-donts { background:#3a1717; } :root[data-theme="dark"] .pb2-tip { background:#3a3215; } :root[data-theme="dark"] .pb2-cats button.on { background:#16263f; }
 </style></head>
 
 
@@ -4039,7 +4156,7 @@ html[data-look] body.m-ios #pinnedHeader header.top #wnBtn#wnBtn { display:none 
       </aside>
     </div>
 
-    <div id="pageReports" hidden><div id="reportSticky"><div class="report-controls"><label for="reportGroup">Explore</label><select class="input" id="reportGroup"><option value="team" selected>Team composition</option><option value="growth">Tenure & growth</option><option value="location">Location & travel</option><option value="attendance">Attendance</option><option value="custom">📊 Custom dashboards</option></select><button class="btn mini rep-toggle" id="repTables" type="button" aria-pressed="false" title="Show every chart on this page as a table, or back">Show all as tables</button></div></div>      <section class="charts" id="charts" aria-label="Charts">
+    <div id="pageReports" hidden><div id="reportSticky"><div class="report-controls"><label for="reportGroup">Explore</label><select class="input" id="reportGroup"><option value="team" selected>Team composition</option><option value="growth">Tenure & growth</option><option value="location">Location & travel</option><option value="attendance">Attendance</option><option value="activities" id="optActivities" hidden>Activities</option><option value="custom">📊 Custom dashboards</option></select><button class="btn mini rep-toggle" id="repTables" type="button" aria-pressed="false" title="Show every chart on this page as a table, or back">Show all as tables</button></div></div>      <section class="charts" id="charts" aria-label="Charts">
         <div class="card chart" id="cardStatus"></div>
         <div class="card chart" id="cardTenure"></div>
         <div class="card chart" id="cardTrend"></div>
@@ -4148,7 +4265,13 @@ header h1{font-size:clamp(28px,4vw,40px)}
 .card{border:1px solid var(--line);border-radius:8px;padding:14px}
 .card h3{font-size:16px;margin-bottom:8px}
 .leg{display:grid;gap:4px}
-.under2{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:14px;margin-top:12px;align-items:start}
+.under2{display:grid;grid-template-columns:1fr;gap:14px;margin-top:12px;align-items:start}
+.podl{display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;border-radius:8px;background:var(--soft);color:var(--mute);font-size:11px;line-height:1.2;padding:2px}
+.podl b{color:var(--ink);font-size:12px}.podl small{font-size:9.5px}
+.d .sc{display:block;font-size:9.5px;opacity:.85;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.fpt{display:flex;align-items:center;gap:8px;margin:0 0 10px}.fpt h2{margin:0;font-size:22px;font-weight:750;outline:none;border-radius:8px;padding:2px 6px;margin-left:-6px}
+.fpt h2[contenteditable=true]:hover,.fpt h2[contenteditable=true]:focus{background:var(--soft)}.fpt small{color:var(--mute);font-size:12px}
+.mv{width:100%;border-collapse:collapse;font-size:13px}.mv th{text-align:left;color:var(--mute);font-size:11.5px;text-transform:uppercase;letter-spacing:.3px;padding:6px 8px;border-bottom:1px solid var(--line);background:transparent}.mv td{padding:7px 8px;border-bottom:1px solid var(--soft)}
 .legcard .leg{grid-template-columns:repeat(auto-fill,minmax(210px,1fr));column-gap:10px}
 @media(max-width:980px){.under2{grid-template-columns:1fr}}
 .leg button{display:grid;grid-template-columns:16px 1fr auto;gap:8px;align-items:center;text-align:left;min-height:34px;border:0;padding:2px 6px;font-weight:500}
@@ -4227,17 +4350,18 @@ body.ro .d[draggable]{cursor:default}
 <button id="undo" class="ro-hide" disabled>Undo</button>
 <span class="sp"></span><span id="saved" class="hint" style="margin:0;font-size:13px"></span>
 <div class="xm" id="xm"><button class="pri" id="xmBtn" aria-haspopup="menu" aria-expanded="false">Export ▾</button><div class="xm-menu" role="menu"><small>Name · Client · Sub client · Desk number</small><button id="xCopy" role="menuitem">📋 Copy</button><button id="xXls" role="menuitem">⬇️ Download Excel</button><button id="xPrint" role="menuitem">🖨️ Print</button><small>Full desk list (all columns)</small><button id="cp" role="menuitem">📋 Copy full desk list</button><button id="csv" role="menuitem">⬇️ Download full CSV</button></div></div>
-<button id="openSet" class="ro-hide">Seats per sub client</button>
+<button id="openSet" class="ro-hide" hidden style="display:none">Seats per sub client</button>
 </div>
+<div class="fpt"><h2 id="fpName" title="Click to rename the floor" spellcheck="false">Floor plan</h2><small id="fpNameHint">click the name to rename it</small></div>
 <div id="warn"></div>
 <div id="pickBar" style="display:none;padding:10px 14px;border-radius:6px;background:var(--ink);color:var(--bg);margin-bottom:10px;align-items:center;gap:12px;flex-wrap:wrap"><b style="flex:1">Click desks to keep them empty, click again to free them.</b><span id="pickCount"></span><button id="pickDone" class="pri">Done</button></div>
 <div class="main">
 <section>
 <div class="stage" id="stage"><div class="floor" id="floor"></div></div>
-<p class="hint" id="hint">You decide every seat: drag a type onto a desk to make a seat, a name from People onto a desk to seat that person, or a desk onto another to swap them. Click a desk to edit it. Zoom with − / + or Ctrl + scroll.</p>
+<p class="hint" id="hint">Drag a name from People onto any desk to seat them. Drag one desk onto another to swap them. Click a desk to change it. Zoom with − / + or Ctrl + scroll.</p>
 <div id="info"></div>
 <div class="under2"><div class="card legcard"><h3>Sub clients</h3><div class="leg" id="leg"></div></div>
-<div class="card"><h3>Desks used per pod</h3><div class="pods" id="pods"></div></div>
+<div class="card" hidden style="display:none"><h3>Desks used per pod</h3><div class="pods" id="pods"></div></div>
 <div class="card" id="unsCard" style="display:none"><h3 id="unsH">Pending to seat</h3><div class="uns" id="uns"></div></div>
 </div>
 </section>
@@ -4255,9 +4379,10 @@ body.ro .d[draggable]{cursor:default}
 <section id="cntSec" class="cnt2">
 <div class="card"><h3>Expected counts</h3><p class="hint" style="margin:0 0 8px">Paste one line per sub client: <b>Client, Sub client, Count</b> (tab or comma), straight from Excel. Saved to the deck.</p>
 <textarea id="expIn" spellcheck="false" placeholder="Employbridge&#9;North&#9;14&#10;Employbridge&#9;South Central&#9;12&#10;Matrix Resources&#9;Marketing&#9;1"></textarea>
-<div class="row" style="margin-top:8px"><button class="pri ro-hide" id="expGo">Compare with People</button><button id="expSeats" class="ro-hide">Use these as seats per sub client</button></div><div id="expMsg" class="hint" style="margin:6px 0 0"></div></div>
+<div class="row" style="margin-top:8px"><button class="pri ro-hide" id="expGo">Compare with People</button><button id="expSeats" class="ro-hide" hidden style="display:none">Use these as seats per sub client</button></div><div id="expMsg" class="hint" style="margin:6px 0 0"></div></div>
 <div class="card"><h3>Counts check</h3><p class="hint" style="margin:0 0 8px" id="cntSub">Expected (what you pasted) against People (who is in the deck now, by the Status filter above the map).</p><div id="cntChips" class="cnt-chips"></div><div id="cntTbl"></div></div>
 </section>
+<section id="mvSec" class="card" style="margin:0 0 16px"><div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><h3 style="margin:0">Desk changes</h3><span class="hint" id="mvSub" style="margin:0">Every time someone is given a desk, moved or taken off a desk.</span><span style="flex:1"></span><button id="mvCopy">📋 Copy</button><button id="mvXls">⬇️ Excel</button></div><div id="mvTbl" style="margin-top:8px;max-height:420px;overflow:auto"></div></section>
 <div id="veil"></div>
 <aside id="set" aria-label="Settings" aria-hidden="true">
 <div class="hd"><h2>Seats per sub client</h2><button id="closeSet" aria-label="Close settings">Close</button></div>
@@ -4313,15 +4438,18 @@ const TLPREF=[88,73,72,55,38,21,54,39,106,89,20,3];
 
 /* ---- floor geometry: same desk numbers as the floor ---- */
 const rg=(a,b)=>{const o=[];if(a<=b)for(let i=a;i<=b;i++)o.push(i);else for(let i=a;i>=b;i--)o.push(i);return o};
-const PODS=[["F","Entrance pod (89–106)",rg(98,106),rg(97,89)],["E","Pod 73–88",rg(80,88),[null,...rg(79,74),"P",73]],["D","Pod 55–72",rg(64,72),rg(63,55)],["C","Pod 39–54",["P",...rg(48,53),"P",54],rg(47,39)],["B","Pod 21–38",rg(30,38),rg(29,21)],["A","Pod 3–20",rg(12,20),rg(11,3)]];
-const cells=[],deskPod={},podName={T:"Top row (107–115)"},podDesks={T:[]};
-[...rg(107,111).map((n,i)=>[n,i+1]),[112,9],[113,10],[114,11],[115,12]].forEach(([n,x])=>{cells.push({n,x,y:1});deskPod[n]="T";podDesks.T.push(n)});
+const PODS=[["F","Pod F · desks 89–106",rg(98,106),rg(97,89)],["E","Pod E · desks 73–88",rg(80,88),[null,...rg(79,74),"P",73]],["D","Pod D · desks 55–72",rg(64,72),rg(63,55)],["C","Pod C · desks 39–54",["P",...rg(48,53),"P",54],rg(47,39)],["B","Pod B · desks 21–38",rg(30,38),rg(29,21)],["A","Pod A · desks 3–20",rg(12,20),rg(11,3)]];
+const cells=[],deskPod={},podName={T:"Top row · desks 107–115",G:"Entrance desks 116–117"},podDesks={T:[],G:[]},podRows={};
+/* column 1 holds the pod labels; desks start in column 2; passage 12, entrance 13, desks 116–117 to its right */
+[...rg(107,111).map((n,i)=>[n,i+2]),[112,10],[113,11],[114,12],[115,13]].forEach(([n,x])=>{cells.push({n,x,y:1});deskPod[n]="T";podDesks.T.push(n)});
+[[116,14],[117,15]].forEach(([n,x])=>{cells.push({n,x,y:3});deskPod[n]="G";podDesks.G.push(n)});
 const rowsT=["46px","12px"];let y=3;const ORDER=[];
 PODS.forEach(([k,nm,t,b],i)=>{podName[k]=nm;podDesks[k]=[];
- [t,b].forEach((r,ri)=>r.forEach((n,j)=>{if(n===null)return;cells.push({n,x:j+1,y:y+ri});if(n!=="P"){deskPod[n]=k;podDesks[k].push(n)}}));
+ podRows[k]=y;[t,b].forEach((r,ri)=>r.forEach((n,j)=>{if(n===null)return;cells.push({n,x:j+2,y:y+ri});if(n!=="P"){deskPod[n]=k;podDesks[k].push(n)}}));
  for(let c=8;c>=0;c--)[t[c],b[c]].forEach(n=>{if(typeof n==="number")ORDER.push(n)});
  rowsT.push("46px","46px");y+=2;if(i<PODS.length-1){rowsT.push("12px");y++}});
-ORDER.push(...rg(107,115));
+ORDER.push(...rg(107,117));
+const NDESK=cells.filter(c=>typeof c.n==="number").length;
 const lastY=y-1;
 
 /* ---- state ---- */
@@ -4334,9 +4462,10 @@ const norm0=st=>{if(!st||typeof st!=="object"||!Array.isArray(st.cats))st=blank(
 if(!S){S={cats:[],layout:{},res:[],keep:true,pin:{},label:"name",tlx:{},expected:""}}   /* nothing saved yet: every desk starts empty */
 S=norm0(S);RES=S.res;
 const CAN=!!B.canEdit();if(!CAN)document.body.classList.add("ro");
+let PIN0=null;
 let saveT=null;
-function save(){if(!CAN)return;S.savedAt=Date.now();clearTimeout(saveT);$("saved")&&($("saved").textContent="Saving…");
- saveT=setTimeout(async()=>{const o={cats:S.cats,keep:S.keep,pin:S.pin,res:S.res,layout:S.layout,label:S.label,tlx:S.tlx,expected:S.expected||"",savedAt:S.savedAt};try{await B.save(o);storeOK=true;lastSaved=new Date()}catch(e){storeOK=false;B.toast&&B.toast("Floor plan not saved: "+e.message,true)}showSaved()},600)}
+function save(){if(!CAN)return;try{logMoves()}catch(e){}S.savedAt=Date.now();clearTimeout(saveT);$("saved")&&($("saved").textContent="Saving…");
+ saveT=setTimeout(async()=>{const o={cats:S.cats,keep:S.keep,pin:S.pin,res:S.res,layout:S.layout,label:S.label,tlx:S.tlx,expected:S.expected||"",title:S.title||"",moves:S.moves||[],savedAt:S.savedAt};try{await B.save(o);storeOK=true;lastSaved=new Date()}catch(e){storeOK=false;B.toast&&B.toast("Floor plan not saved: "+e.message,true)}showSaved()},600)}
 function showSaved(){const el=document.getElementById("saved");if(!el)return;
  if(!CAN){el.textContent="View only";return}
  if(!storeOK){el.innerHTML='<span style="color:#b91c1c">Not saved: check the connection and try again.</span>';return}
@@ -4387,7 +4516,7 @@ function seatPeople(at){
  OCC=occ;UNS=S.emps.filter(e=>!seated.has(e.u));
 }
 function render(){
- syncPeople();R=allocate();setTimeout(()=>{try{drawCounts()}catch(e){}},0);const {at}=R;seatPeople(at);
+ syncPeople();if(!PIN0)PIN0={...(S.pin||{})};R=allocate();setTimeout(()=>{try{drawCounts();drawMoves();drawTitle()}catch(e){}},0);const {at}=R;seatPeople(at);
  const q=$("q").value.trim().toLowerCase();
  let h="";
  for(const c of cells){
@@ -4399,11 +4528,12 @@ function render(){
   if(q){const p=OCC[c.n];const m=String(c.n)===q||(a&&a.c.name.toLowerCase().includes(q))||(p&&(p.name.toLowerCase().includes(q)||String(p.ps||"").toLowerCase().includes(q)||String(p.client||"").toLowerCase().includes(q)||(p.tl&&(q==="tl"||q==="team lead"))));hit=m;if(!m)dim=true}
   const cls=`d${a?"":" free"}${(!a||picking)&&res&&(S.keep||picking)?" res":""}${dim?" dim":""}${hit?" hit":""}`;
   const st=a?`;--c:${a.c.color};--f:${fg(a.c.color)}`:"";
-  const p=OCC[c.n];const lab=a?(S.label==="type"||!p?a.c.name:S.label==="ps"?(p.ps||p.name):p.name):"";h+=`<div class="${cls}" style="${g}${st}" data-n="${c.n}"${a&&CAN?' draggable="true"':""} title="Desk ${c.n}${a?" · "+esc(a.c.name):""}${p?" · "+esc(p.name)+(p.ps&&p.ps!==p.name?" ("+esc(p.ps)+")":"")+(p.tl?" · Team Lead":""):""}"><span class="n">${c.n}</span>${a?`<span class="t">${esc(lab)}</span>`:""}${(a&&a.es)||(p&&p.tl)?`<span class="bdg">${p&&p.tl?'<span class="tlb">TL</span>':""}${a&&a.es?'<span class="es">ES</span>':""}</span>`:""}</div>`;
+  const p=OCC[c.n];const lab=a?(S.label==="type"||!p?a.c.name:S.label==="ps"?(p.ps||p.name):p.name):"";h+=`<div class="${cls}" style="${g}${st}" data-n="${c.n}"${a&&CAN?' draggable="true"':""} title="Desk ${c.n}${a?" · "+esc(a.c.name):""}${p?" · "+esc(p.name)+(p.ps&&p.ps!==p.name?" ("+esc(p.ps)+")":"")+(p.tl?" · Team Lead":""):""}"><span class="n">${c.n}</span>${a?`<span class="t">${esc(lab)}</span>${p&&S.label!=="type"?`<span class="sc">${esc(a.c.name)}</span>`:""}`:""}${(a&&a.es)||(p&&p.tl)?`<span class="bdg">${p&&p.tl?'<span class="tlb">TL</span>':""}${a&&a.es?'<span class="es">ES</span>':""}</span>`:""}</div>`;
  }
- h+=`<div class="pas" style="grid-row:3 / ${lastY+1};grid-column:11">Passage</div><div class="ent" style="grid-row:3;grid-column:12">Entrance</div>`;
+ h+=`<div class="pas" style="grid-row:3 / ${lastY+1};grid-column:12">Passage</div><div class="ent" style="grid-row:3;grid-column:13">Entrance</div>`;
+ h+=`<div class="podl" style="grid-row:1;grid-column:1" title="${esc(podName.T)}">Top</div>`+PODS.map(([k])=>`<div class="podl" style="grid-row:${podRows[k]} / ${podRows[k]+2};grid-column:1" title="${esc(podName[k])}"><b>Pod ${k}</b><small>${esc(podName[k].replace(/^Pod . · desks /,""))}</small></div>`).join("");
  floor.style.gridTemplateRows=rowsT.join(" ");
- floor.style.gridTemplateColumns="repeat(10,minmax(0,1fr)) minmax(0,.7fr) minmax(0,1fr)";
+ floor.style.gridTemplateColumns="minmax(0,.55fr) repeat(10,minmax(0,1fr)) minmax(0,.7fr) repeat(3,minmax(0,1fr))";
  floor.innerHTML=h;
 
  const seated=Object.keys(at).length,es=Object.values(at).filter(a=>a.es).length;
@@ -4412,16 +4542,16 @@ function render(){
  const placed=c=>by.get(c)?.d.length||0;
  const short=S.cats.filter(c=>c.n>placed(c)).map(c=>[c,c.n-placed(c)]);const toPlace=short.reduce((t,x)=>t+x[1],0);
  const open=S.emps.length?Math.max(0,seated-Object.keys(OCC).length):0;
- const K=[...(S.emps.length?[["People pending",UNS.length,UNS.length>0]]:[]),["Seats to place",toPlace,toPlace>0],...(S.emps.length?[["Seats without a name",open]]:[]),...(S.emps.some(e=>e.tl)?[["Team Leads marked",S.emps.filter(e=>e.tl).length]]:[]),["Seats placed",seated],["Desks free",113-seated],["Pods in use (AC on)",podsUsed+" of 7"],["Spanish-speaking seats",es]];
+ const K=[...(S.emps.length?[["People pending",UNS.length,UNS.length>0]]:[]),["Seats to place",toPlace,toPlace>0],...(S.emps.length?[["Seats without a name",open]]:[]),...(S.emps.some(e=>e.tl)?[["Team Leads marked",S.emps.filter(e=>e.tl).length]]:[]),["Seats placed",seated],["Desks free",NDESK-seated],["Pods in use (AC on)",podsUsed+" of 7"],["Spanish-speaking seats",es]];
  $("kpis").innerHTML=K.map(([l,v,hl])=>`<div${hl?' class="hl"':""}><b>${v}</b>${l}</div>`).join("");
  const w=$("warn");w.className="";
  const onRes=Object.keys(at).filter(n=>RES.includes(+n));
  const msgs=[];
- if(toPlace)msgs.push(`${toPlace} ${toPlace===1?"seat":"seats"} still to place: ${short.map(([c,k])=>esc(c.name)+" "+k).join(", ")}. Drag a type from the list onto a desk.`);
+ if(false&&toPlace)msgs.push(`${toPlace} ${toPlace===1?"seat":"seats"} still to place: ${short.map(([c,k])=>esc(c.name)+" "+k).join(", ")}. Drag a type from the list onto a desk.`);
  if(onRes.length)msgs.push(`${onRes.length} ${onRes.length===1?"seat is":"seats are"} on desks marked to keep empty (${rangeTxt(onRes.map(Number))}).`);
  if(!S.cats.length&&!Object.keys(S.layout).length)msgs.push("The floor is empty. Open Settings to paste your types and counts and your people list, then drag types and names onto desks. Or press “Load the agreed plan” in Settings.");
  if(msgs.length){w.className="on";w.innerHTML=msgs.join("<br>")}
- $("leg").innerHTML=S.cats.filter(c=>c.n>0||placed(c)>0||S.emps.some(e=>e.match&&norm(e.type)===norm(c.name))).map(c=>`<button data-i="${S.cats.indexOf(c)}" aria-pressed="${focusCat===c}" draggable="${CAN}" title="Click to highlight; drag onto a desk to make it a ${esc(c.name)} seat"><span class="sw" style="background:${c.color}"></span><span>${esc(c.name)}</span><b${placed(c)<c.n?' style="color:#c2410c"':""}>${placed(c)}/${c.n}</b></button>`).join("")+(CAN?`<button data-i="-1" aria-pressed="false" draggable="true" title="Drag onto a desk to empty it"><span class="sw" style="background:var(--bg);border:1px solid var(--line)"></span><span>Empty desk</span><b>${113-seated}</b></button>`:"");
+ $("leg").innerHTML=S.cats.filter(c=>c.n>0||placed(c)>0||S.emps.some(e=>e.match&&norm(e.type)===norm(c.name))).map(c=>`<button data-i="${S.cats.indexOf(c)}" aria-pressed="${focusCat===c}" draggable="${CAN}" title="Click to highlight; drag onto a desk to make it a ${esc(c.name)} seat"><span class="sw" style="background:${c.color}"></span><span>${esc(c.name)}</span><b${placed(c)<c.n?' style="color:#c2410c"':""}>${placed(c)}/${c.n}</b></button>`).join("")+(CAN?`<button data-i="-1" aria-pressed="false" draggable="true" title="Drag onto a desk to empty it"><span class="sw" style="background:var(--bg);border:1px solid var(--line)"></span><span>Empty desk</span><b>${NDESK-seated}</b></button>`:"");
  $("pods").innerHTML=["F","E","D","C","B","A","T"].map(k=>{const u=podDesks[k].filter(n=>at[n]).length,t=podDesks[k].length;return `<div><span>${podName[k]}</span><i><b style="width:${u/t*100}%"></b></i><span>${u}/${t}</span></div>`}).join("");
  $("tb").innerHTML=S.cats.filter(c=>c.n>0||by.get(c)).map(c=>{const v=by.get(c)||{d:[],es:[]};const pods=[...new Set(v.d.map(n=>podName[deskPod[n]]))].join(", ");return `<tr><td><span class="sw" style="background:${c.color};vertical-align:-3px;margin-right:8px"></span><b>${esc(c.name)}</b></td><td>${v.d.length} of ${c.n}${v.d.length<c.n?` <small style="color:#b91c1c">(${c.n-v.d.length} to place)</small>`:""}</td><td>${rangeTxt(v.d)}</td><td>${rangeTxt(v.es)}</td><td>${pods}</td></tr>`}).join("");
  const UNSM=UNS.filter(e=>e.match);$("unsCard").style.display="none";$("unsH").textContent=`Pending to seat (${UNSM.length})`;
@@ -4438,7 +4568,7 @@ function render(){
 
 /* ---- 3D ---- */
 let zoom=1,px=0,py=0;
-const HINT2="You decide every seat: drag a type onto a desk to make a seat, a name from People onto a desk to seat that person, or a desk onto another to swap them. Click a desk to edit it. Zoom with − / + or Ctrl + scroll.";
+const HINT2="Drag a name from People onto any desk to seat them. Drag one desk onto another to swap them. Click a desk to change it. Zoom with − / + or Ctrl + scroll.";
 const HINT3="Edit here just like the 2D map: drag desks, names and types onto desks, or click a desk to edit it. To turn the floor, drag an empty spot or use ⟲ ⟳ ▲ ▼; Shift + drag moves it, scroll zooms.";
 function fit(){
  const st=$("stage");
@@ -4511,7 +4641,7 @@ floor.addEventListener("click",e=>{if(drag&&drag.moved)return;const d=e.target.c
 $("leg").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const i=+b.dataset.i;const c=i<0?null:S.cats[i];focusCat=focusCat===c?null:c;render()});
 $("q").addEventListener("input",render);
 
-const rows=()=>{const o=[["Desk","Name","Pseudo name","Client","Sub client","Team Lead","Pod","Language","Status"]];for(let n=3;n<=115;n++){const a=R.at[n],p=OCC[n];o.push([n,p?p.name:"",p?p.ps||"":"",p?p.client||"":"",a?a.c.name:"",p&&p.tl?"Yes":"",podName[deskPod[n]],a?(a.es?"Spanish":"English"):"",a?(p?"Assigned":"Open seat"):(RES.includes(n)?"Kept vacant":"Unused")])}for(const e of UNS.filter(x=>x.match))o.push(["Not seated",e.name,e.ps||"",e.client||"",e.type,e.tl?"Yes":"","","",""]);return o};
+const rows=()=>{const o=[["Desk","Name","Pseudo name","Client","Sub client","Team Lead","Pod","Language","Status"]];for(let n=3;n<=117;n++){const a=R.at[n],p=OCC[n];o.push([n,p?p.name:"",p?p.ps||"":"",p?p.client||"":"",a?a.c.name:"",p&&p.tl?"Yes":"",podName[deskPod[n]],a?(a.es?"Spanish":"English"):"",a?(p?"Assigned":"Open seat"):(RES.includes(n)?"Kept vacant":"Unused")])}for(const e of UNS.filter(x=>x.match))o.push(["Not seated",e.name,e.ps||"",e.client||"",e.type,e.tl?"Yes":"","","",""]);return o};
 /* Export: Emp code, Emp name, Desk number */
 const slim=()=>{const ps=S.label==="ps",o=[[ps?"Pseudo name":"Name","Client","Sub client","Desk number"]];Object.entries(OCC).sort((x,y)=>x[0]-y[0]).forEach(([n,e])=>o.push([ps?(e.ps||e.name):e.name,e.client||"",e.type,+n]));return o};
 const copyT=async t=>{try{await navigator.clipboard.writeText(t)}catch(e){const ta=document.createElement("textarea");ta.value=t;document.body.appendChild(ta);ta.select();try{document.execCommand("copy")}catch(_){}ta.remove()}};
@@ -4534,8 +4664,8 @@ function drawCats(){
  $("cats").innerHTML=S.cats.map((c,i)=>`<div class="cat" data-i="${i}"><input type="color" value="${c.color}" data-k="color" aria-label="Colour for ${esc(c.name)}"><input type="text" value="${esc(c.name)}" data-k="name" aria-label="Type name"><input type="number" min="0" max="113" value="${c.n}" data-k="n" aria-label="Seats for ${esc(c.name)}"><input type="number" min="0" max="113" value="${c.es}" data-k="es" aria-label="Spanish seats for ${esc(c.name)}"><button data-a="up" aria-label="Move up">↑</button><button data-a="dn" aria-label="Move down">↓</button><button data-a="del" aria-label="Remove ${esc(c.name)}">✕</button></div>`).join("");
  cap();
 }
-function cap(){const need=S.cats.reduce((t,c)=>t+(c.n|0),0),avail=113-(S.keep?RES.length:0);
- const pl=Object.keys(S.layout).length;$("cap").innerHTML=`<b>${need}</b> seats required · <b>${pl}</b> placed · <b>${avail}</b> desks available${S.keep?` (113 minus ${RES.length} kept empty)`:""} · ${need<=avail?`<span style="color:#00875a">${avail-need} spare</span>`:`<span style="color:#b91c1c">${need-avail} short</span>`}`}
+function cap(){const need=S.cats.reduce((t,c)=>t+(c.n|0),0),avail=NDESK-(S.keep?RES.length:0);
+ const pl=Object.keys(S.layout).length;$("cap").innerHTML=`<b>${need}</b> seats required · <b>${pl}</b> placed · <b>${avail}</b> desks available${S.keep?` (${NDESK} minus ${RES.length} kept empty)`:""} · ${need<=avail?`<span style="color:#00875a">${avail-need} spare</span>`:`<span style="color:#b91c1c">${need-avail} short</span>`}`}
 $("cats").addEventListener("input",e=>{const r=e.target.closest(".cat");if(!r)return;const c=S.cats[+r.dataset.i],k=e.target.dataset.k;
  if(k==="n"||k==="es"){c[k]=Math.max(0,parseInt(e.target.value,10)||0)}
  else if(k==="name"){const old=norm(c.name),nv=e.target.value;for(const v of Object.values(S.layout))if(v&&norm(v.t)===old)v.t=nv;for(const em of S.emps)if(norm(em.type)===old)em.type=nv;c.name=nv}
@@ -4695,9 +4825,23 @@ $("expGo").addEventListener("click",()=>{S.expected=$("expIn").value;save();draw
 $("expSeats").addEventListener("click",()=>{if(!CAN)return;const exp=parseExp($("expIn").value);if(!exp.length){$("expMsg").textContent="Paste your counts first.";return}snap();const tot={};for(const x of exp)tot[nk(x.sub)]=(tot[nk(x.sub)]||{name:x.sub,n:0}),tot[nk(x.sub)].n+=x.n;
  for(const v of Object.values(tot)){let c=S.cats.find(k=>nk(k.name)===nk(v.name));if(!c){c={name:v.name,n:0,es:0,color:PAL.find(q=>!S.cats.some(k=>k.color===q))||"#666666"};S.cats.push(c)}c.n=v.n;c.es=Math.min(c.es,c.n)}
  S.expected=$("expIn").value;save();drawCats();render();$("expMsg").textContent=`Seats set for ${Object.keys(tot).length} sub clients.`});
-window.__floorRender=()=>{try{const L0=B.load();if(L0)S=norm0(Object.assign(L0,{emps:[]}));RES=S.res;$("resIn").value=resText();$("keep").checked=S.keep}catch(e){}render();showSaved()};
+/* floor name */
+(()=>{const el=$("fpName");if(!el)return;el.contentEditable=CAN?"true":"false";if(!CAN)$("fpNameHint").textContent="";
+ el.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();el.blur()}});
+ el.addEventListener("blur",()=>{const v=el.textContent.trim().slice(0,80)||"Floor plan";el.textContent=v;if(CAN&&v!==(S.title||"Floor plan")){S.title=v;save()}})})();
+function drawTitle(){const el=$("fpName");if(el&&document.activeElement!==el)el.textContent=S.title||"Floor plan"}
+/* desk changes: old desk → new desk, who did it and when */
+function logMoves(){if(!CAN)return;const now=S.pin||{};if(!PIN0){PIN0={...now};return}const keys=new Set([...Object.keys(PIN0),...Object.keys(now)]),add=[];
+ for(const u of keys){const a=PIN0[u]??null,b=now[u]??null;if(a===b)continue;const e=S.emps.find(x=>x.u===u);add.push({at:Date.now(),u,name:e?e.name:u.replace(/^(id|nm)_/,""),sub:e?e.type:"",from:a,to:b,by:B.user?B.user():""})}
+ if(add.length){S.moves=(S.moves||[]).concat(add).slice(-2000)}PIN0={...now}}
+const mvRows=()=>[["When","Name","Sub client","Old desk","New desk","Changed by"]].concat((S.moves||[]).slice().reverse().map(m=>[new Date(m.at).toLocaleString([], {month:"short",day:"numeric",year:"numeric",hour:"2-digit",minute:"2-digit"}),m.name,m.sub||"",m.from==null?"—":m.from,m.to==null?"Taken off":m.to,m.by||""]));
+function drawMoves(){const box=$("mvTbl");if(!box)return;const r=mvRows();
+ box.innerHTML=r.length>1?`<table class="mv"><thead><tr>${r[0].map(x=>`<th>${esc(x)}</th>`).join("")}</tr></thead><tbody>${r.slice(1,301).map(x=>`<tr>${x.map((v,i)=>`<td${i===3||i===4?' style="font-weight:700"':""}>${esc(v)}</td>`).join("")}</tr>`).join("")}</tbody></table>${r.length>301?`<p class="hint">Showing the latest 300 of ${r.length-1}. Copy or Excel has them all.</p>`:""}`:'<p class="hint">No desk changes yet. From now on, every time you give someone a desk, move them or take them off a desk, it is listed here.</p>'}
+$("mvCopy").addEventListener("click",async()=>{await copyT(mvRows().map(r=>r.join("\t")).join("\n"));B.toast&&B.toast("Desk changes copied.")});
+$("mvXls").addEventListener("click",()=>B.excel(mvRows(),"Desk changes","floor-desk-changes"));
+window.__floorRender=()=>{try{const L0=B.load();if(L0){S=norm0(Object.assign(L0,{emps:[]}));PIN0={...(S.pin||{})}}RES=S.res;$("resIn").value=resText();$("keep").checked=S.keep}catch(e){}render();showSaved()};
 window.__floorRefresh=()=>render();
-window.__floorGo=k=>{if(k==="counts"){const t=document.getElementById("cntSec");B.scrollTo&&B.scrollTo(t.getBoundingClientRect().top)}else if(k==="list"){const t=$("dbt");(document.getElementById("empSec").style.display!=="none"?document.getElementById("empSec"):t).scrollIntoView({behavior:"smooth"});B.scrollTo&&B.scrollTo((document.getElementById("empSec").style.display!=="none"?document.getElementById("empSec"):t).getBoundingClientRect().top)}else if(k==="seats"){openSet(true)}else{B.scrollTo&&B.scrollTo(0)}};
+window.__floorGo=k=>{if(k==="moves"){const t=document.getElementById("mvSec");B.scrollTo&&B.scrollTo(t.getBoundingClientRect().top)}else if(k==="counts"){const t=document.getElementById("cntSec");B.scrollTo&&B.scrollTo(t.getBoundingClientRect().top)}else if(k==="list"){const t=$("dbt");(document.getElementById("empSec").style.display!=="none"?document.getElementById("empSec"):t).scrollIntoView({behavior:"smooth"});B.scrollTo&&B.scrollTo((document.getElementById("empSec").style.display!=="none"?document.getElementById("empSec"):t).getBoundingClientRect().top)}else if(k==="seats"){openSet(true)}else{B.scrollTo&&B.scrollTo(0)}};
 /* the right-hand column (People first) follows the screen while the page scrolls, so names are always next to the desks */
 window.__floorVP=(top,h)=>{const side=document.querySelector(".side");if(!side)return;const lay=side.parentElement,max=Math.max(0,lay.offsetHeight-side.offsetHeight);
  if(window.innerWidth<981){side.style.transform="";return}
@@ -4719,6 +4863,7 @@ new ResizeObserver(()=>B.height(document.documentElement.scrollHeight)).observe(
           <button class="btn" id="btnFill" title="Fill or correct one field for many people in one table, then save once">Fill in bulk</button>
           <button class="btn" id="btnXlUpdate" type="button" title="Upload an Excel file with Emp numbers and fields; review the changes before they are saved">Update from Excel…</button>
           <button class="btn" id="btnAddField" type="button" hidden title="Add a new field (a new Excel column) or delete one">Add or delete fields</button></div></details>
+          <button class="btn" id="btnCopyTbl" type="button" title="Copies the rows and columns you see now (with your filters), ready to paste into Excel or an email">⧉ Copy table</button>
           <span class="bd-addgrp"><button class="btn primary" id="btnAdd">+ Add employee</button><button class="btn primary" id="btnAddMore" type="button" aria-label="More ways to add employees" title="Import many from Excel">▾</button></span>
         </div>
         <div class="tools row2">
@@ -7014,8 +7159,8 @@ window.PERM = {
   canPsnEdit() { if (!this.online()) return true; const u = CLOUD.user(); return u.role === 'superadmin' || !!(u.permissions && u.permissions._psnEdit); },
   canBkRevenue() { if (!this.online()) return true; const u = CLOUD.user(); return u.role === 'superadmin' || !!(u.permissions && u.permissions._bkReport && u.permissions._bkRevenue); },
   /* v3.153.0: Floor plan: the super admin, and only the people they give View or Edit */
-  canFloor() { if (!this.online()) return true; const u = CLOUD.user(); return u.role === 'superadmin' || !!(u.permissions && (u.permissions._floor || u.permissions._floorEdit)); },
-  canFloorEdit() { if (!this.online()) return true; const u = CLOUD.user(); return u.role === 'superadmin' || !!(u.permissions && u.permissions._floorEdit); },
+  canFloor() { if (!this.online()) return true; const u = CLOUD.user(); if (!u) return false; return u.role === 'superadmin' || !!(u.permissions && (u.permissions._floor || u.permissions._floorEdit)); },
+  canFloorEdit() { if (!this.online()) return true; const u = CLOUD.user(); if (!u) return false; return u.role === 'superadmin' || !!(u.permissions && u.permissions._floorEdit); },
   canView(view) { return view === 'settings' || (view === 'floor' ? this.canFloor() : view === 'backups' ? (this.canBkReport() || this.canPsn()) : view === 'attendance' ? (this.can('page.attendance') || this.canBkReport()) : this.can(PAGE_OF[view] || 'page.overview')); },
   firstView() { return Object.keys(PAGE_OF).find(v => this.canView(v)) || 'summary'; },
   /* v3.20: user groups. People in the same group see each other's attendance requests and request notifications.
@@ -14050,7 +14195,7 @@ async function poll() {
 }
 
 /* ============================== filtering ============================== */
-const APP = { title: "Blasters Deck", version: "3.154.1", released: "2026-12-12" };
+const APP = { title: "Blasters Deck", version: "3.157.0", released: "2026-12-12" };
 const BASE_DIMS = { status: "status_column", desig: "designation_column", client: "client_column", mode: "mode_column" };
 const STANDARD_STATUSES = ["Active", "Manager", "OJT", "Bench", "New", "Projected", "Left", "Moved"];
 const TILE_ORDER = ["Active", "Manager", "OJT", "Bench", "New", "Projected"];
@@ -15157,7 +15302,7 @@ function renderCharts() {
   if ($("#reportGroup").value === "backups" && !okBk) $("#reportGroup").value = "team";
   /* v3.85.0: Planner and Activities reports */
   { const op = $("#optPlanner"), oa = $("#optActivities"); if (op) op.hidden = !(window.PERM && PERM.online() && PERM.canView('planner')); if (oa) oa.hidden = !(window.PERM && PERM.online() && PERM.canView('activities'));
-    const v0 = $("#reportGroup").value; if (["planner", "activities", "backups"].includes(v0) || !v0) $("#reportGroup").value = "team"; }   /* v3.97.3: those reports live in Planner, Activities and Backups */
+    const v0 = $("#reportGroup").value; if (["planner", "backups"].includes(v0) || (v0 === "activities" && oa && oa.hidden) || !v0) $("#reportGroup").value = "team"; }   /* v3.97.3: those reports live in Planner, Activities and Backups */
   { const ext = $("#extReport"), v1 = $("#reportGroup").value; if (ext) { ext.hidden = v1 !== "planner" && v1 !== "activities";
     if (!ext.hidden) { $("#charts").hidden = true; const cd = $("#customDash"); if (cd) cd.hidden = true; const bw0 = $("#bkReportsWrap"); if (bw0) bw0.hidden = true; const aw = $("#attReportsWrap"); if (aw) aw.hidden = true; const rt0 = $("#repTables"); if (rt0) rt0.hidden = true;
       if (v1 === "planner") window.renderPlannerReport?.(ext); else window.renderActivityReport?.(ext); return; } } }
@@ -16280,6 +16425,18 @@ async function fillSave() {
 }
 $("#btnPseudo").addEventListener("click", () => { window.__bkTab = "psn"; setView("backups"); });   /* v3.97.3: one place for pseudo names (Backups) */
 $("#btnXlUpdate").addEventListener("click", () => { document.getElementById("empMore")?.removeAttribute("open"); window.openExcelUpdate?.(); });
+/* v3.157.0: ⧉ Copy table: every row that matches the filters, the columns shown, as a table for Excel or an email */
+$("#btnCopyTbl").addEventListener("click", async () => {
+  const all = ALLCOLS(), cols = state.visible.map(k => all.find(c => c.key === k)).filter(Boolean), rows = sortedRows(tableRows(null));
+  const cell = (row, tc) => { try { if (PHONE.locked(tc.key, row.id) && PHONE.envOf(row.id, tc.key).has !== false) return '🔒 Private'; } catch { } try { return String(cellNode(row, tc).textContent || '').replace(/\s+/g, ' ').trim(); } catch { return ''; } };
+  const data = rows.map(r => cols.map(tc => cell(r, tc))), head = cols.map(tc => tc.label);
+  const tsv = [head, ...data].map(r => r.map(c => String(c).replace(/\t/g, ' ')).join('\t')).join('\n');
+  const esc = t => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;');
+  const html = '<table border="1" style="border-collapse:collapse;font-family:Arial;font-size:12px"><tr>' + head.map(x => '<th style="background:#f2f2f7;padding:4px 8px;text-align:left">' + esc(x) + '</th>').join('') + '</tr>' + data.map(r => '<tr>' + r.map(c => '<td style="padding:4px 8px">' + esc(c) + '</td>').join('') + '</tr>').join('') + '</table>';
+  try { if (window.ClipboardItem && navigator.clipboard.write) await navigator.clipboard.write([new ClipboardItem({ 'text/plain': new Blob([tsv], { type: 'text/plain' }), 'text/html': new Blob([html], { type: 'text/html' }) })]); else await navigator.clipboard.writeText(tsv);
+    toast('Copied ' + fmtN(rows.length) + (rows.length === 1 ? ' person' : ' people') + ' · ' + cols.length + ' columns. Paste it into Excel or an email.'); }
+  catch { try { await navigator.clipboard.writeText(tsv); toast('Copied ' + fmtN(rows.length) + ' people · ' + cols.length + ' columns.'); } catch { toast('Copy did not work in this browser.', true); } }
+});
 $("#btnFill").addEventListener("click", () => {
   const ids = sortedRows(tableRows(null)).map(r => r.id);
   openFill({ ids, idsLabel: "the Employees table (with its current filters)", mode: "all" });
@@ -16719,6 +16876,23 @@ async function tickGoogleDistance() {
   }catch(e){GD.error=/fetch|network|abort/i.test(e.message+' '+e.name)?'Cannot reach the location service. Check your internet connection and click Calculate to retry.':e.message;GD.paused=true;}
   finally{GD.busy=false;}
 }
+/* v3.157.0: one person's distance, from the profile (📍 Calculate). Returns { km, from } or throws a plain message. */
+window.tdDistanceFor = async (row, areaOverride) => {
+  if (!GD.config) { try { await initGoogleDistance(); } catch { } }
+  const cfg = GD.config || {}, sch = state.schema || {};
+  const colA = [cfg.addressColumn, sch.current_area_column, (state.cols.find(c => /^(current|present|residential)[ _]*(address|area)$/i.test(c.name)) || {}).name, (state.cols.find(c => /area|address/i.test(c.name) && !/distance/i.test(c.name)) || {}).name].find(n => n && state.idx[n] != null);
+  const area = String(areaOverride != null ? areaOverride : (colA ? g(row, colA) : '') || '').trim();
+  if (!area) throw new Error('Add the current area or address first, then calculate.');
+  let cache = {}; try { cache = JSON.parse(await BE.readData('approx-location-cache.json') || '{}'); } catch { }
+  GD.queries = 0;
+  const officeQ = cfg.office || 'Indraprasth Business Park, Makarba, Ahmedabad, Gujarat, India', city = cfg.city ?? 'Ahmedabad, Gujarat, India';
+  let office = await approximateLocation(officeQ, cache); if (!office) office = await approximateLocation('Makarba, Ahmedabad, Gujarat, India', cache);
+  if (!office) throw new Error('The office location could not be found on the map.');
+  let point = await approximateLocation(area + (city ? ', ' + city : ''), cache); if (!point && city) point = await approximateLocation(area, cache);
+  if (!point) throw new Error('“' + area + '” could not be found on the map. Check the spelling, or type the distance.');
+  const km = approximateKm(office, point); if (km > 300) throw new Error('“' + area + '” matched a place ' + km + ' km away, which looks wrong. Type the distance instead.');
+  return { km, from: point.label || area };
+};
 function openDistanceTool(){
   if(employeePending){toast('Wait for the employee changes to save first.',true);return;}
   const cfg=GD.config || {};
@@ -17027,6 +17201,7 @@ async function openPseudoNames(focusId, host) {   /* v3.81.0: host = draw inside
   }
   const admin = psnIsAdmin();
   let hist = null, q = "", tab = "current", editing = null, editMeta = null, busy = false, filter = "all", client = "all", sub = "all";
+  const H = { show: "all", range: "all", closed: new Set() };   /* v3.156.0: history filters */
   /* v3.85.1: a pseudo name's sub client: the one set for it, or else its recruiter's */
   const scOf = r => { try { return state.schema.subclient_column ? gs(r, "subclient_column") : ""; } catch { return ""; } };
   const subOf = s => s.sub || (s.r ? scOf(s.r) : "");
@@ -17049,20 +17224,39 @@ async function openPseudoNames(focusId, host) {   /* v3.81.0: host = draw inside
   function drawList() {
     if (tab === "history") {
       if (!hist) { listBox.replaceChildren(h("p", { class: "hint" }, "Loading the history…")); return; }
-      const rows = hist.filter(x => hit(x.pseudo, x.name, x.key)).sort((a, b) => String(psnDay(b.from) || b.from || "").localeCompare(String(psnDay(a.from) || a.from || "")));
-      /* v3.133.0: removed seats, newest first, each with Bring back */
-      const gone = (psnMaster() || []).filter(x => x.active === false && hit(x.name, x.client, x.sub)).sort((a, b) => String(b.removed || "").localeCompare(String(a.removed || "")));
-      const lastOf = sn => hist.filter(x => x.pseudo && x.pseudo.toLowerCase() === sn.toLowerCase()).sort((a, b) => String(psnDay(b.to) || "9999").localeCompare(String(psnDay(a.to) || "9999")))[0];
-      const goneBox = gone.length ? h("div", { class: "psn-gone" }, h("h4", {}, "Removed seats", h("small", {}, " · " + gone.length)),
-        h("table", { class: "psn-tbl" }, h("thead", {}, h("tr", {}, ...["Seat", "Client", "Removed on", "Last with", ""].map(t => h("th", {}, t)))),
-          h("tbody", {}, ...gone.slice(0, 200).map(x => { const l = lastOf(x.name);
-            return h("tr", {}, h("td", {}, h("b", {}, x.name)), h("td", {}, [x.client, x.sub].filter(Boolean).join(" › ") || "—"), h("td", {}, x.removed ? psnNice(x.removed) : "—"),
-              h("td", {}, l && l.name ? l.name : h("span", { class: "hint" }, "nobody")),
-              h("td", { class: "act" }, admin ? h("button", { class: "psn-tb pri", type: "button", onclick: () => bringBack(x, l) }, "↶ Bring back") : null)); })))) : null;
-      listBox.replaceChildren(rows.length ? h("table", { class: "psn-tbl" }, h("thead", {}, h("tr", {}, ...["Pseudo name", "Recruiter", "From", "To", "Set by"].map(t => h("th", {}, t)))),
-        h("tbody", {}, ...rows.slice(0, 500).map(x => h("tr", {}, h("td", {}, h("b", {}, x.pseudo), " ", iBtn(x.pseudo)), h("td", {}, x.name || "—", x.key ? h("small", {}, " · " + x.key) : null),
-          h("td", {}, x.from ? psnNice(x.from) : h("span", { class: "hint" }, "before history")), h("td", {}, x.to ? psnNice(x.to) : h("span", { class: "psn-now" }, "Current")), h("td", {}, x.by || "—", x.note ? h("small", { class: "psn-n" }, x.note) : null))))) : h("p", { class: "hint" }, q ? "Nobody has used a pseudo name matching “" + q + "”." : "No history yet."));
-      if (goneBox) listBox.prepend(goneBox);
+      /* v3.156.0: history by client: each seat, who sat in it (newest first), how many changes and when */
+      const today = psnToday(), dayN = d => d ? Date.parse(psnDay(d) + "T12:00:00Z") : NaN, ago = d => (Date.parse(today + "T12:00:00Z") - dayN(d)) / 864e5;
+      const inRange = d => { if (!d || !psnDay(d)) return false; if (H.range === "all") return true; if (H.range === "30") return ago(d) <= 30; return psnDay(d).slice(0, 4) === today.slice(0, 4); };
+      const master = psnMaster() || [], byName = new Map(master.map(x => [x.name.toLowerCase(), x]));
+      const names = new Set([...master.map(x => x.name.toLowerCase()), ...hist.filter(x => x.pseudo).map(x => x.pseudo.toLowerCase())]);
+      const seatsAll = [...names].map(k => { const m = byName.get(k), ent = hist.filter(x => x.pseudo && x.pseudo.toLowerCase() === k).sort((x, y) => (!y.to - !x.to) || String(psnDay(y.from) || "").localeCompare(String(psnDay(x.from) || "")));
+        const name = m ? m.name : (ent[0] && ent[0].pseudo) || k, removed = m ? m.active === false : false, ch = Math.max(0, ent.length - 1), ppl = new Set(ent.map(x => x.key || x.name)).size;
+        const dates = [...ent.slice(0, -1).map(x => x.from), ...ent.map(x => x.to), removed ? m.removed : null].filter(d => d && psnDay(d)).sort((x, y) => String(psnDay(y)).localeCompare(String(psnDay(x))));
+        const last = dates[0] || null, newest = ent[0], prev = ent[1];
+        return { name, m, client: (m && m.client) || "Not set", sub: m ? (m.sub || "") : "", removed, removedOn: removed ? m.removed : null, ent, ch, ppl, last, lastTxt: removed && last === m.removed ? "seat removed" : prev && newest ? (prev.name || prev.key) + " → " + (newest.name || newest.key) : "", dates }; });
+      const shown = seatsAll.filter(x => hit(x.name, x.client, x.sub, ...x.ent.map(e => e.name), ...x.ent.map(e => e.key)) && (H.show === "all" || (H.show === "changed" ? x.ch > 0 : x.removed)) && (H.range === "all" || x.dates.some(inRange)));
+      const chg = seatsAll.reduce((t, x) => t + x.ch, 0), chg30 = seatsAll.filter(x => x.dates.some(d => ago(d) <= 30)).length, rem = seatsAll.filter(x => x.removed).length;
+      const seg = (key, opts) => h("div", { class: "seg", role: "group" }, ...opts.map(([v, l]) => h("button", { type: "button", "aria-pressed": String(H[key] === v), onclick: () => { H[key] = v; drawList(); } }, l)));
+      const chip = (l, v) => h("div", { class: "psh-chip" }, h("small", {}, l), h("b", {}, String(v)));
+      const byC = new Map(); for (const x of shown) (byC.get(x.client) || byC.set(x.client, []).get(x.client)).push(x);
+      const clients = [...byC.keys()].sort((a, b) => (a === "Not set") - (b === "Not set") || a.localeCompare(b));
+      const nice = d => d ? psnNice(d) : "";
+      const person = (e, i) => h("span", { class: "psh-p" + (!e.to ? " now" : "") }, e.name || e.key || "—", h("small", {}, (e.from ? nice(e.from) : "before history") + " – " + (e.to ? nice(e.to) : "now")));
+      const seatRow = x => h("div", { class: "psh-row" },
+        h("span", { class: "psh-seat" }, h("b", {}, x.name, " ", iBtn(x.name)), h("small", {}, x.sub || "—")),
+        h("span", {}, x.removed ? h("span", { class: "psh-tag rem" }, "Removed" + (x.removedOn ? " " + nice(x.removedOn) : "")) : h("span", { class: "psh-tag act" }, "Active")),
+        h("span", { class: "psh-cnt" }, h("b", {}, String(x.ppl)), (x.ppl === 1 ? " person · " : " people · ") + (x.ch ? x.ch + (x.ch === 1 ? " change" : " changes") : "no change")),
+        h("span", { class: "psh-tl" }, ...(x.ent.length ? x.ent.slice(0, 8).flatMap((e, i) => i ? [h("span", { class: "psh-ar" }, "←"), person(e, i)] : [person(e, i)]) : [h("span", { class: "hint" }, "Nobody has sat in it yet")]), x.ent.length > 8 ? h("span", { class: "hint" }, " +" + (x.ent.length - 8) + " more") : null),
+        h("span", { class: "psh-last" }, x.last ? nice(x.last) : "—", x.lastTxt ? h("small", {}, x.lastTxt) : null, x.removed && admin ? h("button", { class: "psn-tb pri", type: "button", style: "margin-top:4px", onclick: () => bringBack(x.m, x.ent.find(e => e.to) || x.ent[0]) }, "↶ Bring back") : null));
+      const cards = clients.map(c => { const list = byC.get(c).sort((a, b) => String(psnDay(b.last) || "").localeCompare(String(psnDay(a.last) || "")) || a.name.localeCompare(b.name)), open = !H.closed.has(c);
+        const lastC = list.map(x => x.last).filter(Boolean).sort((a, b) => String(psnDay(b)).localeCompare(String(psnDay(a))))[0];
+        return h("section", { class: "psh-cl" }, h("button", { type: "button", class: "psh-ch", "aria-expanded": String(open), onclick: () => { open ? H.closed.add(c) : H.closed.delete(c); drawList(); } },
+            h("b", {}, c), h("span", {}, list.length + (list.length === 1 ? " seat · " : " seats · ") + (n => n + (n === 1 ? " change" : " changes"))(list.reduce((t, x) => t + x.ch, 0)) + (lastC ? " · last change " + nice(lastC) : "")), h("span", { class: "grow" }), h("span", { class: "psh-tog" }, open ? "Collapse ▴" : "Expand ▾")),
+          open ? h("div", {}, h("div", { class: "psh-hd" }, ...["Seat", "Status", "People · changes", "Who sat in it (newest first)", "Last change"].map(t => h("span", {}, t))), ...list.map(seatRow)) : null); });
+      listBox.replaceChildren(
+        h("div", { class: "psh-bar" }, seg("show", [["all", "All seats"], ["changed", "Changed"], ["removed", "Removed"]]), seg("range", [["30", "Last 30 days"], ["year", "This year"], ["all", "All time"]])),
+        h("div", { class: "psh-chips" }, chip("Seats", seatsAll.length), chip("Seat changes", chg), chip("Changed in the last 30 days", chg30), chip("Removed seats", rem)),
+        ...(cards.length ? cards : [h("p", { class: "hint" }, q ? "No seat matches “" + q + "”." : "Nothing for these filters.")]));
       return;
     }
     const master = psnMaster(), cur = holders();
@@ -18891,12 +19085,25 @@ const tabbed = (key, tabs) => async pane => {
   fill(pane, seg, body);
   return (vis.find(t => t.id === SUBTAB[key])).draw(body);
 };
+/* v3.157.0: Fill in bulk, Update from Excel, Import many, the template and fields: moved here from the People toolbar */
+function drawBulkTools(pane) {
+  const tool = (ic, t, sub, fn, on = true) => on ? h('button', { type: 'button', class: 'bt-tool', onclick: fn }, h('span', { class: 'bt-ic', 'aria-hidden': 'true' }, ic), h('span', {}, h('b', {}, t), h('small', {}, sub))) : null;
+  const click = id => () => { const b = document.getElementById(id); if (!b) return; setView('employees'); setTimeout(() => b.click(), 120); };
+  fill(pane, h('p', { class: 'set-hint' }, 'Change or add many people at once. These used to be under “More” and “▾” on the People page.'),
+    h('div', { class: 'bt-grid' },
+      tool('▦', 'Fill in bulk', 'Fill or correct one field for many people in one table, then save once', click('btnFill'), PERM.can('emp.bulk')),
+      tool('⟳', 'Update from Excel', 'Upload a file with Emp IDs and fields; check the changes before they are saved', () => window.openExcelUpdate && openExcelUpdate(), PERM.can('emp.bulk') || PERM.can('emp.edit')),
+      tool('⇪', 'Import many from Excel', 'Add many new people from a file: upload, check, then add', () => window.openExcelUpdate && openExcelUpdate(), PERM.can('emp.add')),
+      tool('⬇', 'Download the template', 'An empty sheet with the right headings for new people', () => window.bdTemplate && bdTemplate(), PERM.can('emp.add')),
+      tool('＋', 'Add or delete fields', 'Add a new field (a new Excel column) or delete one', () => window.openAddField ? openAddField() : click('btnAddField')(), PERM.can('emp.fields'))));
+}
 const drawPrefsTools = pane => { const a = h('div'), b = h('div'); fill(pane, a, b); drawPrefs(a); if (PERM.can('tools.distance')) drawTools(b); };
 const MODULES = [
   { id: 'people', group: 'Team', name: 'People & access', show: () => PERM.online() && PERM.isOwner(), draw: drawPeople },
   { id: 'signins', group: 'Team', name: 'Sign-in log', show: () => PERM.online() && PERM.can('set.workbook') && !PERM.isOwner(), draw: drawSignins },   /* the super admin finds it in People & access */
   { id: 'fields', group: 'Data', name: 'Fields', show: () => PERM.isSuper() || PERM.can('set.fields'), draw: tabbed('fields', [...[['emp', 'Employee fields'], ['att', 'Attendance fields'], ['priv', '🔒 Private details']].map(([k, n]) => ({ id: k === 'emp' ? 'choices' : k, name: n, show: () => k !== 'priv' || (PERM.isSuper() && PERM.online()), draw: pane => { drawChoices.tab = k; drawChoices.flat = true; return drawChoices(pane); } })), { id: 'mandatory', name: 'Mandatory fields', draw: drawFields }, { id: 'backups', name: 'Leave backups', draw: drawBackupSettings }]) },   /* v3.82.1: Leave backups moved here */
   { id: 'data', group: 'Data', name: 'Workbook & storage', show: () => PERM.isSuper(), draw: drawWbStorage },   /* v3.87.1: one page, no tabs */
+  { id: 'bulk', group: 'Data', name: 'Import & bulk edit', show: () => PERM.can('emp.bulk') || PERM.can('emp.add') || PERM.can('emp.edit') || PERM.can('emp.fields'), draw: drawBulkTools },   /* v3.157.0: the tools that were under More on the People page */
   { id: 'prefs', group: 'You', name: 'Preferences', show: () => true, draw: drawPrefsTools },
 ];
 window.TDSETMODS = MODULES;   /* v3.105.0: for the master search */
@@ -20942,49 +21149,66 @@ function pbEdit(entry) {
   setTimeout(() => title.focus(), 30);
 }
 function renderPlaybook() {
+  /* v3.157.0: reads like a guide: categories on the left, each kind of entry with its own look (numbered rules, a path of steps, do's and don'ts side by side, tips as notes) */
   const host = $q('#pbHost'); if (!host) return;
   const all = pbList(), q = PB.q.trim().toLowerCase(), editor = pbCanEdit();
   const clients = [...new Set(all.map(x => x.client).filter(Boolean))].sort();
   if (PB.client && !clients.includes(PB.client)) PB.client = '';
   const match = x => (!q || (x.title + ' ' + plainOf(x.body || '') + ' ' + (x.client || '')).toLowerCase().includes(q)) && (!PB.client || !x.client || x.client === PB.client);
-  const shown = all.filter(match);
-  const cnt = c => shown.filter(x => x.cat === c).length;
-  const search = h('input', { class: 'input pb-search', type: 'search', value: PB.q, placeholder: 'Search the playbook…', 'aria-label': 'Search the playbook' });
+  const shown = all.filter(match), cnt = c => shown.filter(x => x.cat === c).length;
+  const CL = { rules: ['#e6f0ff', '#007aff'], steps: ['#e8f8ee', '#1f9d55'], dos: ['#e8f8ee', '#1f9d55'], donts: ['#fdecec', '#d93025'], tips: ['#fff4d6', '#a06a00'] };
+  const ico = (id, txt) => h('span', { class: 'pb2-ic', style: id === 'all' ? 'background:#eef0f4;color:#3a3a3c' : 'background:' + CL[id][0] + ';color:' + CL[id][1], 'aria-hidden': 'true' }, txt);
+  const search = h('input', { class: 'input pb-search', type: 'search', value: PB.q, placeholder: 'Search the playbook: “submittal”, “rate”, “backup”…', 'aria-label': 'Search the playbook' });
   search.addEventListener('input', () => { PB.q = search.value; const p = search.selectionStart; renderPlaybook(); const s2 = $q('#pbHost .pb-search'); if (s2) { s2.focus(); try { s2.setSelectionRange(p, p); } catch { } } });
-  const chips = h('div', { class: 'pb-chips', role: 'tablist' }, ...[{ id: 'all', short: 'All', icon: '' }, ...PB_CATS].map(c => h('button', { type: 'button', role: 'tab', class: 'pb-chip pb-c-' + c.id + (PB.cat === c.id ? ' on' : ''), 'aria-selected': String(PB.cat === c.id), onclick: () => { PB.cat = c.id; renderPlaybook(); } },
-    c.icon ? h('i', {}, c.icon) : null, c.short || c.label, h('em', {}, String(c.id === 'all' ? shown.length : cnt(c.id))))));
-  const clientSel = clients.length ? h('select', { class: 'input pb-client', 'aria-label': 'Client', onchange: e => { PB.client = e.target.value; renderPlaybook(); } }, h('option', { value: '' }, 'All clients'), ...clients.map(c => h('option', { value: c, selected: c === PB.client }, c))) : null;
-  const head = h('div', { class: 'pb-head' },
-    h('div', { class: 'grow' }, h('h2', {}, 'Playbook'), h('p', {}, 'Recruitment rules, process steps, do’s and don’ts for the whole team' + (all.length ? ' · ' + all.length + ' entr' + (all.length === 1 ? 'y' : 'ies') : ''))),
-    search, clientSel, editor ? h('button', { class: 'btn primary', type: 'button', onclick: () => pbEdit(null) }, '+ Add entry') : null);
+  const last = all.slice().sort((a, b) => String(b.updatedAt || b.createdAt || '').localeCompare(String(a.updatedAt || a.createdAt || '')))[0];
+  const rail = h('aside', { class: 'pb2-rail' },
+    h('nav', { class: 'pb2-cats', role: 'tablist', 'aria-label': 'Kinds of entries' }, ...[{ id: 'all', label: 'Everything', icon: '★' }, ...PB_CATS.map(c => ({ ...c, label: c.short }))].map(c => h('button', { type: 'button', role: 'tab', class: PB.cat === c.id ? 'on' : '', 'aria-selected': String(PB.cat === c.id), onclick: () => { PB.cat = c.id; renderPlaybook(); } },
+      ico(c.id, c.icon), h('span', { class: 'grow' }, c.label), h('em', {}, String(c.id === 'all' ? shown.length : cnt(c.id)))))),
+    clients.length ? h('select', { class: 'input pb-client', 'aria-label': 'Client', onchange: e => { PB.client = e.target.value; renderPlaybook(); } }, h('option', { value: '' }, 'All clients'), ...clients.map(c => h('option', { value: c, selected: c === PB.client }, c))) : null,
+    last ? h('p', { class: 'pb2-last' }, 'Last updated ' + ago(last.updatedAt || last.createdAt) + (last.updatedBy || last.createdBy ? ' by ' + (last.updatedBy || last.createdBy) : '')) : null);
+  const top = h('div', { class: 'pb2-top' }, search, editor ? h('button', { class: 'btn primary', type: 'button', onclick: () => pbEdit(null) }, '+ Add entry') : null);
   const move = (x, dir) => pbSave(list => { const same = list.filter(y => y.cat === x.cat); const i = same.findIndex(y => y.id === x.id), j = i + dir; if (j < 0 || j >= same.length) return list; const a = list.indexOf(same[i]), b = list.indexOf(same[j]); [list[a], list[b]] = [list[b], list[a]]; return list; });
-  const card = x => {
-    const fresh = Date.now() - Date.parse(x.updatedAt || 0) < 7 * DAY;
-    const copy = h('button', { class: 'pb-ib', type: 'button', title: 'Copy the text', 'aria-label': 'Copy ' + x.title, onclick: async () => { try { await navigator.clipboard.writeText(x.title + '\n\n' + plainOf(x.body || '')); tst('Copied.'); } catch { tst('Could not copy here.', true); } } }, '⧉');
-    return h('article', { class: 'pb-card pb-k-' + x.cat + (x.pinned ? ' pinned' : '') },
-      h('header', {}, h('span', { class: 'pb-ico', 'aria-hidden': 'true' }, (PB_CATS.find(c => c.id === x.cat) || PB_CATS[0]).icon),
-        h('h4', {}, x.title), x.pinned ? h('span', { class: 'pb-tag pin', title: 'Pinned' }, '★ Pinned') : null, x.client ? h('span', { class: 'pb-tag' }, x.client) : null, fresh ? h('span', { class: 'pb-tag new' }, x.createdAt && Date.now() - Date.parse(x.createdAt) < 7 * DAY ? 'New' : 'Updated') : null,
-        h('span', { class: 'grow' }), copy,
-        editor ? h('span', { class: 'pb-tools' },
-          h('button', { class: 'pb-ib', type: 'button', title: 'Move up', 'aria-label': 'Move up', onclick: () => move(x, -1) }, '↑'),
-          h('button', { class: 'pb-ib', type: 'button', title: 'Move down', 'aria-label': 'Move down', onclick: () => move(x, 1) }, '↓'),
-          h('button', { class: 'pb-ib', type: 'button', title: x.pinned ? 'Unpin' : 'Pin to the top', 'aria-label': x.pinned ? 'Unpin' : 'Pin', onclick: () => pbSave(list => list.map(y => y.id === x.id ? { ...y, pinned: !y.pinned } : y)) }, x.pinned ? '☆' : '★'),
-          h('button', { class: 'pb-ib', type: 'button', title: 'Edit', 'aria-label': 'Edit ' + x.title, onclick: () => pbEdit(x) }, '✎'),
-          twice('Delete', 'Sure?', () => pbSave(list => list.filter(y => y.id !== x.id), 'Deleted from the playbook.'), 'pb-ib pb-del')) : null),
-      (() => { const b = h('div', { class: 'pb-body' }); if (isRichHtml(x.body)) rteShow(b, x.body); else b.innerHTML = rich(x.body); return b; })(),
-      h('footer', {}, 'Updated ' + ago(x.updatedAt || x.createdAt) + (x.updatedBy ? ' by ' + x.updatedBy : '')));
-  };
-  const sec = c => { const items = shown.filter(x => x.cat === c.id).sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0)); if (!items.length && PB.cat === 'all') return null;
-    return h('section', { class: 'pb-sec pb-s-' + c.id }, h('h3', {}, h('i', {}, c.icon), c.label, h('em', {}, String(items.length))),
-      items.length ? h('div', { class: 'pb-grid' }, ...items.map(card)) : h('p', { class: 'pb-empty' }, q ? 'Nothing matches the search here.' : 'Nothing in this section yet.' + (editor ? ' Use “+ Add entry”.' : ''))); };
+  const tools = x => h('span', { class: 'pb2-tools' },
+    h('button', { class: 'pb-ib', type: 'button', title: 'Copy the text', 'aria-label': 'Copy ' + x.title, onclick: async e => { e.stopPropagation(); try { await navigator.clipboard.writeText(x.title + '\n\n' + plainOf(x.body || '')); tst('Copied.'); } catch { tst('Could not copy here.', true); } } }, '⧉'),
+    ...(editor ? [h('button', { class: 'pb-ib', type: 'button', title: 'Move up', 'aria-label': 'Move up', onclick: () => move(x, -1) }, '↑'),
+      h('button', { class: 'pb-ib', type: 'button', title: 'Move down', 'aria-label': 'Move down', onclick: () => move(x, 1) }, '↓'),
+      h('button', { class: 'pb-ib', type: 'button', title: x.pinned ? 'Take off “Read this first”' : 'Put in “Read this first”', 'aria-label': x.pinned ? 'Unpin' : 'Pin', onclick: () => pbSave(list => list.map(y => y.id === x.id ? { ...y, pinned: !y.pinned } : y)) }, x.pinned ? '☆' : '📌'),
+      h('button', { class: 'pb-ib', type: 'button', title: 'Edit', 'aria-label': 'Edit ' + x.title, onclick: () => pbEdit(x) }, '✎'),
+      twice('Delete', 'Sure?', () => pbSave(list => list.filter(y => y.id !== x.id), 'Deleted from the playbook.'), 'pb-ib pb-del')] : []));
+  const bodyOf = x => { const b = h('div', { class: 'pb-body' }); if (isRichHtml(x.body)) rteShow(b, x.body); else b.innerHTML = rich(x.body); return b; };
+  const hasBody = x => !!plainOf(x.body || '').trim() || /<img/i.test(x.body || '');
+  const tags = x => { const fresh = Date.now() - Date.parse(x.updatedAt || 0) < 7 * DAY; return [x.client ? h('span', { class: 'pb-tag' }, x.client) : null, fresh ? h('span', { class: 'pb-tag new' }, x.createdAt && Date.now() - Date.parse(x.createdAt) < 7 * DAY ? 'New' : 'Updated') : null]; };
+  const itemsOf = id => shown.filter(x => x.cat === id);
+  const SUB = { rules: 'must always be followed', steps: 'in order, from start to end', tips: 'good to know' };
+  const head = (c, n, sub) => h('div', { class: 'pb2-h', id: 'pb2-' + c.id }, ico(c.id, c.icon), h('b', {}, c.label), h('em', {}, n + (sub ? ' · ' + sub : '')));
+  const rules = arr => h('div', { class: 'pb2-rules' }, ...arr.map((x, i) => h('article', { class: 'pb2-rule', id: 'pbe-' + x.id }, h('div', { class: 'pb2-rt' }, h('b', {}, (i + 1) + ' · ' + x.title), tools(x)), hasBody(x) ? bodyOf(x) : null, h('div', { class: 'pb2-tags' }, ...tags(x), x.client ? null : h('span', { class: 'pb-tag' }, 'All clients')))));
+  const steps = arr => h('div', { class: 'pb2-steps' }, ...arr.map((x, i) => h('div', { class: 'pb2-st', id: 'pbe-' + x.id }, h('span', { class: 'pb2-n' }, String(i + 1)), h('div', { class: 'pb2-sb' }, h('div', { class: 'pb2-rt' }, h('b', {}, x.title), ...tags(x), tools(x)), hasBody(x) ? bodyOf(x) : null))));
+  const dd = (c, arr, mark) => h('div', { class: 'pb2-col pb2-' + c.id }, h('h4', {}, mark + ' ' + (c.id === 'dos' ? 'Do' : 'Don’t'), h('em', {}, String(arr.length))),
+    arr.length ? arr.map(x => h('div', { class: 'pb2-dd', id: 'pbe-' + x.id }, h('div', { class: 'pb2-rt' }, h('span', { class: 'pb2-mk' }, mark), h('b', {}, x.title), ...tags(x), tools(x)), hasBody(x) ? bodyOf(x) : null)) : h('p', { class: 'pb2-none' }, 'Nothing here yet.'));
+  const tips = arr => h('div', { class: 'pb2-tips' }, ...arr.map(x => h('div', { class: 'pb2-tip', id: 'pbe-' + x.id }, h('div', { class: 'pb2-rt' }, h('b', {}, '💡 ' + x.title), tools(x)), hasBody(x) ? bodyOf(x) : null, h('div', { class: 'pb2-tags' }, ...tags(x)))));
+  const C = id => PB_CATS.find(c => c.id === id);
   let bodyEl;
-  if (!all.length) bodyEl = h('div', { class: 'pb-start' }, h('b', {}, 'The playbook is empty'),
-    h('p', {}, editor ? 'Write down the team’s recruitment rules, the steps to follow, and the do’s and don’ts, so everyone works the same way. Start from scratch, or add a few example entries you can edit.' : 'Your admin has not added anything yet.'),
-    editor ? h('div', { class: 'pb-start-b' }, h('button', { class: 'btn primary', type: 'button', onclick: () => pbEdit(null) }, '+ Add the first entry'),
-      h('button', { class: 'btn', type: 'button', onclick: async () => { const who = meU().name || '', now = new Date().toISOString(); try { await pbSave(list => list.concat(PB_STARTER.map(([cat, title, body]) => ({ id: uid(), cat, title, body, client: '', pinned: false, createdAt: now, createdBy: who, updatedAt: now, updatedBy: who }))), 'Example entries added: edit them to match your team.'); } catch (x) { tst(x.message, true); } } }, 'Add example entries')) : null);
-  else bodyEl = h('div', { class: 'pb-secs' }, ...(PB.cat === 'all' ? PB_CATS : PB_CATS.filter(c => c.id === PB.cat)).map(sec).filter(Boolean),
-    !shown.length ? h('p', { class: 'pb-empty' }, 'Nothing matches “' + PB.q + '”.') : null);
-  host.replaceChildren(head, chips, bodyEl);
+  if (!all.length) {
+    const addAs = cat => () => { const o = PB.cat; PB.cat = cat; pbEdit(null); PB.cat = o; };
+    const examples = async () => { const who = meU().name || '', now = new Date().toISOString(); try { await pbSave(list => list.concat(PB_STARTER.map(([cat, title, body]) => ({ id: uid(), cat, title, body, client: '', pinned: false, createdAt: now, createdBy: who, updatedAt: now, updatedBy: who }))), 'Example entries added: edit them to match your team.'); } catch (x) { tst(x.message, true); } };
+    const opt = (id, ic, t, sub, fn) => h('button', { type: 'button', class: 'pb2-opt', onclick: fn }, ico(id, ic), h('b', {}, t), h('small', {}, sub));
+    bodyEl = h('div', { class: 'pb2-start' }, h('b', {}, editor ? 'Start your team’s playbook' : 'The playbook is empty'),
+      h('p', {}, editor ? 'Pick one to begin. You can change everything afterwards.' : 'Your admin has not added anything yet.'),
+      editor ? h('div', { class: 'pb2-opts' }, opt('rules', '§', 'Write a rule', 'Something everyone must always do', addAs('rules')), opt('steps', '➜', 'List the steps', 'The process from start to end, in order', addAs('steps')), opt('tips', '✨', 'Use example entries', 'A ready set of rules, steps and tips to edit', examples)) : null);
+  } else {
+    const want = id => PB.cat === 'all' || PB.cat === id, parts = [];
+    const pins = shown.filter(x => x.pinned);
+    if (pins.length && PB.cat === 'all') parts.push(h('div', { class: 'pb2-pin' }, h('span', { class: 'pb2-pinic', 'aria-hidden': 'true' }, '📌'), h('div', { class: 'grow' }, h('b', {}, 'Read this first'),
+      h('div', { class: 'pb2-pinl' }, ...pins.map(x => h('button', { type: 'button', onclick: () => { const t = document.getElementById('pbe-' + x.id); if (t) { t.scrollIntoView({ behavior: 'smooth', block: 'center' }); t.classList.add('pb2-flash'); setTimeout(() => t.classList.remove('pb2-flash'), 1200); } } }, x.title))))));
+    for (const id of ['rules', 'steps']) { const arr = itemsOf(id); if (want(id) && (arr.length || PB.cat === id)) parts.push(h('section', {}, head(C(id), arr.length, SUB[id]), arr.length ? (id === 'rules' ? rules(arr) : steps(arr)) : h('p', { class: 'pb2-none' }, q ? 'Nothing matches the search here.' : 'Nothing here yet.' + (editor ? ' Use “+ Add entry”.' : '')))); }
+    const dA = itemsOf('dos'), nA = itemsOf('donts');
+    if (PB.cat === 'all' && (dA.length || nA.length)) parts.push(h('section', {}, h('div', { class: 'pb2-h' }, h('b', {}, 'Do’s and don’ts')), h('div', { class: 'pb2-dds' }, dd(C('dos'), dA, '✓'), dd(C('donts'), nA, '✕'))));
+    else if (PB.cat === 'dos' || PB.cat === 'donts') parts.push(h('section', {}, head(C(PB.cat), (PB.cat === 'dos' ? dA : nA).length), h('div', { class: 'pb2-dds one' }, dd(C(PB.cat), PB.cat === 'dos' ? dA : nA, PB.cat === 'dos' ? '✓' : '✕'))));
+    { const arr = itemsOf('tips'); if (want('tips') && (arr.length || PB.cat === 'tips')) parts.push(h('section', {}, head(C('tips'), arr.length, SUB.tips), arr.length ? tips(arr) : h('p', { class: 'pb2-none' }, 'Nothing here yet.'))); }
+    if (!shown.length) parts.push(h('p', { class: 'pb-empty' }, 'Nothing matches “' + PB.q + '”.'));
+    bodyEl = h('div', { class: 'pb2-secs' }, ...parts);
+  }
+  host.replaceChildren(h('div', { class: 'pb2' }, rail, h('div', { class: 'pb2-main' }, top, bodyEl)));
 }
 
 /* ================================================= PLANNER ================================================= */
@@ -21767,7 +21991,7 @@ function renderActivityReport(host) {
     h('div', { class: 'ar-kpis' }, kpi(items.length, 'activities'), kpi(parts, 'times people took part'), kpi(per.size, 'different people'), kpi(rate + '%', 'of active employees took part', rate >= 60 ? 'good' : rate >= 30 ? 'warn' : 'bad'), kpi(never.length, 'active employees not yet', never.length ? 'warn' : '')),
     h('div', { class: 'ar-grid' },
       h('div', { class: 'card ar-card' }, h('h3', {}, 'Taking part, by month'), byMonth.size ? hbar([...byMonth.entries()].sort().map(([m, v]) => ({ l: mon(m), v })), { color: '#af52de' }) : h('p', { class: 'pb-muted' }, 'Nothing in this period.')),
-      h('div', { class: 'card ar-card' }, h('h3', {}, 'By type of activity'), byCat.size ? hbar([...byCat.entries()].sort((a, b) => b[1] - a[1]).map(([l, v]) => ({ l, v, on: () => { AC.cat = AC.cat === l ? '' : l; renderActivities(); } })), { color: '#ff9500' }) : h('p', { class: 'pb-muted' }, '—')),
+      h('div', { class: 'card ar-card' }, h('h3', {}, 'By type of activity'), byCat.size ? hbar([...byCat.entries()].sort((a, b) => b[1] - a[1]).map(([l, v]) => ({ l, v, on: () => { AC.cat = AC.cat === l ? '' : l; const ex = document.getElementById('extReport'); if (ex && !ex.hidden) renderActivityReports(ex); else renderActivities(); } })), { color: '#ff9500' }) : h('p', { class: 'pb-muted' }, '—')),
       h('div', { class: 'card ar-card' }, h('h3', {}, 'Most active people'), top.length ? hbar(top.map(x => ({ l: x.name, v: x.n, tip: x.name + ': ' + x.n + ' activities' + (x.wins ? ', ' + x.wins + ' wins' : ''), on: () => personHistory(x.emp, x.name) })), { color: '#34c759' }) : h('p', { class: 'pb-muted' }, '—')),
       h('div', { class: 'card ar-card' }, h('h3', {}, 'Share of each client who took part'), hbar([...byClient.entries()].filter(([, v]) => v.n).sort((a, b) => b[1].took / b[1].n - a[1].took / a[1].n).map(([l, v]) => ({ l, v: Math.round(v.took * 100 / v.n), tip: l + ': ' + v.took + ' of ' + v.n })), { color: '#007aff', fmt: v => v + '%' }))),
     h('div', { class: 'card ar-card' }, h('div', { class: 'ar-cardh' }, h('h3', {}, 'Not taken part yet (' + never.length + ')'), h('span', { class: 'grow' }), never.length ? h('button', { class: 'btn mini', type: 'button', onclick: () => copyTable(['Emp ID', 'Name', 'Client', 'Designation'], never.map(e => [e.emp, e.name, e.client, e.desig]), 'List') }, '⧉ Copy') : null),
@@ -21778,14 +22002,14 @@ function renderActivities() {
   if (!online()) { host.replaceChildren(h('div', { class: 'pb-start' }, h('b', {}, 'Activities work online'), h('p', {}, 'Sign in to the online dashboard to record and see floor activities.'))); return; }
   if (!AC.loaded) { host.replaceChildren(h('p', { class: 'pb-muted', style: 'padding:20px' }, 'Loading activities…')); acLoad(true).then(renderActivities); return; }
   if (AC.err) { host.replaceChildren(h('div', { class: 'pb-start' }, h('b', {}, AC.err === 'nosql' ? 'Activities are not set up yet' : 'Could not load activities'), h('p', {}, AC.err === 'nosql' ? (window.PERM && PERM.isOwner() ? 'Run activities.sql once in Supabase → SQL Editor, then press Refresh.' : 'Ask the super admin to run activities.sql once in Supabase.') : AC.err), h('button', { class: 'btn', type: 'button', onclick: () => { AC.loaded = false; renderActivities(); } }, 'Refresh'))); return; }
-  const tabs = h('div', { class: 'pl-seg act-tabs', role: 'tablist' }, ...[['list', 'Activities'], ['people', 'People'], ['report', 'Report']].map(([v, l]) => h('button', { type: 'button', role: 'tab', 'aria-pressed': String(AC.tab === v), 'aria-selected': String(AC.tab === v), onclick: () => { AC.tab = v; renderActivities(); } }, l)));
+  AC.tab = 'list'; AC.view = 'list';   /* v3.157.0: Activities shows just the list; the report and People moved to Reports › Activities */
   const cats = [...new Set(AC.items.map(x => x.category))].sort(), clients = [...new Set(empList().map(e => e.client).filter(Boolean))].sort();
   const head = h('div', { class: 'pb-head' }, h('div', { class: 'grow' }, h('h2', {}, 'Activities'), h('p', {}, 'Fun activities on the floor and who took part' + (AC.at ? ' · updated ' + ago(new Date(AC.at).toISOString()) : ''))),
     h('button', { class: 'btn', type: 'button', title: 'Get the latest', onclick: async () => { await acLoad(); renderActivities(); } }, '↻'),
     AC.edit ? h('button', { class: 'btn primary', type: 'button', onclick: () => openActivity(null) }, '+ New activity') : null);
   const search = h('input', { class: 'input pb-search', type: 'search', value: AC.q, placeholder: AC.tab === 'list' ? 'Search activities…' : 'Search people…' });
   search.addEventListener('input', () => { AC.q = search.value; const p = search.selectionStart; renderActivities(); const s2 = $q('#actHost .pb-search'); if (s2) { s2.focus(); try { s2.setSelectionRange(p, p); } catch { } } });
-  const bar = h('div', { class: 'pl-bar act-bar' }, tabs,
+  const bar = h('div', { class: 'pl-bar act-bar' },
     h('select', { class: 'input', 'aria-label': 'Period', onchange: e => { AC.period = e.target.value; renderActivities(); } }, ...PERIODS.map(([v, l]) => h('option', { value: v, selected: v === AC.period }, l))),
     h('select', { class: 'input', 'aria-label': 'Type', onchange: e => { AC.cat = e.target.value; renderActivities(); } }, h('option', { value: '' }, 'All types'), ...cats.map(c => h('option', { value: c, selected: c === AC.cat }, c))),
     h('select', { class: 'input', 'aria-label': 'Client', onchange: e => { AC.client = e.target.value; renderActivities(); } }, h('option', { value: '' }, 'All clients'), ...clients.map(c => h('option', { value: c, selected: c === AC.client }, c))),
@@ -21819,8 +22043,7 @@ function renderActivities() {
       h('tbody', {}, ...list.map(a => { const ppl = (a.people || []).filter(p => !AC.client || p.client === AC.client), wins = ppl.filter(p => /winner|runner/i.test(p.role || ''));
         return h('tr', { onclick: () => activityView(a) }, h('td', {}, fmtDay(a.day)), h('td', {}, h('b', {}, a.title)), h('td', {}, h('span', { class: 'act-cat' }, a.category)), h('td', {}, String(ppl.length)), h('td', {}, wins.map(p => p.name).join(', ')), h('td', {}, photosOf(a).length ? '📷 ' + photosOf(a).length : ''), h('td', {}, plainOf(a.notes || '', 80).replace(/\[picture\]\s*/g, ''))); }))));
     const viewSeg = h('div', { class: 'pl-seg act-viewseg', role: 'group', 'aria-label': 'View' }, ...[['cards', '▦ Cards'], ['list', '☰ List']].map(([v, l]) => h('button', { type: 'button', 'aria-pressed': String((AC.view || 'cards') === v), onclick: () => { AC.view = v; renderActivities(); } }, l)));
-    bar.append(viewSeg);
-    main = !AC.items.length ? h('div', { class: 'pb-start' }, h('b', {}, 'No activities yet'), h('p', {}, AC.edit ? 'Record each fun activity on the floor (a celebration, a contest, a game…) with the date and who took part. You can then see who joins in, and who hasn’t yet, in the Report.' : 'Nothing has been recorded yet.'), AC.edit ? h('button', { class: 'btn primary', type: 'button', onclick: () => openActivity(null) }, '+ Record the first activity') : null)
+    main = !AC.items.length ? h('div', { class: 'pb-start' }, h('b', {}, 'No activities yet'), h('p', {}, AC.edit ? 'Record each fun activity on the floor (a celebration, a contest, a game…) with the date and who took part. You can then see who joins in, and who hasn’t yet, in Reports › Activities.' : 'Nothing has been recorded yet.'), AC.edit ? h('button', { class: 'btn primary', type: 'button', onclick: () => openActivity(null) }, '+ Record the first activity') : null)
       : !list.length ? h('p', { class: 'pb-muted' }, 'Nothing in this period.')
       : (AC.view === 'list' ? listView() : h('div', { class: 'act-months' }, ...[...months.entries()].map(([m, arr]) => { const [y, mm] = m.split('-').map(Number);
         return h('section', {}, h('h3', { class: 'act-mh' }, MONS[mm - 1] + ' ' + y, h('em', {}, arr.length + (arr.length === 1 ? ' activity' : ' activities') + ' · ' + arr.reduce((s2, a) => s2 + (a.people || []).length, 0) + ' took part')),
@@ -21829,7 +22052,40 @@ function renderActivities() {
   host.replaceChildren(head, bar, main);
 }
 window.TDREFRESH = async () => { AC.loaded = false; PR.data = null; try { await plLoad(true); } catch { } try { if (typeof renderAll === 'function') renderAll(); } catch { } };   /* v3.87.0: after a restore */
-window.renderActivities = renderActivities; window.renderActivityReport = renderActivityReport; window.renderPlannerReport = renderPlannerReport;
+/* v3.157.0: Reports › Activities: Overview (the old report) and People (who took part), with the period, type and client filters */
+function renderActivityReports(host) {
+  if (!host) return;
+  if (!online()) { host.replaceChildren(h('div', { class: 'pb-start' }, h('b', {}, 'Activities work online'), h('p', {}, 'Sign in to the online dashboard to see this report.'))); return; }
+  if (!AC.loaded) { host.replaceChildren(h('p', { class: 'pb-muted', style: 'padding:16px' }, 'Loading…')); acLoad(true).then(() => renderActivityReports(host)); return; }
+  const tab = window.__actRepTab === 'people' ? 'people' : 'overview', re = () => renderActivityReports(host);
+  const cats = [...new Set(AC.items.map(x => x.category))].sort(), clients = [...new Set(empList().map(e => e.client).filter(Boolean))].sort();
+  const seg = h('div', { class: 'pl-seg acr-seg', role: 'tablist' }, ...[['overview', 'Overview'], ['people', 'People']].map(([v, l]) => h('button', { type: 'button', role: 'tab', 'aria-pressed': String(tab === v), 'aria-selected': String(tab === v), onclick: () => { window.__actRepTab = v; re(); } }, l)));
+  const bar = h('div', { class: 'pl-bar act-bar acr-bar' }, seg, h('span', { class: 'grow' }),
+    h('select', { class: 'input', 'aria-label': 'Period', onchange: e => { AC.period = e.target.value; re(); } }, ...PERIODS.map(([v, l]) => h('option', { value: v, selected: v === AC.period }, l))),
+    h('select', { class: 'input', 'aria-label': 'Type', onchange: e => { AC.cat = e.target.value; re(); } }, h('option', { value: '' }, 'All types'), ...cats.map(c => h('option', { value: c, selected: c === AC.cat }, c))),
+    h('select', { class: 'input', 'aria-label': 'Client', onchange: e => { AC.client = e.target.value; re(); } }, h('option', { value: '' }, 'All clients'), ...clients.map(c => h('option', { value: c, selected: c === AC.client }, c))));
+  let main;
+  if (tab === 'overview') { main = h('div', {}); renderActivityReport(main); }
+  else {
+    const { per } = acStats(), q = String(AC.pq || '').trim().toLowerCase();
+    const search = h('input', { class: 'input pb-search', type: 'search', value: AC.pq || '', placeholder: 'Search people…' });
+    search.addEventListener('input', () => { AC.pq = search.value; const p = search.selectionStart; re(); const s2 = host.querySelector('.pb-search'); if (s2) { s2.focus(); try { s2.setSelectionRange(p, p); } catch { } } });
+    const rows = empList().filter(e => !e.inactive || per.has(String(e.emp))).map(e => ({ e, x: per.get(String(e.emp)) })).filter(r => (!AC.client || r.e.client === AC.client) && (!q || (r.e.name + ' ' + r.e.emp + ' ' + r.e.client).toLowerCase().includes(q)) && (!AC.never || !r.x))
+      .sort((a, b) => ((b.x && b.x.n) || 0) - ((a.x && a.x.n) || 0) || String(a.e.name).localeCompare(String(b.e.name)));
+    main = h('div', {}, h('div', { class: 'ar-head', style: 'margin:0 0 10px;gap:12px;display:flex;align-items:center' }, search, h('label', { class: 'act-chk', style: 'margin:0;display:inline-flex' }, h('input', { type: 'checkbox', checked: AC.never, onchange: e => { AC.never = e.target.checked; re(); } }), ' Only people who haven’t taken part'), h('span', { class: 'grow' }),
+        h('button', { class: 'btn', type: 'button', onclick: () => copyTable(['Emp ID', 'Name', 'Client', 'Activities', 'Last one', 'Types', 'Wins'], rows.map(({ e, x }) => [e.emp, e.name, e.client, x ? x.n : 0, x ? x.last : '', x ? [...x.cats.keys()].join(', ') : '', x ? x.wins : 0]), 'People') }, '⧉ Copy table')),
+      h('div', { class: 'pl-tablewrap' }, h('table', { class: 'pl-table' }, h('thead', {}, h('tr', {}, ...['Employee', 'Client', 'Activities', 'Last one', 'Types', 'Wins'].map(x => h('th', {}, x)))),
+        h('tbody', {}, ...rows.slice(0, 1000).map(({ e, x }) => h('tr', { class: x ? '' : 'act-zero', onclick: () => personHistory(e.emp, e.name) },
+          h('td', {}, h('b', {}, e.name)), h('td', {}, e.client || ''), h('td', {}, h('b', {}, String(x ? x.n : 0))), h('td', {}, x && x.last ? fmtDay(x.last) : '—'),
+          h('td', {}, x ? [...x.cats.entries()].sort((a, b) => b[1] - a[1]).map(([c, n]) => c + (n > 1 ? ' ×' + n : '')).join(', ') : ''), h('td', {}, x && x.wins ? '🏆 ' + x.wins : '')))))));
+  }
+  host.replaceChildren(bar, main);
+}
+/* v3.157.0: one person's activities, for the profile's Activities tab */
+window.tdFunCount = row => { if (!AC.loaded || AC.err) return 0; const emp = String(gs(row, 'key_column') || row.id).trim(); return AC.items.filter(a => (a.people || []).some(p => String(p.emp) === emp)).length; };
+window.tdPersonActivities = async (emp) => { if (!online()) return { off: true }; if (!AC.loaded) { try { await acLoad(true); } catch { } } if (AC.err) return { err: AC.err };
+  return { rows: AC.items.filter(a => (a.people || []).some(p => String(p.emp) === String(emp))).map(a => ({ a, p: a.people.find(p => String(p.emp) === String(emp)) })).sort((x, y) => String(y.a.day).localeCompare(String(x.a.day))), view: a => activityView(a) }; };
+window.renderActivities = renderActivities; window.renderActivityReport = renderActivityReports; window.renderPlannerReport = renderPlannerReport;
 
 /* ====== v3.88.0: my pending tasks at the top of the Overview, and browser reminders ====== */
 const DUE_RANK = { over: 0, today: 1, soon: 2, later: 3, none: 4 };
@@ -22929,6 +23185,9 @@ window.bdSearch = (() => {
 /* v3.96.0: "What's new" once per person after each update (remembered in the database); again from More or the bell */
 window.bdWhatsNew = (() => {
   const NOTES = [
+    { v: '3.157.0', d: '2026-12-24', items: [['👤','A cleaner profile','The Details tab is now a set of simple lists: the label on the left, the value on the right. Click any value to change just that one, with Save and Cancel right there. On the left: how complete the profile is, a list to jump to each section (orange means something is missing) and a “Show only what’s missing” switch. Along the top: status, client, work mode, shift, area and distance at a glance.','new'],['📍','Distance in one click','Distance to office has a 📍 Calculate button in the profile: it works out the distance from the person’s current area and saves it straight away.','new'],['🎉','Activities in the profile','A new Activities tab in each profile shows which floor activities the person took part in, their wins and the last one. The list of record changes is now called Change log.','new'],['📊','Activities report moved to Reports','Reports › Activities has the overview and the People list (who took part, and who hasn’t yet). The Activities page now shows just the list of activities.','new'],['📘','Playbook reads like a guide','Kinds of entries on the left; rules as numbered cards, steps as a numbered path, do’s and don’ts side by side, tips as notes, and pinned entries in a “Read this first” bar.','new'],['⧉','Copy table on People','The People page has just Columns, ⧉ Copy table and + Add employee. Copy table copies the rows and columns you see, ready for Excel or an email.','new'],['🧰','Import & bulk edit','Fill in bulk, Update from Excel, Import many from Excel, the template and Add or delete fields moved to Settings › Import & bulk edit.','new'],['🗂','Activities cards removed','The Cards view and the Activities sub menu are gone.','removed']] },
+    { v: '3.156.0', d: '2026-12-24', items: [['🪑','Seat roster history by client','Backups › Seat roster › History is grouped by client. Each seat shows whether it is Active or Removed, how many people sat in it and how many changes there were, who sat in it newest first with their dates, and the last change (e.g. Dimple → Aayush, Dec 12). Filter All seats, Changed or Removed, and Last 30 days, This year or All time. Removed seats sit inside their client with Bring back.','new'],['☰','A simpler Planner menu','The Planner menu is now one short list: My tasks, Created by me, Team, All tasks and Report. Board or List is a small switch on the page and is remembered.','fix']] },
+    { v: '3.155.0', d: '2026-12-24', items: [['🪑','Floor plan: pods, two new desks and a name you choose','Each pod is labelled on the map (Pod A 3–20 up to Pod F 89–106, plus Top). Two new desks, 116 and 117, sit to the right of the Entrance. Click the floor’s name above the map to rename it.','new'],['🔁','Floor plan: desk changes','Every time someone is given a desk, moved or taken off one, Desk changes lists the old desk, the new desk, who did it and when. Copy or download it as Excel. Also in the Floor plan menu.','new'],['🏠','Floor plan: leave out work from home','A new Exclude work from home tick (on by default) leaves out people whose work mode is Home / Remote, from the list and the counts check.','new'],['🏷️','Floor plan: pseudo names and sub client on desks','Pseudo names now come from the Seat roster, so Names and Pseudo names show different labels. Each seated desk also shows the person’s sub client under the name.','fix'],['🧹','Floor plan: fewer extras','Seats per sub client (and its settings), the seats still to place message, Use these as seats per sub client and Desks used per pod are gone.','removed']] },
     { v: '3.154.1', d: '2026-12-22', items: [['👥','Floor plan: People list always at hand','The People list now sits at the top of the right-hand column, scrolls on its own, and follows the screen as you scroll down the map, so you can drag a name straight onto any desk. Sub clients and Desks per pod moved under the map.','fix'],['🙈','Seated people leave the list','As soon as someone is given a desk their name disappears from the People list (and comes back if they are taken off the desk). The Pending only tick is no longer needed.','fix']] },
     { v: '3.154.0', d: '2026-12-22', items: [['📋','Floor plan: expected counts check','Paste one line per sub client (Client, Sub client, Count) under the map and press Compare with People. Each row shows Match, Extra, Missing or Not in your list, with a subtotal per client; click a row to see the names. Sub clients that are off are also marked on the list beside the map. Use these as seats per sub client turns your list into seat counts. Saved to the deck.','new'],['🪪','Floor plan uses names, not Emp codes','People on the right show name, pseudo name, client and sub client; desk labels can show Names, Pseudo names or Sub clients. Clicking a desk lets you pick the person by name. Export gives Name (or Pseudo name), Client, Sub client and Desk number.','new'],['⬜','Floor plan starts empty','A new floor plan starts with every desk empty; drag people from the list on the right onto any desk and the desk takes their sub client.','fix']] },
     { v: '3.153.0', d: '2026-12-21', items: [['▦','Floor plan','A new Floor plan page with the floor seating map (2D and 3D, zoom, drag to seat, swap desks, Spanish and TL badges, desks kept empty, pods). People come from the People page, with filters for Status, Client and Sub client; each person’s sub client is their type and Team Leads come from their designation. The plan is saved to the deck, not the browser, and starts from the agreed plan. Export gives Emp code, Emp name and Desk number as Copy, Excel or Print, plus the full desk list.','new'],['🔐','Floor plan access','Only the super admin can give someone access to the Floor plan, in Settings › People & access: open it (view only) or also edit it. Everyone else does not see it in the menu.','new']] },
@@ -24802,7 +25061,7 @@ html body #pageSummary .ovl-rz { position:absolute !important; right:3px !import
     const d = typeof drawerEl !== 'undefined' ? drawerEl : null; if (!d || !d.classList.contains('emp2') || d.querySelector('.ep-tabs')) return;
     const head = d.querySelector('.emp2-head'); if (!head) return;
     const info = window.ATT && ATT.personInfo ? ATT.personInfo(nameOf(row)) : null;
-    const TABS = [['overview', 'Overview'], ['details', 'Details'], ['attendance', 'Attendance'], ['leaves', 'Leaves & backups', info && info.found ? info.items.filter(x => x.cat !== 'late').length : 0], ['activity', 'Activity']];
+    const TABS = [['overview', 'Overview'], ['details', 'Details'], ['attendance', 'Attendance'], ['leaves', 'Leaves & backups', info && info.found ? info.items.filter(x => x.cat !== 'late').length : 0], ['fun', 'Activities', window.tdFunCount ? tdFunCount(row) : 0], ['activity', 'Change log']];   /* v3.157.0 */
     const pane = el('div', { class: 'body ep-pane', role: 'tabpanel' });
     const bar = el('nav', { class: 'ep-tabs', role: 'tablist', 'aria-label': 'Employee profile' }, ...TABS.map(([k, l, n]) => el('button', { type: 'button', role: 'tab', 'data-t': k, onclick: () => show(k) }, l, n ? el('span', { class: 'ep-n' }, String(n)) : null)));
     head.after(bar); d.append(pane);
@@ -24812,7 +25071,7 @@ html body #pageSummary .ovl-rz { position:absolute !important; right:3px !import
       d.classList.toggle('ep-x', k !== 'details');
       if (k === 'details') return;
       const inf = window.ATT && ATT.personInfo ? ATT.personInfo(nameOf(row)) : null;
-      let node; try { node = ({ overview, attendance, leaves, seat, activity })[k](row, inf); } catch (e) { console.error(e); node = el('p', { class: 'ep-empty' }, 'This part couldn’t be shown: ' + (e.message || e)); }
+      let node; try { node = ({ overview, attendance, leaves, seat, activity, fun })[k](row, inf); } catch (e) { console.error(e); node = el('p', { class: 'ep-empty' }, 'This part couldn’t be shown: ' + (e.message || e)); }
       pane.replaceChildren(node); pane.scrollTop = 0;
     }
     show(TABS.some(t => t[0] === tab) ? tab : tab === 'seat' ? 'leaves' : 'overview');
@@ -24852,14 +25111,44 @@ html body #pageSummary .ovl-rz { position:absolute !important; right:3px !import
       if (inp.type === 'date' && v) { const dt = new Date(v + 'T00:00:00Z'); if (!isNaN(dt)) v = dt.getUTCDate() + ' ' + MON[dt.getUTCMonth()] + ' ' + dt.getUTCFullYear(); }
       v = String(v || '').trim(); return { t: v === '—' ? '' : v, empty: !v || v === '—' }; };
     const labOf = w => { const l = w.querySelector('label, .flabel'); return l ? [...l.childNodes].filter(n => n.nodeType === 3 || (n.tagName && !/BUTTON/.test(n.tagName))).map(n => n.textContent).join('').replace(/\s+/g, ' ').trim() : ''; };
-    const wraps = sc => [...sc.querySelector('.fgrid').children].filter(w => !w.hidden && w.style.display !== 'none' && w.querySelector('input, select, textarea'));
+    const wraps = sc => [...sc.querySelector('.fgrid').childNodes].map(n => n.nodeType === 8 && sc._epW && sc._epW._epMark === n ? sc._epW : n).filter(n => n.nodeType === 1).filter(w => !w.hidden && w.style.display !== 'none' && w.querySelector('input, select, textarea'));
     const missing = sc => wraps(sc).filter(w => valTxt(w).empty).length;
+    /* v3.157.0: each section is a clean list (label | value); click a line to change just that value */
+    const sch0 = state.schema || {}, distIdx = sch0.distance_column != null ? state.idx[sch0.distance_column] : null;
+    const isDist = w => distIdx != null && !!w.querySelector('#f_' + distIdx);
+    const editable = w => !!w.querySelector('input:not([disabled]):not([type=hidden]), select:not([disabled]), textarea:not([disabled])');
+    function calcDist(sc, w, btn) {
+      const inp = w.querySelector('input, select, textarea'); if (!inp || !window.tdDistanceFor) return;
+      const aCol = [((window.GD && GD.config) || {}).addressColumn, sch0.current_area_column, ((state.cols || []).find(c => /^(current|present|residential)[ _]*(address|area)$/i.test(c.name)) || {}).name].find(n => n && state.idx[n] != null);
+      const aIn = aCol ? body.querySelector('#f_' + state.idx[aCol]) : null;
+      btn.disabled = true; const t0 = btn.textContent; btn.textContent = '⏳ Finding…';
+      window.tdDistanceFor(state.rows.find(r => r.id === row.id) || row, aIn ? aIn.value : undefined).then(async r => {
+        inp.value = String(r.km); inp.dispatchEvent(new Event('input', { bubbles: true })); inp.dispatchEvent(new Event('change', { bubbles: true }));
+        btn.textContent = 'Saving…'; const tmp = el('button'), ok = await save(sc, tmp); paintRO(sc); paintChips();
+        toast(ok ? 'Distance ≈ ' + r.km + ' km from the office (' + r.from + '), saved.' : 'Found ≈ ' + r.km + ' km, but it couldn’t be saved yet. Try again in a moment.', !ok);
+      }).catch(e => { btn.disabled = false; btn.textContent = t0; toast(e.message || String(e), true); });
+    }
     function paintRO(sc) {
-      let ro = sc.querySelector(':scope > .ep-rov'); if (!ro) { ro = el('div', { class: 'ep-rov' }); sc.querySelector('.fgrid').before(ro); }
-      ro.replaceChildren(...wraps(sc).map(w => { const v = valTxt(w), req = /\*\s*$/.test(labOf(w));
-        return el('div', { class: 'ep-f' + (v.empty ? ' miss' : '') }, el('small', {}, labOf(w).replace(/\s*\*\s*$/, '') + (req ? ' *' : '')),
-          v.empty ? (canEdit ? el('button', { type: 'button', class: 'ep-add', onclick: e => { e.preventDefault(); edit(sc, true); setTimeout(() => { const i = w.querySelector('input:not([disabled]), select:not([disabled]), textarea:not([disabled])'); if (i) i.focus(); }, 30); } }, req ? 'Add (required)' : 'Add') : el('b', { class: 'none' }, '—'))
-            : el('b', {}, v.t, routeUrl && addrNames.includes(labOf(w).replace(/\s*\*\s*$/, '').trim().toLowerCase()) ? el('a', { class: 'ep-route', href: routeUrl, target: '_blank', rel: 'noopener noreferrer', title: 'Route from the office in Google Maps' }, '🗺 Route') : null)); }));
+      let ro = sc.querySelector(':scope > .ep-rov'); if (!ro) { ro = el('div', { class: 'ep-rov ep-kvl' }); sc.querySelector('.fgrid').before(ro); }
+      const cnt = sc.querySelector(':scope > summary .ep-scnt'); if (cnt) { const ws = wraps(sc), m = ws.filter(w => valTxt(w).empty).length; cnt.textContent = (ws.length - m) + ' of ' + ws.length; cnt.classList.toggle('miss', !!m); }
+      ro.replaceChildren(...wraps(sc).map(w => { const v = valTxt(w), req = /\*\s*$/.test(labOf(w)), can = canEdit && editable(w) && !v.locked, lab = labOf(w).replace(/\s*\*\s*$/, '');
+        const calc = isDist(w) && canEdit && editable(w) ? el('button', { type: 'button', class: 'ep-calc', title: 'Work out the distance from the office using the current area', onclick: e => { e.preventDefault(); e.stopPropagation(); calcDist(sc, w, e.currentTarget); } }, v.empty ? '📍 Calculate' : '📍 Recalculate') : null;
+        const valN = v.empty ? (can ? el('span', { class: 'ep-addv' }, req ? '+ Add (required)' : '+ Add') : el('b', { class: 'none' }, '—'))
+          : el('b', {}, v.t, routeUrl && addrNames.includes(lab.trim().toLowerCase()) ? el('a', { class: 'ep-route', href: routeUrl, target: '_blank', rel: 'noopener noreferrer', title: 'Route from the office in Google Maps', onclick: e => e.stopPropagation() }, '🗺 Route') : null);
+        return el('div', { class: 'ep-kvr' + (v.empty ? ' miss' : '') + (can ? ' can' : ''), role: can ? 'button' : null, tabindex: can ? '0' : null, title: can ? 'Click to change ' + lab : '',
+          onclick: can ? () => editOne(sc, w) : null, onkeydown: can ? e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); editOne(sc, w); } } : null },
+          el('span', { class: 'ep-kl' }, lab + (req ? ' *' : '')), el('span', { class: 'ep-kvv' }, valN, calc), el('i', { class: 'ep-pen', 'aria-hidden': 'true' }, can ? '✎' : '')); }));
+    }
+    function putBack(sc) { const w = sc._epW; if (w && w._epMark && w._epMark.parentNode) { const hold = w.parentElement; w._epMark.replaceWith(w); w._epMark = null; if (hold && hold.classList.contains('ep-inl')) hold.remove(); } sc._epW = null;
+      sc.querySelectorAll('.ep-hid').forEach(x => x.classList.remove('ep-hid')); sc.querySelectorAll('.ep-tgt').forEach(x => x.classList.remove('ep-tgt')); }
+    function editOne(sc, w) {
+      if (!sc.classList.contains('ep-ro') && !sc.classList.contains('ep-one')) return;
+      putBack(sc); w.classList.add('ep-tgt'); sc.classList.add('ep-one');
+      /* the box opens in place of the line that was clicked */
+      const rows = [...sc.querySelectorAll(':scope > .ep-kvl > .ep-kvr')], idx = wraps(sc).indexOf(w), at = rows[idx];
+      if (at) { const mark = document.createComment('ep'); w.before(mark); w._epMark = mark; const hold = el('div', { class: 'ep-inl' }); at.after(hold); hold.append(w); at.classList.add('ep-hid'); sc._epW = w; }
+      if (sc.classList.contains('ep-ro')) edit(sc, true);
+      setTimeout(() => { const i = w.querySelector('input:not([disabled]):not([type=hidden]), select:not([disabled]), textarea:not([disabled])'); if (i) { i.focus(); try { if (i.select && i.type !== 'date') i.select(); } catch { } } }, 40);
     }
     /* v3.136.0: one step: Edit opens the section, Save keeps it straight away, Cancel puts the values back */
     const inputsOf = sc => [...sc.querySelectorAll('.fgrid input, .fgrid select, .fgrid textarea')];
@@ -24870,6 +25159,7 @@ html body #pageSummary .ovl-rz { position:absolute !important; right:3px !import
       if (on && !editing().length) formSnap = snap(body);
       if (on) sc._snap = snap(sc);
       sc.classList.toggle('ep-ro', !on); sc.open = true;
+      if (!on) { putBack(sc); sc.classList.remove('ep-one'); }
       if (!on) paintRO(sc); paintChips();
       if (on) setTimeout(() => { const i = sc.querySelector('.fgrid input:not([disabled]):not([type=hidden]):not([type=checkbox]), .fgrid select:not([disabled]), .fgrid textarea:not([disabled])'); if (i) i.focus({ preventScroll: true }); }, 30);
     }
@@ -24887,8 +25177,35 @@ html body #pageSummary .ovl-rz { position:absolute !important; right:3px !import
       btn.disabled = false; btn.textContent = t0;
       if (ok) { formSnap = null; editing().forEach(x => { x._snap = null; edit(x, false); }); sc.classList.add('ep-saved'); setTimeout(() => sc.classList.remove('ep-saved'), 1400); }
       else { const e = errAt(); if (e) e.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
+      return ok;
+    }
+    /* v3.157.0: the left rail (how complete, jump to a section, only what's missing) and the glance strip */
+    const rail = el('aside', { class: 'ep-rail' }), glance = el('div', { class: 'ep-glance' });
+    const ICN = { 'Personal': ['👤', '#eaf3ff'], 'Contact': ['📞', '#fdecec'], 'Address & commute': ['🏠', '#e8f8ee'], 'Job': ['💼', '#fff4e0'], 'Joining': ['📅', '#f3ecff'], 'Exit': ['🚪', '#fdecec'], 'Equipment': ['🖥', '#eef0f4'], 'Notes': ['📝', '#fff8dc'], 'Contact & address': ['📞', '#fdecec'], 'Key dates': ['📅', '#f3ecff'] };
+    const secName = sc => ((sc.querySelector('summary b') || {}).textContent || '').trim();
+    let onlyMiss = false;
+    function paintRail() {
+      const vis = secs.filter(sc => !sc.hidden && sc.style.display !== 'none' && wraps(sc).length);
+      const tot = vis.reduce((a, sc) => a + wraps(sc).length, 0), miss = vis.reduce((a, sc) => a + missing(sc), 0), pc = tot ? Math.round((tot - miss) * 100 / tot) : 100;
+      const sw = el('button', { type: 'button', class: 'ep-sw' + (onlyMiss ? ' on' : ''), role: 'switch', 'aria-checked': String(onlyMiss), onclick: () => { onlyMiss = !onlyMiss; body.classList.toggle('ep-onlymiss', onlyMiss); paintRail(); } }, el('i'), 'Show only what’s missing');
+      rail.replaceChildren(
+        el('div', { class: 'ep-ring' }, el('div', { class: 'ep-rc', style: '--p:' + pc }, el('b', {}, pc + '%')), el('b', {}, pc === 100 ? 'Profile complete' : 'Profile ' + pc + '% complete'), el('small', {}, miss ? miss + (miss === 1 ? ' detail missing' : ' details missing') : 'Nothing missing')),
+        el('nav', { class: 'ep-rnav', 'aria-label': 'Sections' }, ...vis.map(sc => { const nm = secName(sc), n = missing(sc), t = wraps(sc).length;
+          return el('button', { type: 'button', class: n ? 'miss' : '', onclick: () => { sc.scrollIntoView({ behavior: 'smooth', block: 'start' }); sc.classList.add('ep-flash'); setTimeout(() => sc.classList.remove('ep-flash'), 900); } }, el('span', { 'aria-hidden': 'true' }, (ICN[nm] || ['•'])[0]), el('span', { class: 'ep-rn' }, nm), el('em', {}, (t - n) + '/' + t)); })),
+        sw);
+      secs.forEach(sc => sc.classList.toggle('ep-nomiss', !missing(sc)));
+    }
+    function paintGlance() {
+      const r = state.rows.find(x => x.id === row.id) || row, sc = state.schema || {}, col = re => ((state.cols || []).find(c => re.test(c.name)) || {}).name;
+      const gv = n => { if (!n || state.idx[n] == null) return ''; try { if (window.PHONE && PHONE.locked(n, r.id)) return ''; } catch { } const v = g(r, n); return v == null ? '' : String(v).trim(); };
+      const st = gv(sc.status_column), cli = [gv(sc.client_column), gv(sc.subclient_column)].filter(x => x && !/^not assigned$/i.test(x)).join(' › ') || (gv(sc.client_column) ? 'Not assigned' : '');
+      const mode = gv(sc.mode_column || col(/^(work\s*)?mode$/i)), shift = gv(col(/shift/i)), area = gv(sc.current_area_column || col(/^(current|present)[ _]*(area|address)$/i) || col(/area/i));
+      const dist = gv(sc.distance_column), tone = /^active|live|billed/i.test(st) ? 'ok' : /left|resign|abscond|terminat/i.test(st) ? 'bad' : st ? 'mid' : '';
+      const cell = (l, v, extra) => el('div', { class: 'ep-g' }, el('small', {}, l), v ? el('b', {}, v, extra || null) : el('b', { class: 'none' }, '—'));
+      glance.replaceChildren(cell('Status', st ? el('span', { class: 'ep-stp ' + tone }, st) : ''), cell('Client › Sub client', cli), cell('Work mode', mode ? (/home|remote|wfh/i.test(mode) ? '🏠 ' : /office/i.test(mode) ? '🏢 ' : '') + mode : ''), cell('Shift', shift), cell('Lives in', area), cell('Distance', dist ? (/km/i.test(dist) ? dist : '≈ ' + dist + ' km') : ''));
     }
     function paintChips() {
+      try { paintRail(); paintGlance(); } catch (e) { console.warn('rail', e); }
       chips.replaceChildren(...secs.map(sc => { const nm = (sc.querySelector('summary b') || {}).textContent || '', n = missing(sc);
         return el('button', { type: 'button', class: 'ep-chip' + (n ? ' miss' : ''), onclick: () => { sc.open = true; sc.scrollIntoView({ behavior: 'smooth', block: 'start' }); } }, nm, n ? el('em', {}, n + ' missing') : null); }));
     }
@@ -24905,8 +25222,11 @@ html body #pageSummary .ovl-rz { position:absolute !important; right:3px !import
       sc.querySelector('.fgrid').addEventListener('change', paintChips); sc.querySelector('.fgrid').addEventListener('input', () => { clearTimeout(sc._t); sc._t = setTimeout(paintChips, 300); });
       edit(sc, false);
     });
-    body.prepend(chips);
-    { const gridBox = el('div', { class: 'ep-secgrid' }); secs[0] && secs[0].before(gridBox); gridBox.append(...secs); }   /* v3.136.0: sections side by side */
+    body.prepend(chips); chips.hidden = true; chips.style.display = 'none';
+    { const gridBox = el('div', { class: 'ep-secgrid' }); secs[0] && secs[0].before(gridBox); gridBox.append(...secs);   /* v3.136.0: sections side by side */
+      const main = el('div', { class: 'ep-dmain' }); gridBox.before(el('div', { class: 'ep-dwrap' }, rail, main)); main.append(glance, gridBox); }
+    secs.forEach(sc => { const sm = sc.querySelector(':scope > summary'), nm = secName(sc), ic = sm && sm.querySelector('.emp-ic'); if (ic && ICN[nm]) ic.style.background = ICN[nm][1]; if (sm && !sm.querySelector('.ep-scnt')) { const b = sm.querySelector('b'); (b || sm).after(el('em', { class: 'ep-scnt' })); } paintRO(sc); });
+    paintChips();
   }
   const noAtt = (inf) => el('p', { class: 'ep-empty' }, !inf ? 'Attendance is still loading, or the attendance workbook isn’t connected.' : 'No attendance rows for this person yet. Check that the name matches the attendance sheet.');
   const pcT = (n, d) => d ? ' · ' + (Math.round(n / d * 1000) / 10).toString().replace(/\.0$/, '') + '%' : '';   /* v3.135.0: “5 · 4.2%” */
@@ -25052,6 +25372,25 @@ html body #pageSummary .ovl-rz { position:absolute !important; right:3px !import
     return out;
   }
   /* Activity: changes to this person (last 30 days) */
+  /* v3.157.0: the fun activities this person took part in */
+  function fun(row) {
+    const out = el('div', { class: 'ep-fun' }), body = el('div', {}, el('p', { class: 'ep-empty' }, 'Loading…')); out.append(body);
+    const emp = String(gs(row, 'key_column') || row.id).trim();
+    (async () => {
+      const r = window.tdPersonActivities ? await tdPersonActivities(emp) : { off: true };
+      if (r.off) { body.replaceChildren(el('p', { class: 'ep-empty' }, 'Activities show when you are signed in to the online dashboard.')); return; }
+      if (r.err) { body.replaceChildren(el('p', { class: 'ep-empty' }, 'Activities could not be loaded.')); return; }
+      const rows = r.rows, MONS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'], fd = d => { const x = String(d); return (+x.slice(8, 10)) + ' ' + MONS[+x.slice(5, 7) - 1] + ' ' + x.slice(0, 4); };
+      if (!rows.length) { body.replaceChildren(el('div', { class: 'ep-empty' }, el('b', { style: 'display:block;font-size:15px;color:var(--ink);margin-bottom:4px' }, 'No activities yet'), 'When this person takes part in a floor activity, it shows here.')); return; }
+      const wins = rows.filter(x => /winner|runner/i.test(x.p.role || '')).length, cats = new Map(); rows.forEach(x => cats.set(x.a.category, (cats.get(x.a.category) || 0) + 1));
+      const fav = [...cats.entries()].sort((a, b) => b[1] - a[1])[0];
+      body.replaceChildren(
+        el('div', { class: 'ep-row', style: 'grid-template-columns:repeat(4,minmax(0,1fr))' }, card('', '🎉', 'Took part', String(rows.length)), card('', '🏆', 'Wins', String(wins)), card('', '📅', 'Last one', fd(rows[0].a.day).replace(/ \d{4}$/, '')), card('', '⭐', 'Favourite type', fav ? fav[0] : '—')),
+        el('div', { class: 'ep-list' }, el('div', { class: 'ep-li ep-funh' }, el('span', {}, 'Date'), el('span', {}, 'Activity'), el('span', {}, 'Type'), el('span', {}, 'Role')),
+          ...rows.map(({ a, p }) => el('div', { class: 'ep-li ep-funr', role: 'button', tabindex: '0', onclick: () => r.view(a), onkeydown: e => { if (e.key === 'Enter') r.view(a); } }, el('span', {}, fd(a.day)), el('b', {}, a.title), el('span', {}, el('span', { class: 'ep-cat' }, a.category)), el('span', {}, /winner/i.test(p.role || '') ? el('span', { class: 'ep-win' }, '🏆 ' + p.role) : /runner/i.test(p.role || '') ? el('span', { class: 'ep-win s' }, '🥈 ' + p.role) : (p.role || 'Took part'))))));
+    })();
+    return out;
+  }
   function activity(row) {
     const out = el('div', {}), list = el('div', { class: 'ep-list' }, el('p', { class: 'ep-empty' }, 'Loading…'));
     out.append(el('div', { class: 'ep-h', style: 'margin-top:0' }, 'Changes in the last 30 days'), list);
@@ -25088,7 +25427,8 @@ html body #pageSummary .ovl-rz { position:absolute !important; right:3px !import
 :root[data-theme="dark"] #ttFly { border-color:#2a2f3a; }
 @media (min-width:901px) {
   html body.td-toptabs #psnPageHost.tt-moved-seg .psn-tabs { display:none !important; }
-  html body.td-toptabs #plHost .pl-bar.tt-moved-seg > .pl-seg { display:none !important; }
+  html body.td-toptabs #plHost .pl-bar.tt-moved-seg > .pl-seg:not([aria-label*="iew" i]) { display:none !important; }
+  html body.td-toptabs #plHost .pl-bar.tt-moved-seg > .pl-seg[aria-label*="iew" i] > button:nth-child(n+1):is(:last-child) { display:none !important; }
   html body.td-toptabs #actHost.tt-moved-seg .act-viewseg { display:none !important; }
 }
 #topTabs .tt small.tt-cur { font-size:11px; font-weight:600; color:#534ab7; background:#eeedfe; border-radius:6px; padding:1px 6px; margin-left:2px; }
@@ -25114,20 +25454,26 @@ html body #pageSummary .ovl-rz { position:absolute !important; right:3px !import
   const kidsFrom = (sel, parentOn) => btnsIn(sel).map(b => ({ label: cleanL(b.textContent), on: parentOn && (b.getAttribute('aria-pressed') === 'true' || b.getAttribute('aria-selected') === 'true'), go: () => b.click() }));
   function full(v) {
     if (v === 'floor') { const k = window.__floorSec || 'map', ed = window.PERM && PERM.canFloorEdit(), go = x => () => window.__floorNav && __floorNav(x);
-      return [[{ label: 'Map', on: k === 'map', go: go('map') }, { label: 'Desk list', on: k === 'list', go: go('list') }, { label: 'Counts check', on: k === 'counts', go: go('counts') }, ...(ed ? [{ label: 'Seats per sub client', on: false, go: go('seats') }] : [])]]; }
+      return [[{ label: 'Map', on: k === 'map', go: go('map') }, { label: 'Desk list', on: k === 'list', go: go('list') }, { label: 'Counts check', on: k === 'counts', go: go('counts') }, { label: 'Desk changes', on: k === 'moves', go: go('moves') }]]; }
     if (v === 'planner') {
       const bar = document.querySelector('#plHost .pl-bar'); if (!bar) return null;
       const segs = [...bar.querySelectorAll(':scope > .pl-seg')], viewSeg = segs.find(x => /view/i.test(x.getAttribute('aria-label') || '')), scopeSeg = segs.find(x => /whose/i.test(x.getAttribute('aria-label') || ''));
       if (!viewSeg) return null; bar.classList.add('tt-moved-seg');
-      return [[...viewSeg.querySelectorAll('button')].map((b, i) => { const vOn = b.getAttribute('aria-pressed') === 'true';
-        return { label: b.textContent.trim(), on: vOn, go: () => b.click(), kids: scopeSeg && !/report/i.test(b.textContent) ? kidsFrom('#plHost .pl-bar > .pl-seg[aria-label="Whose tasks"] > button', vOn) : null }; })];
+      /* v3.156.0: one simple list: My tasks · Created by me · Team · All tasks · Report. Board / List stays as a small switch on the page. */
+      const vb = [...viewSeg.querySelectorAll('button')], rep = vb.find(b => /report/i.test(b.textContent)), repOn = !!rep && rep.getAttribute('aria-pressed') === 'true';
+      const bl = vb.filter(b => b !== rep), lastBL = () => bl.find(b => b.getAttribute('aria-pressed') === 'true') || bl.find(b => b.textContent.trim() === (window.__plLastView || '')) || bl[0];
+      bl.forEach(b => { if (b.getAttribute('aria-pressed') === 'true') window.__plLastView = b.textContent.trim(); });
+      const scopes = scopeSeg ? [...scopeSeg.querySelectorAll('button')].map(b => ({ label: b.textContent.trim(), on: !repOn && b.getAttribute('aria-pressed') === 'true', go: () => { if (repOn) { const t = lastBL(); t && t.click(); } setTimeout(() => { const nb = [...document.querySelectorAll('#plHost .pl-bar > .pl-seg[aria-label="Whose tasks"] > button')].find(x => x.textContent.trim() === b.textContent.trim()); (nb || b).click(); }, repOn ? 60 : 0); } })) : [];
+      return [[...scopes, ...(rep ? [{ label: rep.textContent.trim(), on: repOn, go: () => rep.click() }] : [])]];
     }
+    if (v === 'activities') return null;   /* v3.157.0: just the list, no sub menu */
     const gs = window.tdSections ? tdSections(v) : null; if (!gs) return gs;
     if (v === 'backups') { const host = document.getElementById('psnPageHost'); const seat = gs.flat().find(i => /seat roster|pseudo/i.test(i.label));
       if (seat) { const k = host && !host.hidden ? kidsFrom('#psnPageHost .psn-tabs > button', !!seat.on) : []; if (host) host.classList.add('tt-moved-seg'); seat.kids = k.length > 1 ? k : [{ label: 'Seat roster' }, { label: 'History' }]; } }
     if (v === 'reports' && window.ATT && ATT.narMode) { const it = gs.flat().find(i => /^attendance$/i.test(String(i.label).trim())); if (it) { const m = ATT.narMode(), go = k => () => { ATT.narMode(k); if (!it.on && it.go) it.go(); };
       it.kids = [{ label: 'Team', on: !!it.on && m === 'team', go: go('team') }, { label: 'Person', on: !!it.on && m === 'person', go: go('person') }]; } }
-    if (v === 'activities') { const it = gs.flat().find(i => /^activities$/i.test(String(i.label).trim())); const vs = kidsFrom('#actHost .act-viewseg > button', !!(it && it.on)); if (it) it.kids = vs.length > 1 ? vs : [{ label: 'Cards' }, { label: 'List' }]; document.getElementById('actHost')?.classList.add('tt-moved-seg'); }
+    if (v === 'reports') { const it = gs.flat().find(i => /^activities$/i.test(String(i.label).trim())); if (it) { const m = window.__actRepTab === 'people' ? 'people' : 'overview', go = k => () => { window.__actRepTab = k; if (!it.on && it.go) it.go(); else { const ex = document.getElementById('extReport'); if (ex && window.renderActivityReport) renderActivityReport(ex); } };
+      it.kids = [{ label: 'Overview', on: !!it.on && m === 'overview', go: go('overview') }, { label: 'People', on: !!it.on && m === 'people', go: go('people') }]; } }   /* v3.157.0 */
     return gs;
   }
   /* v3.124.2: Settings: its sections (the left list) and each section's own tabs */
@@ -25159,7 +25505,7 @@ html body #pageSummary .ovl-rz { position:absolute !important; right:3px !import
     let n = 0; const step = () => { const t = setTabsEl(), b = t ? [...t.querySelectorAll('button')].find(x => norm(x.textContent) === norm(kid)) : null; if (!b) { if (++n < 40) setTimeout(step, 80); return; } if (!(b.getAttribute('aria-pressed') === 'true' || b.classList.contains('on'))) b.click(); };
     setTimeout(step, 60);
   }
-  const DEF = { planner: [[{ label: 'Board' }, { label: 'List' }, { label: 'Report' }]], attendance: [[{ label: 'Attendance' }, { label: 'Agenda' }, { label: 'History & upcoming' }]], backups: [[{ label: 'Seat roster', kids: [{ label: 'Seat roster' }, { label: 'History' }] }, { label: 'Backup report', kids: [{ label: 'Calendar' }, { label: 'Seat grid' }, { label: 'History' }, { label: 'Revenue' }] }]], activities: [[{ label: 'Activities', kids: [{ label: 'Cards' }, { label: 'List' }] }, { label: 'People' }, { label: 'Report' }]] };
+  const DEF = { planner: [[{ label: 'My tasks' }, { label: 'Created by me' }, { label: 'Team' }, { label: 'All tasks' }, { label: 'Report' }]], attendance: [[{ label: 'Attendance' }, { label: 'Agenda' }, { label: 'History & upcoming' }]], backups: [[{ label: 'Seat roster', kids: [{ label: 'Seat roster' }, { label: 'History' }] }, { label: 'Backup report', kids: [{ label: 'Calendar' }, { label: 'Seat grid' }, { label: 'History' }, { label: 'Revenue' }] }]] };
   const cache = {};
   const norm = t => String(t || '').replace(/\s+/g, ' ').replace(/\d+$/, '').trim().toLowerCase();
   const plain = gs => (gs || []).map(g => g.map(i => ({ label: String(i.label || '').trim(), on: !!i.on, badge: i.badge || '', kids: i.kids ? i.kids.map(k => ({ label: String(k.label || '').trim(), on: !!k.on })) : null })));
@@ -26309,7 +26655,8 @@ html body.m-ios #pageSettings.tt-set-moved .set-page > .set-nav { display:none !
 html body.m-ios #pageSettings.tt-set-moved .set-main > .set-pane > .pl-seg.set-subtabs { display:none !important; }
 html body.m-ios #pageSettings.tt-set-moved .set-main > .set-pane .ppl-tabs[aria-label="People & access"] { display:none !important; }
 html body.m-ios #psnPageHost.tt-moved-seg .psn-tabs { display:none !important; }
-html body.m-ios #plHost .pl-bar.tt-moved-seg > .pl-seg { display:none !important; }
+html body.m-ios #plHost .pl-bar.tt-moved-seg > .pl-seg:not([aria-label*="iew" i]) { display:none !important; }
+html body.m-ios #plHost .pl-bar.tt-moved-seg > .pl-seg[aria-label*="iew" i] > button:last-child { display:none !important; }
 html body.m-ios #actHost.tt-moved-seg .act-viewseg { display:none !important; }
 </style>
 <style id="ring147">
@@ -26360,27 +26707,27 @@ body.m-ios #ovGlance#ovGlance .ovb-ppl { grid-column:1 / -1 !important; grid-row
    People come from the People page; the plan is saved to the deck (team setting floor_plan), never in the browser.
    Only the super admin decides who may view or edit it (Settings › People & access). */
 (() => {
-  const F = { status: null, client: 'all', sub: 'all' };
+  const F = { status: null, client: 'all', sub: 'all', noWfh: true };
   const $id = id => document.getElementById(id);
   const isPast = st => /^\s*(left|moved|inactive|terminated|absconded)/i.test(String(st || ''));
   const g = (r, k) => { try { return String(gs(r, k) ?? '').trim(); } catch { return ''; } };
   const allRows = () => { try { return Array.isArray(state.rows) ? state.rows : []; } catch { return []; } };
   const statuses = () => [...new Set(allRows().map(r => g(r, 'status_column') || 'Not set'))].sort();
   const stOn = st => F.status ? F.status.has(st) : !isPast(st);
-  const match = p => stOn(p.status) && (F.client === 'all' || p.client === F.client) && (F.sub === 'all' || p.type === F.sub);
+  const match = p => stOn(p.status) && !(F.noWfh && p.wfh) && (F.client === 'all' || p.client === F.client) && (F.sub === 'all' || p.type === F.sub);
   let lastPeople = [];
   const psCol = () => { try { const c = (state.cols || []).find(c => /pseudo/i.test(c.name) || /pseudo/i.test(c.label || '')); return c ? c.name : null; } catch { return null; } };
   function people() {
-    try { if (!state.schema) return lastPeople.map(p => ({ ...p, match: match(p), stOk: stOn(p.status) })); } catch { return lastPeople; }
+    try { if (!state.schema) return lastPeople.map(p => ({ ...p, match: match(p), stOk: stOn(p.status) && !(F.noWfh && p.wfh) })); } catch { return lastPeople; }
     const out = [], seen = new Set();
     for (const r of allRows()) { const id = g(r, 'key_column'), name = g(r, 'name_column'); if (!name) continue; const u = id ? 'id_' + id.toLowerCase() : 'nm_' + name.toLowerCase().replace(/[^a-z0-9]+/g, '_'); if (seen.has(u)) continue; seen.add(u);
-      const pc = psCol(); let ps = ''; try { ps = pc ? String(g(r, pc) ?? '').trim() : ''; } catch { }
-      const p = { u, id, name, ps, type: g(r, 'subclient_column') || 'Not set', client: g(r, 'client_column') || 'Not set', status: g(r, 'status_column') || 'Not set', tl: /team\s*lead|\btl\b/i.test(g(r, 'designation_column')) };
-      p.match = match(p); p.stOk = stOn(p.status); out.push(p); }
+      let ps = ''; try { ps = window.tdSeatOf ? String(tdSeatOf(r).pseudo || '') : ''; } catch { } if (!ps) { const pc = psCol(); try { ps = pc ? String(g(r, pc) ?? '').trim() : ''; } catch { } }
+      const p = { u, id, name, ps, type: g(r, 'subclient_column') || 'Not set', client: g(r, 'client_column') || 'Not set', status: g(r, 'status_column') || 'Not set', tl: /team\s*lead|\btl\b/i.test(g(r, 'designation_column')), wfh: /home|remote|wfh/i.test(g(r, 'mode_column')) };
+      p.match = match(p); p.stOk = stOn(p.status) && !(F.noWfh && p.wfh); out.push(p); }
     if (out.length) lastPeople = out;
     return out;
   }
-  const filterText = () => { const st = F.status ? [...F.status] : statuses().filter(s => !isPast(s)); return 'Showing ' + (st.length > 3 ? st.length + ' statuses' : st.join(', ') || 'no status') + ' · ' + (F.client === 'all' ? 'all clients' : F.client) + ' · ' + (F.sub === 'all' ? 'all sub clients' : F.sub); };
+  const filterText0 = () => { const st = F.status ? [...F.status] : statuses().filter(s => !isPast(s)); return 'Showing ' + (st.length > 3 ? st.length + ' statuses' : st.join(', ') || 'no status') + ' · ' + (F.client === 'all' ? 'all clients' : F.client) + ' · ' + (F.sub === 'all' ? 'all sub clients' : F.sub); };
   const X = t => String(t ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
   async function excel(rows, sheetName, file) {
     try {
@@ -26405,11 +26752,13 @@ body.m-ios #ovGlance#ovGlance .ovb-ppl { grid-column:1 / -1 !important; grid-row
     const d = f.contentDocument; d.open(); d.write(`<!DOCTYPE html><html><head><meta charset="utf-8"><title>${X(title)}</title><style>body{font:12px -apple-system,Segoe UI,Arial,sans-serif;margin:24px;color:#111}h1{font-size:18px;margin:0 0 4px}p{color:#666;margin:0 0 14px}table{border-collapse:collapse;width:100%}th,td{border:1px solid #ccc;padding:6px 8px;text-align:left}th{background:#f2f2f7}tr:nth-child(even) td{background:#fafafa}</style></head><body><h1>${X(title)}</h1><p>${X(new Date().toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' }))} · ${rows.length - 1} people</p><table><thead><tr>${rows[0].map(h => `<th>${X(h)}</th>`).join('')}</tr></thead><tbody>${rows.slice(1).map(r => `<tr>${r.map(v => `<td>${X(v)}</td>`).join('')}</tr>`).join('')}</tbody></table></body></html>`); d.close();
     setTimeout(() => { try { f.contentWindow.focus(); f.contentWindow.print(); } catch { } setTimeout(() => f.remove(), 2000); }, 250);
   }
+  const filterText = () => filterText0() + (F.noWfh ? ' · work from home left out' : '');
   let counts = { n: 0, seated: 0 };
   window.__floorBridge = {
     load: () => { const v = (window.TD_SETTINGS || {}).floor_plan; return v && typeof v === 'object' ? JSON.parse(JSON.stringify(v)) : null; },
     save: async o => { const fn = PERM.online() && !PERM.isSuper() ? window.saveSharedSetting : (window.saveTeamSetting || window.saveSharedSetting); await fn('floor_plan', o); },
     canEdit: () => !!(window.PERM && PERM.canFloorEdit()),
+    user: () => { try { const u = window.CLOUD && CLOUD.user && CLOUD.user(); return (u && (u.name || u.username)) || 'You'; } catch { return 'You'; } },
     people, filterText, excel, print,
     toast: (t, bad) => toast(t, bad),
     counts: (n, seated) => { counts = { n, seated }; const c = $id('fpCount'); if (c) c.textContent = n + ' people · ' + seated + ' seated · ' + (n - seated) + ' to seat'; },
@@ -26429,7 +26778,9 @@ body.m-ios #ovGlance#ovGlance .ovb-ppl { grid-column:1 / -1 !important; grid-row
       h('div', { class: 'fp-ddm' }, ...sts.map(s => h('label', {}, h('input', { type: 'checkbox', checked: on(s), onchange: e => { const cur = new Set(sts.filter(on)); e.target.checked ? cur.add(s) : cur.delete(s); F.status = cur; bar(); refresh(); } }), ' ' + s)),
         h('div', { class: 'fp-ddb' }, h('button', { type: 'button', class: 'linkbtn', onclick: () => { F.status = new Set(sts); bar(); refresh(); } }, 'All'), h('button', { type: 'button', class: 'linkbtn', onclick: () => { F.status = null; bar(); refresh(); } }, 'Current team only'))));
     const sel = (lab, val, opts, set) => h('label', { class: 'fp-sel' }, h('b', {}, lab + ': '), h('select', { onchange: e => { set(e.target.value); bar(); refresh(); } }, h('option', { value: 'all' }, 'All'), ...opts.map(o => h('option', { value: o, selected: o === val }, o))));
-    host.replaceChildren(h('span', { class: 'fp-cap' }, 'People from the deck'), stMenu, sel('Client', F.client, clients, v => { F.client = v; }), sel('Sub client', F.sub, subs, v => { F.sub = v; }), h('span', { class: 'grow' }),
+    const hasMode = (() => { try { return !!(state.schema && state.schema.mode_column && state.idx[state.schema.mode_column] != null); } catch { return false; } })();
+    const wfh = hasMode ? h('label', { class: 'fp-sel fp-ck', title: 'Leave out people whose work mode is Home / Remote' }, h('input', { type: 'checkbox', checked: F.noWfh, onchange: e => { F.noWfh = e.target.checked; bar(); refresh(); } }), ' Exclude work from home') : null;
+    host.replaceChildren(h('span', { class: 'fp-cap' }, 'People from the deck'), stMenu, sel('Client', F.client, clients, v => { F.client = v; }), sel('Sub client', F.sub, subs, v => { F.sub = v; }), ...(wfh ? [wfh] : []), h('span', { class: 'grow' }),
       h('span', { class: 'fp-count', id: 'fpCount' }, counts.n + ' people · ' + counts.seated + ' seated · ' + (counts.n - counts.seated) + ' to seat'),
       h('span', { class: 'fp-role' }, PERM.canFloorEdit() ? 'Can edit' : 'View only'));
   }
