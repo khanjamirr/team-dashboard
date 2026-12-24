@@ -14255,7 +14255,31 @@ async function tdEnsureCols() {
     if (window.saveSharedSetting) { try { await saveSharedSetting("cols_v151", true); } catch { } }
     for (const name of need) await api("POST", "/api/columns", { name }); await loadData(true); renderAll(); } catch (e) { console.warn("Could not add fields", e); }
 }
+/* v3.162.0: anyone whose Left Date has passed (before today, Eastern time) gets Status = Left, saved to the database.
+   Runs a few seconds after the data loads, for a user who may edit people; each person is tried once per visit. */
+const TD_LEFT_TRIED = new Set(); let TD_LEFT_BUSY = false, TD_LEFT_TMR = 0;
+function tdLeftDue() {
+  const sch = state.schema || {}, lc = sch.left_column, sc = sch.status_column; if (!lc || !sc || state.idx[lc] == null || state.idx[sc] == null) return [];
+  const today = tdEstSerial();
+  return (state.rows || []).filter(r => { const v = g(r, lc), st = String(g(r, sc) ?? '').trim(); const d = typeof v === 'number' ? Math.floor(v) : null;
+    return d != null && d < today && !/^left$|abscond|terminat|moved|transfer/i.test(st) && !TD_LEFT_TRIED.has(String(r.id)); });
+}
+async function tdAutoLeft() {
+  if (TD_LEFT_BUSY) return; try { if (!(window.PERM && (PERM.can('emp.bulk') || PERM.isSuper()))) return; } catch { return; }
+  const due = tdLeftDue(); if (!due.length) return;
+  TD_LEFT_BUSY = true; due.forEach(r => TD_LEFT_TRIED.add(String(r.id)));
+  const sc = state.schema.status_column, lc = state.schema.left_column, nm = r => String(g(r, state.schema.name_column) || r.id).trim();
+  try {
+    for (let i = 0; i < due.length; i += 200) { const part = due.slice(i, i + 200);
+      await api('POST', '/api/bulk', { updates: part.map(r => ({ id: r.id, values: { [sc]: 'Left' } })), note: 'Status set to Left (Left Date has passed): ' + part.map(nm).slice(0, 12).join(', ') + (part.length > 12 ? ' and ' + (part.length - 12) + ' more' : '') }); }
+    toast('Status set to Left for ' + (due.length === 1 ? nm(due[0]) : due.length + ' people') + ': their Left Date has passed.');
+    await loadData(true); try { renderAll(); } catch { }
+  } catch (e) { console.warn('Auto Left', e); }
+  finally { TD_LEFT_BUSY = false; }
+}
+window.tdAutoLeft = tdAutoLeft;
 function ingest(d) {
+  clearTimeout(TD_LEFT_TMR); TD_LEFT_TMR = setTimeout(() => { const go = () => tdAutoLeft(); window.requestIdleCallback ? requestIdleCallback(go, { timeout: 8000 }) : go(); }, 6000);
   if (!TD_COLS_TRIED) setTimeout(() => { if (state.cols && state.cols.length && !TD_COLS_TRIED) { const go = () => tdEnsureCols(); window.requestIdleCallback ? requestIdleCallback(go, { timeout: 20000 }) : go(); } }, 15000);
   state.schema = d.schema; state.version = d.version; state.file = d.file; state.user = d.user;
   state.cols = d.schema.columns;
@@ -14325,7 +14349,7 @@ async function poll() {
 }
 
 /* ============================== filtering ============================== */
-const APP = { title: "Blasters Deck", version: "3.161.0", released: "2026-12-12" };
+const APP = { title: "Blasters Deck", version: "3.162.0", released: "2026-12-12" };
 const BASE_DIMS = { status: "status_column", desig: "designation_column", client: "client_column", mode: "mode_column" };
 const STANDARD_STATUSES = ["Active", "Manager", "OJT", "Bench", "New", "Projected", "Left", "Moved"];
 const TILE_ORDER = ["Active", "Manager", "OJT", "Bench", "New", "Projected"];
@@ -23394,6 +23418,7 @@ window.bdSearch = (() => {
 /* v3.96.0: "What's new" once per person after each update (remembered in the database); again from More or the bell */
 window.bdWhatsNew = (() => {
   const NOTES = [
+    { v: '3.162.0', d: '2026-12-24', items: [['🚪','Left Date passed → Status Left','In People, anyone whose Left Date is before today (Eastern time) now gets Status = Left automatically, saved to the database and written in the change log. People already marked Moved, Absconded or Terminated are left as they are.','new']] },
     { v: '3.161.0', d: '2026-12-24', items: [['📈','Cover rate moved to Reports','The cover rate (how many leave days were covered by a backup, with the last cycles) is now Reports › Backups › Cover rate. The Backup report calendar shows just the calendar.','new'],['🧩','A simpler backup box','First pick Full day or Half day. For a full day: Yes, covered · No backup · Team cover. For a half day: one row for the morning and one for the afternoon, each with Worked · Covered · Team cover · No backup. “Who covered?” only shows when someone did cover.','new']] },
     { v: '3.160.1', d: '2026-12-24', items: [['🙈','No real names in the backup reports','With Names = Pseudo (the default), the Calendar, Seat grid and History show only pseudo names. Someone who had no seat on a day is left out of that day, instead of showing their real name. Switch Names to Real to see real names.','fix'],['🔀','Names switch always shown','The Pseudo / Real names switch now always shows at the top of the backup reports.','fix']] },
     { v: '3.160.0', d: '2026-12-24', items: [['🪑','Change a removed seat’s last day','In Seat roster › History, click the red “Removed …” tag of a seat to change its last day. You can also end the people who sat in it on the same day.','new'],['📊','Removed seats in the backup reports','People on seats that were removed later now show in the Calendar, Seat grid and History for the days they held the seat, under that seat’s client. Days after the seat’s last day show as SR.','fix'],['✅','Set backups for past days','Backup provided / not provided can be set in the backup reports for anyone who was on a live seat that day, even if they have left or their seat was removed since.','fix']] },
