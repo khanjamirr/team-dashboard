@@ -4194,7 +4194,7 @@ details.emp-sec.ep-flash { box-shadow:0 0 0 3px rgba(0,122,255,.25) !important; 
         <div class="card chart" id="cardDist"></div>
         <div class="card chart" id="cardArea"></div>
         <div class="card chart" id="cardAge"></div>
-      </section><div id="customDash" class="cd-page" hidden></div><div id="extReport" class="ext-report" hidden></div><div id="bkReportsWrap" class="card" hidden><div class="section-heading"><div><h2>Backups</h2><p>Seat grid, history and revenue for each 26th–25th cycle. The calendar is in Backups › Backup report.</p></div></div><div id="bkReportsHost" class="bkr"></div></div><div id="attReportsWrap" hidden><div class="section-heading"><div><h2>Attendance</h2><p>Leave, unplanned absences and who is out · from the attendance workbook · linked to your report selection</p></div></div><div id="slotReports"></div></div></div>
+      </section><div id="customDash" class="cd-page" hidden></div><div id="extReport" class="ext-report" hidden></div><div id="bkReportsWrap" class="card" hidden><div class="section-heading"><div><h2>Backups</h2><p>Cover rate, seat grid, history and revenue for each 26th–25th cycle. The calendar is in Backups › Backup report.</p></div></div><div id="bkReportsHost" class="bkr"></div></div><div id="attReportsWrap" hidden><div class="section-heading"><div><h2>Attendance</h2><p>Leave, unplanned absences and who is out · from the attendance workbook · linked to your report selection</p></div></div><div id="slotReports"></div></div></div>
     <div id="pageAttendance" hidden><div id="slotAttendance"><div id="attHost"></div></div></div>
     <div id="pageActions" hidden>
       <div class="section-heading"><div><h2>Action center</h2><p>Everything that needs a decision or a fix, in one place · follows the filters at the top</p></div><span id="todayLabel"></span></div>
@@ -11746,11 +11746,30 @@ function openBackupBox(pKey, iso, onDone, opts = {}) {
       .bkx-yes > label > input, .bkx-notes .bkx-rm > textarea{grid-column:1 / -1;margin-top:6px}
       .bkx-notes .bkx-rm[hidden], .bkx-yes > label[hidden]{display:none !important}
       @media (max-width:560px){.bkx-opts{grid-template-columns:1fr}.bkx-o small{display:none}}
+      /* v3.161.0: simpler: full or half day first; for a half day, one row per half with the same four choices */
+      #bkx-cf, #bkx-split, .bkx-yes > .bkx-more { display:none !important; }
+      .bkx-dur{display:flex;padding:3px;border-radius:10px;background:#e5e5ea;margin:0 0 16px}
+      .bkx-dur button{all:unset;flex:1;text-align:center;cursor:pointer;padding:8px;border-radius:8px;font-size:13.5px;font-weight:600;color:var(--ink-2,#3a3a3c)}
+      .bkx-dur button[aria-pressed="true"]{background:var(--surface,#fff);color:var(--ink,#111);box-shadow:0 1px 3px rgba(0,0,0,.15)}
+      #bkx-halves[hidden], #bkx-fullq[hidden], .bkx-sum2[hidden]{display:none}
+      .bkx-hrows{border:1px solid var(--border,#ececf0);border-radius:12px;overflow:hidden}
+      .bkx-hr{display:grid;grid-template-columns:110px minmax(0,1fr);gap:10px;align-items:center;padding:10px 12px;border-bottom:1px solid var(--border,#f0f0f3)} .bkx-hr:last-child{border-bottom:0}
+      .bkx-hr > span:first-child b{display:block;font-size:13.5px} .bkx-hr > span:first-child small{font-size:11.5px;color:var(--muted,#8e8e93)}
+      .bkx-hp{display:flex;flex-wrap:wrap;gap:6px}
+      .bkx-hp button{all:unset;cursor:pointer;font-size:12.5px;font-weight:600;padding:6px 11px;border-radius:8px;background:var(--surface-2,#f2f2f7);color:var(--ink-2,#3a3a3c)}
+      .bkx-hp button:hover{filter:brightness(.96)} .bkx-hp button:focus-visible{outline:2px solid #007aff;outline-offset:1px}
+      .bkx-hp button[aria-checked="true"].k-worked{background:#3a3a3c;color:#fff} .bkx-hp button[aria-checked="true"].k-yes{background:#22a05a;color:#fff} .bkx-hp button[aria-checked="true"].k-live{background:#3b6cf6;color:#fff} .bkx-hp button[aria-checked="true"].k-no{background:#e34948;color:#fff}
+      .bkx-sum2{margin:12px 0 0;padding:9px 12px;border-radius:10px;background:var(--surface-2,#f6f7fa);font-size:12.5px;color:var(--ink-2,#3a3a3c)}
+      @media (max-width:560px){.bkx-hr{grid-template-columns:1fr}}
     </style>
     <div class="bkx-when">${cur && !opts.collect ? '<span class="bkx-clr" id="bkx-clr"><button type="button" class="btn mini" id="bk-clear-ask" title="Remove the saved backup for this day">Clear</button></span>' : ''}<span class="bkx-cal"><i>${MONTHS[dt.getUTCMonth()]}</i><b>${dt.getUTCDate()}</b></span><div style="padding-right:90px"><b>${esc(name)}</b> is on leave<span>${esc(opts.days && opts.days.length > 1 ? longDate(new Date(opts.days[0] + 'T00:00:00Z')) + ' – ' + longDate(new Date(opts.days[opts.days.length - 1] + 'T00:00:00Z')) + ' · ' + opts.days.length + ' days' : longDate(dt))} · who covers the work?</span></div></div>
     ${opts.collect ? `<p class="sm" style="margin:-4px 0 12px;padding:8px 10px;border-radius:10px;background:color-mix(in srgb,#d97706 10%,transparent);color:var(--ink-2,#445)"><b>Backup is required.</b> Choose one option; the leave is saved together with it.</p>` : ''}
-    <div class="bkx-step"><span>1</span>Did someone cover the work?</div>
-    <div class="bkx-opts" role="radiogroup" aria-label="Backup">${OPT.map(([k, t, sub, c, ico]) => `<button type="button" class="bkx-o" role="radio" data-bkx="${k}" aria-checked="${curK === k}" style="--oc:${c}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ico}</svg><b>${t}</b><small>${sub}</small></button>`).join('')}</div>
+    <div class="bkx-step bkx-q1">How long was the person away?</div>
+    <div class="bkx-dur" role="group" aria-label="How long"><button type="button" data-bkd="full" aria-pressed="false">Full day</button><button type="button" data-bkd="half" aria-pressed="false">Half day</button></div>
+    <div id="bkx-halves" hidden><div class="bkx-step">What happened in each half?</div><div class="bkx-hrows">${[[1, 'Morning', '1st half'], [2, 'Afternoon', '2nd half']].map(([n, t, sub]) => `<div class="bkx-hr"><span><b>${t}</b><small>${sub}</small></span><span class="bkx-hp" role="radiogroup" aria-label="${t}">${[['worked', 'Worked'], ['yes', 'Covered'], ['live', 'Team cover'], ['no', 'No backup']].map(([k, l]) => `<button type="button" role="radio" class="k-${k}" data-bkhh="${n}" data-v="${k}" aria-checked="false">${l}</button>`).join('')}</span></div>`).join('')}</div></div>
+    <div id="bkx-fullq"><div class="bkx-step"><span>1</span>Did someone cover the work?</div>
+    <div class="bkx-opts" role="radiogroup" aria-label="Backup">${OPT.map(([k, t, sub, c, ico]) => `<button type="button" class="bkx-o" role="radio" data-bkx="${k}" aria-checked="${curK === k}" style="--oc:${c}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ico}</svg><b>${t}</b><small>${sub}</small></button>`).join('')}</div></div>
+    <p class="bkx-sum2" id="bkx-sum2" hidden></p>
     <div class="bkx-yes${curK === 'no' ? ' no' : curK === 'live' ? ' live' : ''}" id="bkx-yes" ${curK ? '' : 'hidden'}>
       <div class="bkx-row bkx-cf" id="bkx-cf" hidden>Covered for <span class="bkx-seg" role="group" aria-label="Cover for"><button type="button" data-bkh="full" aria-pressed="false">Full day</button><button type="button" data-bkh="half" aria-pressed="false">Half day</button></span></div>
       <div class="bkx-split" id="bkx-split" hidden>
@@ -11843,6 +11862,40 @@ function openBackupBox(pKey, iso, onDone, opts = {}) {
       await write({ b: hit.name, id: hit.id, half: isHalf(), ...splitOf(), by: BE.userName(), at: new Date().toISOString() });
     } catch (e) { $('#bk-err', m).textContent = 'Could not save: ' + e.message; }
   };
+  /* v3.161.0: the simpler questions drive the same saved value (pick / half / part / other) */
+  { let dur = (cur && cur.half) || (!cur && dayHalf) ? 'half' : 'full', H = [null, null];
+    if (cur && cur.half) { if (cur.part) { H[cur.part - 1] = curK; H[2 - cur.part] = oth || 'worked'; } else { H = [curK, dayHalf ? 'worked' : 'no']; } }
+    else if (!cur && dayHalf) H = /^HD2/.test(dayCode) ? ['worked', null] : [null, 'worked'];
+    const NM = { worked: 'worked', yes: 'covered by a backup', live: 'team cover', no: 'no backup' };
+    const fullPick = () => { const b = m.querySelector('[data-bkx][aria-checked="true"]'); return b ? b.dataset.bkx : ''; };
+    const apply = () => {
+      m.querySelectorAll('[data-bkd]').forEach(x => x.setAttribute('aria-pressed', String(x.dataset.bkd === dur)));
+      $('#bkx-halves', m).hidden = dur !== 'half'; $('#bkx-fullq', m).hidden = dur !== 'full';
+      m.querySelectorAll('[data-bkhh]').forEach(x => x.setAttribute('aria-checked', String(H[+x.dataset.bkhh - 1] === x.dataset.v)));
+      let sum = '', showName = false;
+      if (dur === 'full') { half = false; pick = fullPick(); showName = pick === 'yes'; if (pick) sum = 'Counts as: <b>full day, ' + NM[pick] + '</b>'; }
+      else { half = true;
+        if (!H[0] || !H[1]) { pick = ''; sum = 'Pick what happened in ' + (!H[0] && !H[1] ? 'each half' : !H[0] ? 'the morning' : 'the afternoon') + '.'; }
+        else if (H[0] === 'worked' && H[1] === 'worked') { pick = ''; sum = 'Both halves worked: nothing to record. Pick what happened in the half they were away.'; }
+        else { if (H[0] === 'worked') { part = 2; pick = H[1]; oth = 'worked'; } else if (H[1] === 'worked') { part = 1; pick = H[0]; oth = 'worked'; } else { part = 1; pick = H[0]; oth = H[1]; }
+          const bill = H.reduce((a, k) => a + (k === 'no' ? 0 : .5), 0);
+          sum = 'Counts as: <b>morning ' + NM[H[0]] + ', afternoon ' + NM[H[1]] + '</b> · ' + (bill === 1 ? 'billed as a full day' : bill ? 'billed as half a day' : 'not billed'); }
+        showName = H.includes('yes'); }
+      const s2 = $('#bkx-sum2', m); s2.hidden = !sum; s2.innerHTML = sum;
+      const yb = $('#bkx-yes', m); if (yb) { yb.hidden = !pick || !showName; }
+      const pw = $('#bkx-pwrap', m); if (pw) { pw.style.display = showName ? '' : 'none'; const lb = $('#bkx-plbl', m); if (lb) lb.textContent = 'Who covered?'; const em = $('#bkx-pem', m); if (em) em.textContent = nmMode === 'optional' ? 'optional' : 'required'; }
+      const rm = $('#bkx-rm', m); if (rm) rm.hidden = !pick && !opts.collect;
+      if ($('#bkx-prev', m)) $('#bkx-prev', m).hidden = !pick;
+      $('#bk-go', m).disabled = !pick; $('#bk-err', m).textContent = '';
+    };
+    m.querySelectorAll('[data-bkd]').forEach(b => b.addEventListener('click', () => { dur = b.dataset.bkd; apply(); }));
+    m.querySelectorAll('[data-bkhh]').forEach(b => b.addEventListener('click', () => { H[+b.dataset.bkhh - 1] = b.dataset.v; apply(); if (H.includes('yes')) setTimeout(() => $('#bk-name', m)?.focus(), 0); }));
+    m.querySelectorAll('[data-bkx]').forEach(b => b.addEventListener('click', () => setTimeout(apply, 0)));
+    const go0 = $('#bk-go', m).onclick;
+    $('#bk-go', m).onclick = e => { apply(); if (!pick) { $('#bk-err', m).textContent = dur === 'half' ? 'Pick what happened in each half.' : 'Pick one of the three options.'; return; }
+      if (dur === 'half') { const n1 = $('#bk-name', m), n2 = $('#bk-name2', m); if (n2) n2.value = oth === 'yes' && n1 ? n1.value : ''; if (n1 && pick !== 'yes') n1.value = ''; }
+      return go0(e); };
+    setTimeout(apply, 0); }
   /* v3.36.0: Clear sits at the top and asks first */
   const clr = $('#bkx-clr', m);
   if (clr) clr.addEventListener('click', async e => {
@@ -12101,6 +12154,9 @@ const bkPseudoAt = (r, iso) => { const segs = iso ? bkSegsOf(r) : null; if (!seg
 const bkActiveOn = (pKey, iso) => { try { const p = D(true).people.get(pKey), segs = iso && p ? bkSegsOf(p.latest) : null; if (segs && iso < isoDate(TODAY)) { const sg = bkSegOn(segs, iso); if (!sg) return false;
     const m = bkSeatOf(sg.pseudo); if (m && m.active === false && m.removed && psnDay(m.removed) && iso > psnDay(m.removed)) return false;   /* v3.160.0: not after the seat's last day */
     return true; } } catch { } return bkActive(pKey); };
+/* v3.160.1: the pseudo name held that day, or '' (never the real name). With Names = Pseudo, people with no seat that day are left out. */
+const bkPsAt = (r, iso) => { const p = String(bkPseudoAt(r, iso) || '').trim(); return p && p.toLowerCase() !== r.name.trim().toLowerCase() ? p : ''; };
+const bkHideReal = () => BKR.names !== 'real' && !!bkPseudoCol();
 const bkPseudo = r => { const pc = bkPseudoCol(), w = pc ? rowRoster(r) : null, v = w ? String(g(w, pc) ?? '').trim() : ''; return v || r.name.trim(); };
 const CYC_END = 25;
 const cycParts = ms => { const d = Engine.serialToDate(ms), y = d.getUTCFullYear(), m0 = d.getUTCMonth(); return { start: new Date(Date.UTC(y, m0 - 1, CYC_END + 1)), end: new Date(Date.UTC(y, m0, CYC_END)) }; };
@@ -12159,6 +12215,7 @@ function backupReportData(cycle, client, yn = 'all', range = null, sub = BKR.sub
     for (const r of d.byMonth.get(ms) || []) {
       let cl = bkClientOf(r); if (!bkPassOn(r, client, sub, iso)) continue; if (!bkPass(r, client, sub)) { const m0 = bkSeatOf(bkPseudoAt(r, iso)); if (m0 && m0.client) cl = m0.client; }
       const c = catOf(r.days[i]); if (!c || !LEAVE_CATS.has(c)) continue;
+      if (bkHideReal() && !bkPsAt(r, iso)) continue;   /* v3.160.1 */
       const key = personKey(r.name), b = bkGet(key, iso);
       const spx = b && b.half && b.other ? bkSplit(b, c) : null, split = spx ? Object.values(spx.halves).reduce((a, k) => (a[k] = (a[k] || 0) + .5, a), {}) : null;
       items.push({ iso, name: r.name.trim(), pseudo: bkPseudoAt(r, iso), key, client: cl, code: String(r.days[i]).trim().toUpperCase(), days: split ? 1 - (split.worked || 0) : c === 'half' ? 0.5 : 1, st: split ? (split.backup ? 'backup' : split.live ? 'live' : 'none') : bkYes(b) ? 'backup' : bkLive(b) ? 'live' : 'none', backup: b && b.b ? b.b : (b && b.other && b.other.b ? b.other.b : ''), half: !!(b && b.half), set: !!b, split, splitTxt: spx ? bkSplitText(b, spx) : '' });
@@ -12218,7 +12275,7 @@ function mountBackupReport(body, mode) {
   const allClients = [...new Set(D(true).rows.map(bkClientOf).filter(Boolean))].sort();
   const draw = () => {
     if (BKR.view === 'grid') BKR.view = 'cal';   /* v3.116.0: the billing grid was removed */
-    if (mode === 'cal') BKR.view = 'cal'; else { if (BKR.view === 'cal' || (BKR.view === 'rev' && !isRevAdmin())) BKR.view = BKR.repView && (BKR.repView !== 'rev' || isRevAdmin()) ? BKR.repView : 'seat'; BKR.repView = BKR.view; }
+    if (mode === 'cal') BKR.view = 'cal'; else { if (BKR.view === 'cal' || (BKR.view === 'rev' && !isRevAdmin())) BKR.view = BKR.repView && (BKR.repView !== 'rev' || isRevAdmin()) ? BKR.repView : 'cover'; BKR.repView = BKR.view; }
     const RG = bkRange(BKR.month), WK = bkWeeks(BKR.month), R = backupReportData(BKR.month, BKR.client, BKR.yn, RG), T = R.total, clientView = BKR.client !== 'all', pc = bkPseudoCol(), nmOf = x => BKR.names === 'pseudo' ? x.pseudo : x.name, edit = canBackup();
     const subs = (() => { const L = new Set(D(true).rows.filter(r => !(BKR.fc && BKR.fc.length) || BKR.fc.includes(bkClientOf(r))).map(bkSubOf).filter(Boolean));
       try { if (typeof psnMaster === 'function') for (const x of psnMaster() || []) if (x.active && x.sub && (!(BKR.fc && BKR.fc.length) || BKR.fc.includes(x.client))) L.add(x.sub); } catch { }
@@ -12238,14 +12295,14 @@ function mountBackupReport(body, mode) {
     const tile = (cls, n, l, sub) => `<div class="bkr-t ${cls}"><b>${n}</b><span>${l}</span><em>${sub}</em></div>`;
     const pl = n => n + ' ' + (n === 1 ? 'person' : 'people'), dl = n => fmt(n) + ' day' + (n === 1 ? '' : 's');
     /* v3.51.1: the views as tabs on their own row, so switching between Calendar and the Billing grid is one obvious click */
-    body.innerHTML = `<div class="bkr-views${mode === 'cal' ? ' bkr-one' : ''}"${mode === 'cal' ? ' style="display:none"' : ''} role="tablist" aria-label="Report view">${[['cal', 'Calendar', 'Absenteeism and backups, week by week'], ['seat', 'Seat grid', 'One row per pseudo name, one column per day, with a code in each cell'], ['report', 'History', 'Totals, charts and the day-by-day list'], ...(isRevAdmin() ? [['rev', 'Revenue', 'Seat rates and the estimated revenue for the month (admins only)']] : [])].filter(([v]) => mode === 'cal' ? v === 'cal' : v !== 'cal').map(([v, l, t]) => `<button type="button" role="tab" data-bkr-t="view" data-v="${v}" aria-selected="${BKR.view === v}" title="${t}">${l}</button>`).join('')}</div>
+    body.innerHTML = `<div class="bkr-views${mode === 'cal' ? ' bkr-one' : ''}"${mode === 'cal' ? ' style="display:none"' : ''} role="tablist" aria-label="Report view">${[['cal', 'Calendar', 'Absenteeism and backups, week by week'], ['cover', 'Cover rate', 'How many leave days were covered by a backup, this cycle and the ones before'], ['seat', 'Seat grid', 'One row per pseudo name, one column per day, with a code in each cell'], ['report', 'History', 'Totals, charts and the day-by-day list'], ...(isRevAdmin() ? [['rev', 'Revenue', 'Seat rates and the estimated revenue for the month (admins only)']] : [])].filter(([v]) => mode === 'cal' ? v === 'cal' : v !== 'cal').map(([v, l, t]) => `<button type="button" role="tab" data-bkr-t="view" data-v="${v}" aria-selected="${BKR.view === v}" title="${t}">${l}</button>`).join('')}</div>
       <div class="bkr-fbar" role="group" aria-label="Filter the report">${msel('client', 'Client', 'All clients', allClients)}${subs.length ? msel('sub', 'Sub client', 'All sub clients', subs) : ''}${(BKR.fc && BKR.fc.length) || (BKR.fs && BKR.fs.length) ? `<button type="button" class="linkbtn sm" data-bkr-fclear>Clear</button>` : ''}<span class="sm muted bkr-fhint">${esc(cycLabel(BKR.month))}</span></div>
       <div class="bkr-bar bkr-tb">
         <div class="bkr-grp"><small>Cycle</small><div class="bkr-cycn"><button type="button" class="bkr-ar" data-bkr-cyc="-1" aria-label="Previous cycle" title="Previous cycle">‹</button><select data-bkr="month" aria-label="Cycle" title="${esc(cycLabel(BKR.month))}">${cycles.map(m => `<option value="${m}"${m === BKR.month ? ' selected' : ''}>${esc(String(cycLabel(m)).replace(/\s*\(.*\)\s*$/, ''))}</option>`).join('')}</select><button type="button" class="bkr-ar" data-bkr-cyc="1" aria-label="Next cycle" title="Next cycle">›</button></div></div>
         ${BKR.view === 'rev' ? '' : `<div class="bkr-grp"><small>Show</small><div class="bkr-row">${tg('span', [['cycle', 'Whole cycle'], ['week', 'Week'], ['day', 'Day']])}
         ${BKR.span === 'week' ? `<select data-bkr-week aria-label="Week">${WK.map((w, k) => `<option value="${k}"${k === Math.min(BKR.week, WK.length - 1) ? ' selected' : ''}>Week ${k + 1} · ${bkShortD(w.from)}${w.to !== w.from ? ' – ' + bkShortD(w.to) : ''}</option>`).join('')}</select>` : ''}
         ${BKR.span === 'day' ? `<span class="bkr-day"><button type="button" class="btn mini" data-bkr-step="-1" aria-label="Previous day">‹</button><input type="date" data-bkr-day value="${RG.from}" min="${isoDate(cycParts(BKR.month).start)}" max="${isoDate(cycParts(BKR.month).end)}" aria-label="Day"><button type="button" class="btn mini" data-bkr-step="1" aria-label="Next day">›</button></span>` : ''}</div></div>`}
-        ${pc ? `<div class="bkr-grp"><small>Names</small>${tg('names', [['pseudo', 'Pseudo'], ['real', 'Real']])}</div>` : ''}
+        <div class="bkr-grp bkr-names"><small>Names</small>${tg('names', [['pseudo', 'Pseudo'], ['real', 'Real']])}</div>
         ${BKR.view === 'cal' ? `<div class="bkr-grp"><small>Late comings</small>${tg('late', [['off', 'Hide'], ['on', 'Show']])}</div>` : ''}
         ${BKR.view !== 'report' ? '' : `<div class="bkr-grp"><small>Backup provided</small>${tg('yn', [['all', 'All'], ['yes', 'Yes'], ['no', 'No']])}</div>`}
         <span class="grow"></span>
@@ -12304,9 +12361,14 @@ function mountBackupReport(body, mode) {
       const n = CAL.count, out = n.bDays + n.nDays + n.uDays, cov = out ? Math.round(n.bDays / out * 100) : 100;
       const spanTxt = BKR.span === 'cycle' ? 'Month · ' + cycRange(BKR.month) : (BKR.span === 'week' ? 'Week · ' : 'Day · ') + bkRangeLabel(RG);
       body.querySelector('#bkrSheet').innerHTML = `<div class="bkg-title">${esc(gTitle)}</div><p class="sm muted" style="text-align:center;margin:-6px 0 10px">${esc(spanTxt)}</p>
-        ${bkCovCard(cycles, n, out, cov)}
         <div class="bkcal-wrap">${bkCalHTML(CAL, BKR.names)}</div>`;
       body.querySelectorAll('[data-bkcal-k]').forEach(el => { const go = () => bkQuick(el, el.dataset.bkcalK, el.dataset.iso, draw); el.addEventListener('click', go); el.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } }); });
+    }
+    if (BKR.view === 'cover') {   /* v3.161.0: the cover rate moved here (Reports › Backups › Cover rate) from the calendar */
+      const C2 = bkCalData(BKR.month, BKR.client, BKR.sub, RG, false), n = C2.count, out = n.bDays + n.nDays + n.uDays, cov = out ? Math.round(n.bDays / out * 100) : 100;
+      const spanTxt = BKR.span === 'cycle' ? 'Month · ' + cycRange(BKR.month) : (BKR.span === 'week' ? 'Week · ' : 'Day · ') + bkRangeLabel(RG);
+      body.querySelector('#bkrSheet').innerHTML = `<div class="bkg-title">${esc(gTitle)}</div><p class="sm muted" style="text-align:center;margin:-6px 0 10px">${esc(spanTxt)}</p>${bkCovCard(cycles, n, out, cov)}`;
+      const ex = body.querySelector('.bkr-exp'); if (ex) ex.style.display = 'none';   /* nothing to copy here */
     }
     let SEAT = null;
     if (BKR.view === 'seat') {   /* v3.142.0 */
@@ -12564,6 +12626,7 @@ function bkCalData(cycle, client, sub, range, withLate) {
           if (!bkPassOn(r, client, sub, iso)) continue;
           const v = r.days[i]; if (v == null) continue;
           const c = catOf(v), key = personKey(r.name);
+          const ps0 = bkPsAt(r, iso); if (!ps0 && bkHideReal()) continue;   /* v3.160.1 */
           let st = null, label = '';
           if (c === 'late') { if (!withLate) continue; st = 'late'; label = 'Few hours late'; pp.pL.add(key); }
           else if (LEAVE_CATS.has(c)) {
@@ -12573,7 +12636,7 @@ function bkCalData(cycle, client, sub, range, withLate) {
               const hv = Object.values(spc.halves); if (!hv.some(k => k === 'backup' || k === 'none')) { count.live++; continue; }
               pp.pOut.add(key); for (const k of hv) { if (k === 'backup') { count.bDays += .5; pp.pB.add(key); } else if (k === 'none') { count.nDays += .5; pp.pN.add(key); } }
               st = hv.includes('none') ? 'none' : 'backup'; { const KW2 = { backup: 'Backup Provided', none: 'Backup Not Provided', live: 'Team cover' }, ab = [1, 2].map(k => spc.halves[k]).filter(k => k !== 'worked'); label = ab.length === 1 ? 'Half Day — ' + KW2[ab[0]] : [...new Set(ab)].map(k => KW2[k]).join(' · ') + ' (½ day each)'; }   /* v3.136.1: just “Half Day”, no 1st / 2nd half */
-              count[st]++; entries.push({ key, iso, name: r.name.trim(), pseudo: bkPseudoAt(r, iso), st, label, leave: true, set: true, remark: bkRemark(key, iso) }); continue;
+              count[st]++; entries.push({ key, iso, name: r.name.trim(), pseudo: ps0 || r.name.trim(), st, label, leave: true, set: true, remark: bkRemark(key, iso) }); continue;
             }
             if (bkLive(b)) { count.live++; continue; }
             const dd = c === 'half' ? 0.5 : 1; pp.pOut.add(key);
@@ -12585,7 +12648,7 @@ function bkCalData(cycle, client, sub, range, withLate) {
           }
           if (!st) continue;
           count[st]++;
-          entries.push({ key, iso, name: r.name.trim(), pseudo: bkPseudoAt(r, iso), st, label, leave: st !== 'late', set: !!bkGet(key, iso), remark: st !== 'late' ? bkRemark(key, iso) : '' });
+          entries.push({ key, iso, name: r.name.trim(), pseudo: ps0 || r.name.trim(), st, label, leave: st !== 'late', set: !!bkGet(key, iso), remark: st !== 'late' ? bkRemark(key, iso) : '' });
         }
         entries.sort((a, b) => a.name.localeCompare(b.name));
       }
@@ -12713,7 +12776,8 @@ function bkSeatCode(c) {
 }
 function bkSeatData(cycle, client, sub, range, names) {
   const G = bkGridData(cycle, client, sub, range, true);
-  const rows = G.people.map(P => ({ seat: P.pseudo || '', label: names === 'real' ? (P.name || P.pseudo || '—') : (P.pseudo || P.name), other: names === 'real' ? (P.pseudo || '') : (P.name || ''), client: [P.client, P.sub].filter(Boolean).join(' › '), cells: P.cells.map(c => ({ v: bkSeatCode(c), key: c && c.key, iso: c && c.iso, leave: !!(c && c.leave), tip: c && c.title })) }));
+  const hideReal = names !== 'real' && bkHideReal();   /* v3.160.1: no real names in a pseudo-name grid */
+  const rows = G.people.filter(P => !hideReal || P.empty || (P.pseudo && String(P.pseudo).trim().toLowerCase() !== String(P.name || '').trim().toLowerCase())).map(P => ({ seat: P.pseudo || '', label: names === 'real' ? (P.name || P.pseudo || '—') : (P.pseudo || P.name), other: names === 'real' ? (P.pseudo || '') : (P.name || ''), client: [P.client, P.sub].filter(Boolean).join(' › '), cells: P.cells.map(c => ({ v: bkSeatCode(c), key: c && c.key, iso: c && c.iso, leave: !!(c && c.leave), tip: c && c.title })) }));
   rows.sort((a, b) => String(a.label).localeCompare(String(b.label), undefined, { sensitivity: 'base' }));
   return { days: G.days, rows };
 }
@@ -14261,7 +14325,7 @@ async function poll() {
 }
 
 /* ============================== filtering ============================== */
-const APP = { title: "Blasters Deck", version: "3.160.0", released: "2026-12-12" };
+const APP = { title: "Blasters Deck", version: "3.161.0", released: "2026-12-12" };
 const BASE_DIMS = { status: "status_column", desig: "designation_column", client: "client_column", mode: "mode_column" };
 const STANDARD_STATUSES = ["Active", "Manager", "OJT", "Bench", "New", "Projected", "Left", "Moved"];
 const TILE_ORDER = ["Active", "Manager", "OJT", "Bench", "New", "Projected"];
@@ -23330,6 +23394,8 @@ window.bdSearch = (() => {
 /* v3.96.0: "What's new" once per person after each update (remembered in the database); again from More or the bell */
 window.bdWhatsNew = (() => {
   const NOTES = [
+    { v: '3.161.0', d: '2026-12-24', items: [['📈','Cover rate moved to Reports','The cover rate (how many leave days were covered by a backup, with the last cycles) is now Reports › Backups › Cover rate. The Backup report calendar shows just the calendar.','new'],['🧩','A simpler backup box','First pick Full day or Half day. For a full day: Yes, covered · No backup · Team cover. For a half day: one row for the morning and one for the afternoon, each with Worked · Covered · Team cover · No backup. “Who covered?” only shows when someone did cover.','new']] },
+    { v: '3.160.1', d: '2026-12-24', items: [['🙈','No real names in the backup reports','With Names = Pseudo (the default), the Calendar, Seat grid and History show only pseudo names. Someone who had no seat on a day is left out of that day, instead of showing their real name. Switch Names to Real to see real names.','fix'],['🔀','Names switch always shown','The Pseudo / Real names switch now always shows at the top of the backup reports.','fix']] },
     { v: '3.160.0', d: '2026-12-24', items: [['🪑','Change a removed seat’s last day','In Seat roster › History, click the red “Removed …” tag of a seat to change its last day. You can also end the people who sat in it on the same day.','new'],['📊','Removed seats in the backup reports','People on seats that were removed later now show in the Calendar, Seat grid and History for the days they held the seat, under that seat’s client. Days after the seat’s last day show as SR.','fix'],['✅','Set backups for past days','Backup provided / not provided can be set in the backup reports for anyone who was on a live seat that day, even if they have left or their seat was removed since.','fix']] },
     { v: '3.159.2', d: '2026-12-24', items: [['✍️','Clearer New employee defaults','The page now says plainly that the defaults apply to everyone you add, whatever their status. The Status row only sets which status a new person starts with.','fix']] },
     { v: '3.159.1', d: '2026-12-24', items: [['🕘','Shift time saves again','In the profile, clicking Shift Time now opens the list of shifts straight away and the chosen shift saves. The list was hidden behind the edge of the card, and saved shifts showed as empty.','fix']] },
@@ -25629,7 +25695,7 @@ html body #pageSummary .ovl-rz { position:absolute !important; right:3px !import
     if (v === 'reports') { const it = gs.flat().find(i => /^backups$/i.test(String(i.label).trim())); if (it) {   /* v3.159.0: Reports › Backups › Seat grid / History / Revenue */
       const bs = [...document.querySelectorAll('#bkReportsHost .bkr-views > button')], on = !!it.on;
       const want = l => () => { window.__bkRepWant = l; if (!it.on && it.go) { it.go(); setTimeout(() => { const b = [...document.querySelectorAll('#bkReportsHost .bkr-views > button')].find(x => x.textContent.trim() === l); if (b && b.getAttribute('aria-selected') !== 'true') b.click(); }, 150); } else { const b = [...document.querySelectorAll('#bkReportsHost .bkr-views > button')].find(x => x.textContent.trim() === l); if (b) b.click(); } };
-      it.kids = (bs.length ? bs.map(b => b.textContent.trim()) : ['Seat grid', 'History', ...(window.PERM && PERM.isSuper && PERM.isSuper() ? ['Revenue'] : [])]).map(l => ({ label: l, on: on && !!bs.find(b => b.textContent.trim() === l && b.getAttribute('aria-selected') === 'true'), go: want(l) })); } }
+      it.kids = (bs.length ? bs.map(b => b.textContent.trim()) : ['Cover rate', 'Seat grid', 'History', ...(window.PERM && PERM.isSuper && PERM.isSuper() ? ['Revenue'] : [])]).map(l => ({ label: l, on: on && !!bs.find(b => b.textContent.trim() === l && b.getAttribute('aria-selected') === 'true'), go: want(l) })); } }
     return gs;
   }
   /* v3.124.2: Settings: its sections (the left list) and each section's own tabs */
