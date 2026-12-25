@@ -4195,7 +4195,7 @@ html body #pageFloor #fpBar.fp-bar.open { display:flex !important; position:fixe
       <button class="tab" role="tab" aria-controls="pageAttendance" data-view="attendance" aria-selected="false" data-icon="🗓️" data-short="Attend.">Attendance</button>
       <button class="tab" role="tab" aria-controls="pageReports" data-view="reports" aria-selected="false" data-icon="📊" data-short="Reports">Reports</button>
       <button class="tab" role="tab" aria-controls="pageBackups" data-view="backups" aria-selected="false" data-icon="⛨" data-short="Backups">Backups</button>
-      <button class="tab" role="tab" aria-controls="pageFloor" data-view="floor" aria-selected="false" data-icon="▦" data-short="Floor">Floor plan</button>
+      <button class="tab" role="tab" aria-controls="pageFloor" data-view="floor" aria-selected="false" data-icon="▦" data-short="Floor">Floor map</button>
       <button class="tab" role="tab" aria-controls="pagePlanner" data-view="planner" aria-selected="false" data-icon="☑" data-short="Tasks">Planner</button>
       <button class="tab" role="tab" aria-controls="pageActivities" data-view="activities" aria-selected="false" data-icon="⭐" data-short="Fun">Activities</button>
       <button class="tab" role="tab" aria-controls="pagePlaybook" data-view="playbook" aria-selected="false" data-icon="📘" data-short="Guide">Playbook</button>
@@ -4310,7 +4310,7 @@ html body #pageFloor #fpBar.fp-bar.open { display:flex !important; position:fixe
     <div id="pagePlaybook" hidden><section class="card pp-page"><div id="pbHost"></div></section></div>
     <div id="pagePlanner" hidden><section class="card pp-page"><div id="plHost"></div></section></div>
     <div id="pageActivities" hidden><section class="card pp-page"><div id="actHost"></div></section></div>
-    <div id="pageFloor" hidden><section class="fp-page"><div class="fp-bar" id="fpBar"></div><div class="fp-body"><iframe id="fpFrame" title="Floor plan" style="width:100%;height:900px;border:0;display:block;background:transparent"></iframe></div></section></div>
+    <div id="pageFloor" hidden><section class="fp-page"><div class="fp-bar" id="fpBar"></div><div class="fp-body"><iframe id="fpFrame" title="Floor map" style="width:100%;height:900px;border:0;display:block;background:transparent"></iframe></div></section></div>
     <template id="fpTpl"><style>
 :root{color-scheme:light;--bg:#fff;--ink:#1c1c1e;--soft:#f2f2f7;--line:#e3e5ec;--mute:#6b7280;--em:#007aff;--pk:#ffd6e0}
 :root.dark{color-scheme:dark;--bg:#1b1e25;--ink:#f1f2f6;--soft:#242832;--line:#2f3542;--mute:#9aa3b2}
@@ -4494,7 +4494,7 @@ body.ro .d[draggable]{cursor:default}
 <div class="xm" id="xm"><button class="pri" id="xmBtn" aria-haspopup="menu" aria-expanded="false">Export ▾</button><div class="xm-menu" role="menu"><small>Name · Client · Sub client · Desk number</small><button id="xCopy" role="menuitem">📋 Copy</button><button id="xXls" role="menuitem">⬇️ Download Excel</button><button id="xPrint" role="menuitem">🖨️ Print</button><small>Full desk list (all columns)</small><button id="cp" role="menuitem">📋 Copy full desk list</button><button id="csv" role="menuitem">⬇️ Download full CSV</button></div></div>
 <button id="openSet" class="ro-hide" hidden style="display:none">Seats per sub client</button>
 </div>
-<div class="fpt"><h2 id="fpName" title="Click to rename the floor" spellcheck="false">Floor plan</h2><small id="fpNameHint">click the name to rename it</small></div>
+<div class="fpt"><h2 id="fpName" title="Click to rename the floor" spellcheck="false">Floor map</h2><small id="fpNameHint">click the name to rename it</small></div>
 <div id="warn"></div>
 <div id="pickBar" style="display:none;padding:10px 14px;border-radius:6px;background:var(--ink);color:var(--bg);margin-bottom:10px;align-items:center;gap:12px;flex-wrap:wrap"><b style="flex:1">Click desks to keep them empty, click again to free them.</b><span id="pickCount"></span><button id="pickDone" class="pri">Done</button></div>
 <div class="main">
@@ -4607,11 +4607,11 @@ const CAN=!!B.canEdit();if(!CAN)document.body.classList.add("ro");
 let PIN0=null;
 let saveT=null;
 function save(){if(!CAN)return;try{logMoves()}catch(e){}S.savedAt=Date.now();clearTimeout(saveT);$("saved")&&($("saved").textContent="Saving…");
- saveT=setTimeout(async()=>{const o={cats:S.cats,keep:S.keep,pin:S.pin,res:S.res,layout:S.layout,label:S.label,tlx:S.tlx,expected:S.expected||"",title:S.title||"",moves:S.moves||[],savedAt:S.savedAt};try{await B.save(o);storeOK=true;lastSaved=new Date()}catch(e){storeOK=false;B.toast&&B.toast("Floor plan not saved: "+e.message,true)}showSaved()},600)}
+ saveT=setTimeout(async()=>{const o={cats:S.cats,keep:S.keep,pin:S.pin,res:S.res,layout:S.layout,label:S.label,tlx:S.tlx,expected:S.expected||"",title:S.title||"",moves:S.moves||[],savedAt:S.savedAt};try{await B.save(o);storeOK=true;lastSaved=new Date()}catch(e){storeOK=false;B.toast&&B.toast("Floor map not saved: "+e.message,true)}showSaved()},600)}
 function showSaved(){const el=document.getElementById("saved");if(!el)return;
  if(!CAN){el.textContent="View only";return}
  if(!storeOK){el.innerHTML='<span style="color:#b91c1c">Not saved: check the connection and try again.</span>';return}
- el.textContent=lastSaved?`Saved to the deck at ${lastSaved.toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"})}`:"Saved to the deck"}
+ el.textContent=lastSaved?`Saved ${lastSaved.toLocaleTimeString([], {hour:"numeric",minute:"2-digit"})}`:"Saved"}
 /* the people list comes from the deck each time the map is drawn */
 function syncPeople(){const P=B.people();const tl=S.tlx||{};S.emps=P.map(p=>({u:p.u,id:"",ps:p.ps||"",stOk:!!p.stOk,name:p.name,type:p.type,tl:tl[p.u]!=null?!!tl[p.u]:!!p.tl,match:p.match,status:p.status,client:p.client}));
  for(const e of S.emps)if(!S.cats.some(c=>norm(c.name)===norm(e.type))&&e.match)S.cats.push({name:e.type,n:0,es:0,color:PAL.find(p=>!S.cats.some(c=>c.color===p))||"#666666"})}
@@ -4670,7 +4670,7 @@ function render(){
   if(q){const p=OCC[c.n];const m=String(c.n)===q||(a&&a.c.name.toLowerCase().includes(q))||(p&&(p.name.toLowerCase().includes(q)||String(p.ps||"").toLowerCase().includes(q)||String(p.client||"").toLowerCase().includes(q)||(p.tl&&(q==="tl"||q==="team lead"))));hit=m;if(!m)dim=true}
   const cls=`d${a?"":" free"}${(!a||picking)&&res&&(S.keep||picking)?" res":""}${dim?" dim":""}${hit?" hit":""}`;
   const st=a?`;--c:${a.c.color};--f:${fg(a.c.color)}`:"";
-  const p=OCC[c.n];const lab=a?(S.label==="type"||!p?a.c.name:S.label==="ps"?(p.ps||p.name):p.name):"";h+=`<div class="${cls}" style="${g}${st}" data-n="${c.n}"${a&&CAN?' draggable="true"':""} title="Desk ${c.n}${a?" · "+esc(a.c.name):""}${p?" · "+esc(p.name)+(p.ps&&p.ps!==p.name?" ("+esc(p.ps)+")":"")+(p.tl?" · Team Lead":""):""}"><span class="n">${c.n}</span>${a?`<span class="t">${esc(lab)}</span>${p&&S.label!=="type"?`<span class="sc">${esc(a.c.name)}</span>`:""}`:""}${(a&&a.es)||(p&&p.tl)?`<span class="bdg">${p&&p.tl?'<span class="tlb">TL</span>':""}${a&&a.es?'<span class="es">ES</span>':""}</span>`:""}</div>`;
+  const p=OCC[c.n];const lab=a?(S.label==="type"||!p?a.c.name:S.label==="ps"?(p.ps||p.name):p.name):"";h+=`<div class="${cls}" style="${g}${st}" data-n="${c.n}"${a&&CAN?' draggable="true"':""} title="Desk ${c.n}${a?" · "+esc(a.c.name):""}${p?" · "+(S.label==="ps"?esc(p.ps||p.name):esc(p.name)+(p.ps&&p.ps!==p.name?" ("+esc(p.ps)+")":""))+(p.tl?" · Team Lead":""):""}"><span class="n">${c.n}</span>${a?`<span class="t">${esc(lab)}</span>${p&&S.label!=="type"?`<span class="sc">${esc(a.c.name)}</span>`:""}`:""}${(a&&a.es)||(p&&p.tl)?`<span class="bdg">${p&&p.tl?'<span class="tlb">TL</span>':""}${a&&a.es?'<span class="es">ES</span>':""}</span>`:""}</div>`;
  }
  h+=`<div class="pas" style="grid-row:3 / ${lastY+1};grid-column:12">Passage</div><div class="ent" style="grid-row:3;grid-column:13">Entrance</div>`;
  h+=`<div class="podl" style="grid-row:1;grid-column:1" title="${esc(podName.T)}">Top</div>`+PODS.map(([k])=>`<div class="podl" style="grid-row:${podRows[k]} / ${podRows[k]+2};grid-column:1" title="${esc(podName[k])}"><b>Pod ${k}</b><small>${esc(podName[k].replace(/^Pod . · desks /,""))}</small></div>`).join("");
@@ -4764,9 +4764,9 @@ new ResizeObserver(fit).observe($("stage"));
 let selDesk=null;
 function showDesk(n){selDesk=n;const a=R.at[n],p=OCC[n];
  let h=`<b>Desk ${n}</b> · ${podName[deskPod[n]]} · `+(a?`${esc(a.c.name)}${a.es?" · Spanish-speaking":""}`:"empty")+(RES.includes(n)?" · marked to keep empty":"");
- if(!CAN){$("info").innerHTML=h+(p?` · <b>${esc(p.name)}</b>${p.ps?" ("+esc(p.ps)+")":""} · ${esc(p.client||"")}`:"");return}
+ if(!CAN){$("info").innerHTML=h+(p?` · <b>${esc(S.label==="ps"?(p.ps||p.name):p.name)}</b>${p.ps&&S.label!=="ps"?" ("+esc(p.ps)+")":""} · ${esc(p.client||"")}`:"");return}
  const opts=`<option value="">Empty desk</option>`+S.cats.map((c,i)=>`<option value="${i}"${a&&a.c===c?" selected":""}>${esc(c.name)}</option>`).join("");
- h+=`<form class="ed" id="edf"><select name="t" aria-label="Seat type" style="min-height:38px;border:1px solid var(--line);border-radius:6px;padding:0 8px;background:var(--bg);font-size:15px">${opts}</select><label class="ck"><input type="checkbox" name="es"${a&&a.es?" checked":""}> Spanish</label><select name="who" aria-label="Person" style="min-height:38px;border:1px solid var(--line);border-radius:6px;padding:0 8px;background:var(--bg);font-size:14px;max-width:320px"><option value="">Nobody (empty seat)</option>${(()=>{const wh=new Map(Object.entries(OCC).map(([k,e])=>[e,k]));return S.emps.filter(e=>e.match||e===p).slice().sort((x,y)=>x.type.localeCompare(y.type)||x.name.localeCompare(y.name)).map(e=>`<option value="${esc(e.u)}"${e===p?" selected":""}>${esc(e.name)}${e.ps?" · "+esc(e.ps):""} · ${esc(e.type)}${wh.has(e)&&e!==p?" (desk "+wh.get(e)+")":""}</option>`).join("")})()}</select><label class="ck"><input type="checkbox" name="tl"${p&&p.tl?" checked":""}> Team Lead</label><button class="pri" type="submit">Save</button>${p?'<button type="button" id="edc">Unseat person</button>':""}</form><div class="hint" style="margin:4px 0 0">Choose the sub client and pick the person from People. Nothing else on the floor changes.</div>`;
+ h+=`<form class="ed" id="edf"><select name="t" aria-label="Seat type" style="min-height:38px;border:1px solid var(--line);border-radius:6px;padding:0 8px;background:var(--bg);font-size:15px">${opts}</select><label class="ck"><input type="checkbox" name="es"${a&&a.es?" checked":""}> Spanish</label><select name="who" aria-label="Person" style="min-height:38px;border:1px solid var(--line);border-radius:6px;padding:0 8px;background:var(--bg);font-size:14px;max-width:320px"><option value="">Nobody (empty seat)</option>${(()=>{const wh=new Map(Object.entries(OCC).map(([k,e])=>[e,k]));return S.emps.filter(e=>e.match||e===p).slice().sort((x,y)=>x.type.localeCompare(y.type)||x.name.localeCompare(y.name)).map(e=>`<option value="${esc(e.u)}"${e===p?" selected":""}>${S.label==="ps"?esc(e.ps||e.name):esc(e.name)+(e.ps?" · "+esc(e.ps):"")} · ${esc(e.type)}${wh.has(e)&&e!==p?" (desk "+wh.get(e)+")":""}</option>`).join("")})()}</select><label class="ck"><input type="checkbox" name="tl"${p&&p.tl?" checked":""}> Team Lead</label><button class="pri" type="submit">Save</button>${p?'<button type="button" id="edc">Unseat person</button>':""}</form><div class="hint" style="margin:4px 0 0">Choose the sub client and pick the person from People. Nothing else on the floor changes.</div>`;
  $("info").innerHTML=h;
  const f=$("edf");
  f.addEventListener("submit",ev=>{ev.preventDefault();snap();
@@ -4790,8 +4790,8 @@ const copyT=async t=>{try{await navigator.clipboard.writeText(t)}catch(e){const 
 const xm=$("xm");$("xmBtn").addEventListener("click",e=>{e.stopPropagation();xm.classList.toggle("open");$("xmBtn").setAttribute("aria-expanded",xm.classList.contains("open"))});
 document.addEventListener("click",e=>{if(!xm.contains(e.target))xm.classList.remove("open")});
 $("xCopy").addEventListener("click",async()=>{await copyT(slim().map(r=>r.join("\t")).join("\n"));xm.classList.remove("open");B.toast&&B.toast("Copied "+(slim().length-1)+" people: paste into Excel or an email.")});
-$("xXls").addEventListener("click",()=>{xm.classList.remove("open");B.excel(slim(),"Floor plan","floor-plan-desks")});
-$("xPrint").addEventListener("click",()=>{xm.classList.remove("open");B.print(slim(),"Floor plan · desks")});
+$("xXls").addEventListener("click",()=>{xm.classList.remove("open");B.excel(slim(),"Floor map","floor-map-desks")});
+$("xPrint").addEventListener("click",()=>{xm.classList.remove("open");B.print(slim(),"Floor map · desks")});
 $("cp").addEventListener("click",async()=>{const t=rows().map(r=>r.join("\t")).join("\n");const b=$("cp");
  try{await navigator.clipboard.writeText(t)}catch(e){const ta=document.createElement("textarea");ta.value=t;document.body.appendChild(ta);ta.select();try{document.execCommand("copy")}catch(_){}ta.remove()}
  xm.classList.remove("open");B.toast&&B.toast("Full desk list copied: paste into Excel.")});
@@ -4928,7 +4928,7 @@ function drawPeople(){
  const to=$("tlOnly").checked;
  const shown=S.emps.filter(e=>e.match);$("pplFlt").textContent=B.filterText();
  const list=shown.filter(e=>(!po||!where.has(e))&&(!to||e.tl)&&(!f||(e.name+" "+(e.ps||"")+" "+e.client+" "+e.type+(e.tl?" team lead tl":"")).toLowerCase().includes(f))).sort((a,b)=>a.type.localeCompare(b.type)||a.name.localeCompare(b.name));
- $("ppl").innerHTML=list.map(e=>`<div draggable="${CAN}" data-u="${esc(e.u)}" title="${CAN?"Drag onto a desk":"View only"}"><span class="sw" style="width:12px;height:12px;background:${col(e.type)}"></span><span><button class="tlt${e.tl?" on":""}" ${CAN?"":"disabled"} data-tl="${esc(e.u)}" title="${e.tl?"Team Lead: click to unmark":"Mark as Team Lead"}" aria-label="${e.tl?"Unmark":"Mark"} ${esc(e.name)} as Team Lead">${e.tl?"★":"☆"}</button><b>${esc(e.name)}</b>${e.ps&&e.ps!==e.name?` <small style="color:var(--mute)">· ${esc(e.ps)}</small>`:""}${e.tl?' <small style="color:#a07800;font-weight:700">TL</small>':""}<br><small>${esc(e.client)} · ${esc(e.type)}</small></span><small>${where.has(e)?"Desk "+where.get(e):"not seated"}</small></div>`).join("");
+ $("ppl").innerHTML=list.map(e=>`<div draggable="${CAN}" data-u="${esc(e.u)}" title="${CAN?"Drag onto a desk":"View only"}"><span class="sw" style="width:12px;height:12px;background:${col(e.type)}"></span><span><button class="tlt${e.tl?" on":""}" ${CAN?"":"disabled"} data-tl="${esc(e.u)}" title="${e.tl?"Team Lead: click to unmark":"Mark as Team Lead"}" aria-label="${e.tl?"Unmark":"Mark"} ${esc(e.name)} as Team Lead">${e.tl?"★":"☆"}</button>${S.label==="ps"?(e.ps?`<b>${esc(e.ps)}</b>`:`<b>${esc(e.name)}</b> <small style="color:var(--mute);white-space:nowrap">· no pseudo</small>`):`<b>${esc(e.name)}</b>${e.ps&&e.ps!==e.name?` <small style="color:var(--mute)">· ${esc(e.ps)}</small>`:""}`}${e.tl?' <small style="color:#a07800;font-weight:700">TL</small>':""}<br><small>${esc(e.client)} · ${esc(e.type)}</small></span><small>${where.has(e)?"Desk "+where.get(e):"not seated"}</small></div>`).join("");
  $("pplHint").style.display=shown.length?"none":"";
 }
 $("pf").addEventListener("input",drawPeople);$("tlOnly").addEventListener("change",drawPeople);
@@ -4970,8 +4970,8 @@ $("expSeats").addEventListener("click",()=>{if(!CAN)return;const exp=parseExp($(
 /* floor name */
 (()=>{const el=$("fpName");if(!el)return;el.contentEditable=CAN?"true":"false";if(!CAN)$("fpNameHint").textContent="";
  el.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();el.blur()}});
- el.addEventListener("blur",()=>{const v=el.textContent.trim().slice(0,80)||"Floor plan";el.textContent=v;if(CAN&&v!==(S.title||"Floor plan")){S.title=v;save()}})})();
-function drawTitle(){const el=$("fpName");if(el&&document.activeElement!==el)el.textContent=S.title||"Floor plan"}
+ el.addEventListener("blur",()=>{const v=el.textContent.trim().slice(0,80)||"Floor map";el.textContent=v;if(CAN&&v!==(S.title||"Floor map")){S.title=v;save()}})})();
+function drawTitle(){const el=$("fpName");if(el&&document.activeElement!==el)el.textContent=(S.title&&S.title!=="Floor plan"?S.title:"Floor map")}
 /* desk changes: old desk → new desk, who did it and when */
 function logMoves(){if(!CAN)return;const now=S.pin||{};if(!PIN0){PIN0={...now};return}const keys=new Set([...Object.keys(PIN0),...Object.keys(now)]),add=[];
  for(const u of keys){const a=PIN0[u]??null,b=now[u]??null;if(a===b)continue;const e=S.emps.find(x=>x.u===u);add.push({at:Date.now(),u,name:e?e.name:u.replace(/^(id|nm)_/,""),sub:e?e.type:"",from:a,to:b,by:B.user?B.user():""})}
@@ -14498,7 +14498,7 @@ async function poll() {
 }
 
 /* ============================== filtering ============================== */
-const APP = { title: "Blasters Deck", version: "3.166.0", released: "2026-12-12" };
+const APP = { title: "Blasters Deck", version: "3.166.1", released: "2026-12-12" };
 const BASE_DIMS = { status: "status_column", desig: "designation_column", client: "client_column", mode: "mode_column" };
 const STANDARD_STATUSES = ["Active", "Manager", "OJT", "Bench", "New", "Projected", "Left", "Moved"];
 const TILE_ORDER = ["Active", "Manager", "OJT", "Bench", "New", "Projected"];
@@ -16294,7 +16294,7 @@ function renderReview() {
 function syncView() {
   window.placeSavedFilters?.();
   document.body.classList.toggle("clean-overview",state.view === "summary");
-  document.getElementById("cleanPageTitle").textContent = ({summary:"Overview",floor:"Floor plan",employees:"People",attendance:"Attendance",actions:"Action center",reports:"Reports",playbook:"Playbook",planner:"Planner",activities:"Activities",backups:"Backups",settings:"Settings"})[state.view] || "Overview";
+  document.getElementById("cleanPageTitle").textContent = ({summary:"Overview",floor:"Floor map",employees:"People",attendance:"Attendance",actions:"Action center",reports:"Reports",playbook:"Playbook",planner:"Planner",activities:"Activities",backups:"Backups",settings:"Settings"})[state.view] || "Overview";
   $("#pageSettings").hidden = state.view !== "settings";
   $("#pageReports").hidden = state.view !== "reports";
   $("#pageBackups").hidden = state.view !== "backups"; { const pf = $("#pageFloor"); if (pf) pf.hidden = state.view !== "floor"; }
@@ -17429,6 +17429,8 @@ const psnStatus = r => { const s = gs(r, "status_column").toLowerCase().replace(
 const psnEligible = r => ["active", "resign", "ojt"].includes(psnStatus(r));
 const psnPick = r => !!String(gs(r, 'name_column') || '').trim();   /* v3.108.3: any employee can be picked for a pseudo name (live seats are listed first) */
 const psnMaster = () => { const L = (window.TD_SETTINGS || {}).pseudo_names; if (!Array.isArray(L)) return null;
+  const seen = new Set(); return L.map(x => typeof x === "string" ? { name: x.trim(), client: "", active: true } : { name: String((x && x.name) || "").trim(), client: String((x && x.client) || "").trim(), sub: String((x && x.sub) || "").trim(), active: !(x && x.active === false), added: psnDay(x && x.added), removed: psnDay(x && x.removed) })
+    .filter(x => x.name && !seen.has(x.name.toLowerCase()) && seen.add(x.name.toLowerCase())); };
 /* v3.123.0: the seat a person holds in Seat roster: { pseudo, client, sub, billed }. billed = holds a seat that is still active.
    With no Seat roster list yet, everyone keeps today's behaviour (billed: null = unknown). */
 window.tdSeatOf = row => { try { const L = psnMaster(), pc = pseudoCol(); if (!L || !pc || !row) return { pseudo: '', billed: null };
@@ -17436,8 +17438,6 @@ window.tdSeatOf = row => { try { const L = psnMaster(), pc = pseudoCol(); if (!L
   const m = L.find(x => String(x.name || '').trim().toLowerCase() === v.toLowerCase());
   const act = /^\s*active\b/i.test(String(gs(row, 'status_column') || ''));   /* v3.126.0: billed = active */
   return { pseudo: v, client: m && m.client || '', sub: m && (m.sub || m.subclient) || '', added: m && m.added || '', active: act, billed: !!m && m.active !== false && !m.removed && act }; } catch { return { pseudo: '', billed: null }; } };
-  const seen = new Set(); return L.map(x => typeof x === "string" ? { name: x.trim(), client: "", active: true } : { name: String((x && x.name) || "").trim(), client: String((x && x.client) || "").trim(), sub: String((x && x.sub) || "").trim(), active: !(x && x.active === false), added: psnDay(x && x.added), removed: psnDay(x && x.removed) })
-    .filter(x => x.name && !seen.has(x.name.toLowerCase()) && seen.add(x.name.toLowerCase())); };
 const psnSaveMaster = (list, text) => (window.PERM && PERM.online() && !PERM.isAdmin?.() && !PERM.isSuper() ? window.saveSharedSetting : window.saveTeamSetting)("pseudo_names", list.slice().sort((a, b) => (a.client || "").localeCompare(b.client || "") || a.name.localeCompare(b.name)), { name: "Pseudo names", text });
 const psnToday = () => { const d = new Date(); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); };
 const psnDay = t => { const s = String(t || ""); return /^\d{4}-\d{2}-\d{2}/.test(s) ? s.slice(0, 10) : ""; };
@@ -19830,10 +19830,10 @@ function buildAccessForm(src, users = [], opts = {}) {
   const psnSync = () => { psnEd.box.disabled = !psnSee.box.checked; if (!psnSee.box.checked) psnEd.box.checked = false; }; psnSee.box.addEventListener('change', psnSync); psnSync();
   bkBox.append(psnSee.el, psnEd.el);
   /* v3.153.0: Floor plan access, given only here (by the super admin) */
-  const fpSee = checkLine('Can open the Floor plan (view the map and desk list)', !!(accessSource && accessSource.permissions && (accessSource.permissions._floor || accessSource.permissions._floorEdit)));
+  const fpSee = checkLine('Can open the Floor map (view the map and desk list)', !!(accessSource && accessSource.permissions && (accessSource.permissions._floor || accessSource.permissions._floorEdit)));
   const fpEd = checkLine('…and edit it (seat people, move desks, seats per sub client)', !!(accessSource && accessSource.permissions && accessSource.permissions._floorEdit));
   const fpSync = () => { fpEd.box.disabled = !fpSee.box.checked; if (!fpSee.box.checked) fpEd.box.checked = false; }; fpSee.box.addEventListener('change', fpSync); fpSync();
-  bkBox.append(h('p', { class: 'rmod-subt', style: 'margin-top:12px' }, 'Floor plan'), fpSee.el, fpEd.el);
+  bkBox.append(h('p', { class: 'rmod-subt', style: 'margin-top:12px' }, 'Floor map'), fpSee.el, fpEd.el);
   const bkPerms = () => ({ _floor: fpSee.box.checked, _floorEdit: fpSee.box.checked && fpEd.box.checked,  _bkReport: bkRep.box.checked, _bkRevenue: bkRep.box.checked && bkRev.box.checked, _phones: phSee.box.checked, _backupEdit: bkEdit.box.checked, _psn: psnSee.box.checked, _psnEdit: psnSee.box.checked && psnEd.box.checked });
   const rights = h('div', { class: 'rights' }, roleNote, bkBox, phBox, presets, h('div', { class: 'rrows' }, h('div', { class: 'rgrid-head', 'aria-hidden': 'true' }, h('span', {}, 'Area'), h('span', {}, 'Hide'), h('span', {}, 'View'), h('span', {}, 'Edit'), h('span', {}, '')), ...modules));
   rights.addEventListener('change', () => setTimeout(paintPresets)); rights.addEventListener('click', e => { if (e.target.closest('.rseg-b, .rchk')) setTimeout(paintPresets); });
@@ -23732,6 +23732,7 @@ window.bdSearch = (() => {
 /* v3.96.0: "What's new" once per person after each update (remembered in the database); again from More or the bell */
 window.bdWhatsNew = (() => {
   const NOTES = [
+    { v: '3.166.1', d: '2026-12-25', items: [['🗺','Floor plan is now Floor map','The page is called Floor map in the menu, page title, access settings and exports. A floor you never renamed shows as Floor map.','new'],['🎭','Pseudo names work on the floor plan','Pseudo names now shows each person\'s pseudo name on the desks, in the To seat list, in desk tooltips and in the desk editor. Before, the floor plan could not read the Pseudo Name column, so it kept showing real names.','fix']] },
     { v: '3.166.0', d: '2026-12-25', items: [['🗺','A cleaner floor plan','One slim bar with the floor name, 2D/3D, search, ⚙ Filter (status, client, sub client, work from home), Names / Pseudo names, Undo and Export. Zoom sits in the map’s corner, “To seat” lists only people without a desk (Fill open seats and Team leads only are under ⋯), and Desk changes is one row that opens the list.','new'],['✂️','Removed from the floor plan','Employees by desk, Desks by sub client, Expected counts, Counts check, and the Desk list and Counts check menu items.','removed']] },
     { v: '3.165.0', d: '2026-12-25', items: [['📱','iOS look everywhere','Every Settings page now uses iOS grouped lists (big title, grey section headings, white rounded boxes). Settings › Fields shows one tidy row per field, grouped by section; tap a row to change it. The Backup report calendar has thin grey lines instead of the heavy black grid, and the Attendance, Agenda, History, Action center and Floor plan toolbars use iOS buttons and fields.','new']] },
     { v: '3.164.0', d: '2026-12-25', items: [['🗄','Workbook & storage: just the essentials','The page now has three short iOS-style lists: Backup & restore (Download backup · Restore…), Passcodes (backup password and a new restore passcode, each with Change) and Clean up logs (activity log, sign-in & save logs, old nightly backups, answered requests, each with Delete). Restore asks for the restore passcode first, then a file or one of the nightly backups.','new'],['🧹','Removed from Workbook & storage','The file name and version boxes, saves and sign-ins history, the long nightly list and the reminder buttons.','removed']] },
@@ -27300,7 +27301,7 @@ body.m-ios #ovGlance#ovGlance .ovb-ppl { grid-column:1 / -1 !important; grid-row
     try { if (!state.schema) return lastPeople.map(p => ({ ...p, match: match(p), stOk: stOn(p.status) && !(F.noWfh && p.wfh) })); } catch { return lastPeople; }
     const out = [], seen = new Set();
     for (const r of allRows()) { const id = g(r, 'key_column'), name = g(r, 'name_column'); if (!name) continue; const u = id ? 'id_' + id.toLowerCase() : 'nm_' + name.toLowerCase().replace(/[^a-z0-9]+/g, '_'); if (seen.has(u)) continue; seen.add(u);
-      let ps = ''; try { ps = window.tdSeatOf ? String(tdSeatOf(r).pseudo || '') : ''; } catch { } if (!ps) { const pc = psCol(); try { ps = pc ? String(g(r, pc) ?? '').trim() : ''; } catch { } }
+      let ps = ''; try { ps = window.tdSeatOf ? String(tdSeatOf(r).pseudo || '') : ''; } catch { } if (!ps) { const pc = psCol(); try { const ix = pc != null ? state.idx[pc] : null; ps = ix != null ? String(r.v[ix] ?? '').trim() : ''; } catch { } }   /* v3.166.1: read the Pseudo Name column by its name */
       const p = { u, id, name, ps, type: g(r, 'subclient_column') || 'Not set', client: g(r, 'client_column') || 'Not set', status: g(r, 'status_column') || 'Not set', tl: /team\s*lead|\btl\b/i.test(g(r, 'designation_column')), wfh: /home|remote|wfh/i.test(g(r, 'mode_column')) };
       p.match = match(p); p.stOk = stOn(p.status) && !(F.noWfh && p.wfh); out.push(p); }
     if (out.length) lastPeople = out;
@@ -27372,7 +27373,7 @@ body.m-ios #ovGlance#ovGlance .ovb-ppl { grid-column:1 / -1 !important; grid-row
   let mounted = false;
   async function renderFloor() {
     const page = $id('pageFloor'); if (!page || state.view !== 'floor') return;
-    if (!PERM.canFloor()) { page.querySelector('.fp-body').replaceChildren(h('div', { class: 'empty' }, 'Ask the super admin for access to the Floor plan.')); return; }
+    if (!PERM.canFloor()) { page.querySelector('.fp-body').replaceChildren(h('div', { class: 'empty' }, 'Ask the super admin for access to the Floor map.')); return; }
     bar();
     if (!mounted) { mounted = true; try { await window.loadTeamSettings?.(); } catch { }
       const f = $id('fpFrame'), tpl = $id('fpTpl'); f.srcdoc = '<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head><body>' + tpl.innerHTML + '</body></html>';
