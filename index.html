@@ -4165,6 +4165,15 @@ html[data-look="ios"][data-look] body .bkcal-wrap .bkcal td.s.unset { color:#c46
 html[data-look="ios"][data-look] body .bkcal-wrap .bkcal th.out, html[data-look="ios"][data-look] body .bkcal-wrap .bkcal td.out { background:#fafafc !important; }
 :root[data-theme="dark"][data-look="ios"] body .bkcal-wrap .bkcal, :root[data-theme="dark"][data-look="ios"] body .bkcal-wrap { background:#1c1c1e; color:#f2f2f7; }
 :root[data-theme="dark"][data-look="ios"] body .bkcal-wrap .bkcal tr.dh th, :root[data-theme="dark"][data-look="ios"] body .bkcal-wrap .bkcal .mon { background:#2c2c2e !important; color:#d1d1d6; }
+
+/* v3.166.0: the floor plan's "who to show" filters live in a small pop-up opened from ⚙ Filter */
+html body #pageFloor #fpBar.fp-bar { display:none !important; }
+html body #pageFloor #fpBar.fp-bar.open { display:flex !important; position:fixed; z-index:6000; width:310px; flex-direction:column; align-items:stretch; gap:10px; padding:14px; background:var(--surface,#fff); border-radius:14px; box-shadow:0 14px 40px rgba(0,0,0,.18); border:0; }
+#fpBar.open .fp-cap { font-size:13px; font-weight:700; color:var(--ink); text-transform:none; letter-spacing:0; }
+#fpBar.open .grow, #fpBar.open .fp-role { display:none !important; }
+#fpBar.open .fp-count { font-size:12px; color:var(--muted,#8e8e93); background:none; padding:0; }
+#fpBar.open .fp-sel, #fpBar.open .fp-dd > summary { display:flex; justify-content:space-between; align-items:center; width:100%; box-sizing:border-box; }
+#fpBar.open .fp-sel select { max-width:170px; }
 </style></head>
 
 
@@ -4451,6 +4460,23 @@ body.ro .d[draggable]{cursor:default}
 .bar button.pri{background:#007aff !important;border-color:#007aff !important;border-radius:10px !important;min-height:36px}
 .bar input[type=search],.bar input[type=text]{border:0 !important;background:rgba(118,118,128,.12) !important;border-radius:10px !important;min-height:36px}
 .bar .seg button[aria-pressed=true]{color:#000}
+
+/* v3.166.0: cleaner */
+#empSec,#cntSec,#kpis,#fpNameHint,#warn:empty{display:none !important}
+.fpt.inbar{margin:0 6px 0 0;display:flex;align-items:center}.fpt.inbar h2{font-size:20px !important;margin:0 !important;letter-spacing:-.3px;white-space:nowrap}
+.fpt.inbar h2::after{content:" ✎";color:#c7c7cc;font-size:13px;font-weight:400}
+.bar{background:var(--bg);border-radius:14px;padding:10px 12px !important;gap:8px !important;margin-bottom:12px !important}
+.fltb{border:0 !important;background:rgba(118,118,128,.12) !important;color:#007aff;border-radius:10px !important;min-height:36px;font-weight:600}
+.stwrap{position:relative}
+#dbt,#dbt + .scroll,#dbt + .scroll + .hint{display:none !important}
+.legcard{padding:10px 14px !important}.legcard h3{display:none}.legcard .leg{display:flex !important;flex-wrap:wrap;gap:4px 16px}.legcard .leg button{display:inline-flex !important;gap:6px;width:auto !important;min-height:28px !important;font-size:13px}
+.zfloat{position:absolute;right:12px;bottom:12px;z-index:5;background:var(--bg) !important;box-shadow:0 2px 10px rgba(0,0,0,.12)}
+.pchd{display:flex;align-items:center;gap:8px;margin-bottom:8px}.pchd h3{margin:0 !important;flex:1;font-size:16px}
+.cntc{display:inline-block;min-width:20px;text-align:center;font-size:12px;font-weight:700;background:rgba(118,118,128,.14);border-radius:10px;padding:1px 7px;margin-left:4px;vertical-align:1px;color:var(--ink)}
+.pmore{border:0 !important;background:transparent !important;color:#007aff;font-size:18px;min-height:30px !important;padding:0 8px !important}
+.pmenu{background:var(--bg);border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.14);padding:8px;margin:-4px 0 8px;display:flex;flex-direction:column;gap:6px}.pmenu[hidden]{display:none}.pmenu #fill{margin:0 !important}
+.mvfold > div:first-child{min-height:28px}.mvchev{color:#c4c4c7;font-size:22px;transition:transform .15s;margin-left:4px}.mvfold.open .mvchev{transform:rotate(90deg)}
+#hint{font-size:12px !important}
 </style>
 
 
@@ -4898,7 +4924,7 @@ function drawPeople(){
  const f=$("pf").value.trim().toLowerCase();const where=new Map(Object.entries(OCC).map(([n,e])=>[e,n]));
  const col=t=>(S.cats.find(c=>norm(c.name)===norm(t))||{color:"#999"}).color;
  const po=true;   /* people already on a desk are not listed */
- {const sh=S.emps.filter(e=>e.match),seatedN=sh.filter(e=>where.has(e)).length;$("pplH").textContent=`People: ${seatedN} seated, ${sh.length-seatedN} to seat`;B.counts&&B.counts(sh.length,seatedN)}
+ {const sh=S.emps.filter(e=>e.match),seatedN=sh.filter(e=>where.has(e)).length;$("pplH").innerHTML=`To seat <span class="cntc">${sh.length-seatedN}</span>`;B.counts&&B.counts(sh.length,seatedN)}
  const to=$("tlOnly").checked;
  const shown=S.emps.filter(e=>e.match);$("pplFlt").textContent=B.filterText();
  const list=shown.filter(e=>(!po||!where.has(e))&&(!to||e.tl)&&(!f||(e.name+" "+(e.ps||"")+" "+e.client+" "+e.type+(e.tl?" team lead tl":"")).toLowerCase().includes(f))).sort((a,b)=>a.type.localeCompare(b.type)||a.name.localeCompare(b.name));
@@ -4957,13 +4983,39 @@ $("mvCopy").addEventListener("click",async()=>{await copyT(mvRows().map(r=>r.joi
 $("mvXls").addEventListener("click",()=>B.excel(mvRows(),"Desk changes","floor-desk-changes"));
 window.__floorRender=()=>{try{const L0=B.load();if(L0){S=norm0(Object.assign(L0,{emps:[]}));PIN0={...(S.pin||{})}}RES=S.res;$("resIn").value=resText();$("keep").checked=S.keep}catch(e){}render();showSaved()};
 window.__floorRefresh=()=>render();
-window.__floorGo=k=>{if(k==="moves"){const t=document.getElementById("mvSec");B.scrollTo&&B.scrollTo(t.getBoundingClientRect().top)}else if(k==="counts"){const t=document.getElementById("cntSec");B.scrollTo&&B.scrollTo(t.getBoundingClientRect().top)}else if(k==="list"){const t=$("dbt");(document.getElementById("empSec").style.display!=="none"?document.getElementById("empSec"):t).scrollIntoView({behavior:"smooth"});B.scrollTo&&B.scrollTo((document.getElementById("empSec").style.display!=="none"?document.getElementById("empSec"):t).getBoundingClientRect().top)}else if(k==="seats"){openSet(true)}else{B.scrollTo&&B.scrollTo(0)}};
+window.__floorGo=k=>{if(k==="moves"){window.__floorOpenMoves&&window.__floorOpenMoves();const t=document.getElementById("mvSec");B.scrollTo&&B.scrollTo(t.getBoundingClientRect().top)}else if(k==="counts"){const t=document.getElementById("cntSec");B.scrollTo&&B.scrollTo(t.getBoundingClientRect().top)}else if(k==="list"){const t=$("dbt");(document.getElementById("empSec").style.display!=="none"?document.getElementById("empSec"):t).scrollIntoView({behavior:"smooth"});B.scrollTo&&B.scrollTo((document.getElementById("empSec").style.display!=="none"?document.getElementById("empSec"):t).getBoundingClientRect().top)}else if(k==="seats"){openSet(true)}else{B.scrollTo&&B.scrollTo(0)}};
 /* the right-hand column (People first) follows the screen while the page scrolls, so names are always next to the desks */
 window.__floorVP=(top,h)=>{const side=document.querySelector(".side");if(!side)return;const lay=side.parentElement,max=Math.max(0,lay.offsetHeight-side.offsetHeight);
  if(window.innerWidth<981){side.style.transform="";return}
  const y=Math.max(0,Math.min(max,top-lay.offsetTop+8));side.style.transform=y?`translateY(${y}px)`:"";
  const card=document.querySelector(".pcard");if(card){const ppl=document.getElementById("ppl"),other=card.offsetHeight-ppl.offsetHeight;document.documentElement.style.setProperty("--pplH",Math.max(240,Math.min(560,h-other-40))+"px")}};
 new ResizeObserver(()=>B.height(document.documentElement.scrollHeight)).observe(document.body);B.height(document.documentElement.scrollHeight);
+/* v3.166.0: a cleaner floor plan: one slim bar (name · 2D/3D · search · Filter · Names/Pseudo names · Undo · Export),
+   the map with zoom in its corner, "To seat" beside it, and Desk changes folded into one row */
+(()=>{const q=s=>document.querySelector(s),bar=q(".bar");if(!bar)return;
+ const fpt=q(".fpt");if(fpt){bar.prepend(fpt);fpt.classList.add("inbar")}
+ const zs=bar.querySelector('[aria-label="Zoom"]'),sec=q(".main > section"),stage=q("#stage");if(zs&&sec&&stage){const w=document.createElement("div");w.className="stwrap";stage.before(w);w.append(stage);zs.classList.add("zfloat");w.append(zs)}
+ const tb=bar.querySelector('[data-l="type"]');if(tb){tb.style.display="none";if(S.label==="type"){S.label="name";try{render()}catch(e){}}}
+ const qi=q("#q");if(qi)qi.placeholder="Find a desk or person";
+ const fb=document.createElement("button");fb.id="fltBtn";fb.type="button";fb.className="fltb";
+ const paintF=()=>{const n=B.filterCount?B.filterCount():0;fb.textContent="⚙ Filter"+(n?" · "+n:"")};paintF();window.__floorPaintFilter=paintF;
+ fb.addEventListener("click",e=>{e.stopPropagation();const r=fb.getBoundingClientRect();B.openFilter&&B.openFilter({left:r.left,top:r.bottom,right:r.right})});
+ if(qi)qi.after(fb);
+ const hint=q("#hint");if(hint)hint.textContent="Drag a name onto a desk · drag a desk onto another to swap · click a desk to change it.";
+ /* To seat: Fill open seats and Team leads only go under ⋯ */
+ const pc=q(".pcard"),h3=q("#pplH");if(pc&&h3){const hd=document.createElement("div");hd.className="pchd";h3.before(hd);hd.append(h3);
+  const mb=document.createElement("button");mb.type="button";mb.className="pmore";mb.textContent="⋯";mb.setAttribute("aria-label","More");hd.append(mb);
+  const menu=document.createElement("div");menu.className="pmenu";menu.hidden=true;const fill=q("#fill"),tl=q("#tlOnly");if(fill)menu.append(fill);if(tl)menu.append(tl.closest(".row")||tl);hd.after(menu);
+  mb.addEventListener("click",e=>{e.stopPropagation();menu.hidden=!menu.hidden});document.addEventListener("click",e=>{if(!menu.contains(e.target)&&e.target!==mb)menu.hidden=true})}
+ const pf=q("#pplFlt");if(pf)pf.style.display="none";
+ /* Desk changes: one row with a count; tap to open the list */
+ const mv=q("#mvSec");if(mv){const head=mv.firstElementChild,tbl=q("#mvTbl"),sub=q("#mvSub");mv.classList.add("mvfold");
+  const cnt=document.createElement("span");cnt.className="cntc";cnt.id="mvCnt";head.querySelector("h3").after(cnt);if(sub)sub.textContent="who moved desks, and when";
+  const chev=document.createElement("span");chev.className="mvchev";chev.textContent="›";head.append(chev);
+  const set=o=>{mv.classList.toggle("open",o);tbl.style.display=o?"":"none";head.querySelectorAll("button").forEach(b=>b.style.display=o?"":"none")};set(false);
+  head.style.cursor="pointer";head.addEventListener("click",e=>{if(e.target.closest("button"))return;set(!mv.classList.contains("open"))});
+  const upd=()=>{cnt.textContent=String((S.moves||[]).length)};upd();new MutationObserver(upd).observe(tbl,{childList:true,subtree:true});window.__floorOpenMoves=()=>set(true)}
+})();
 }
 </script></template>
     <div id="pageBackups" hidden><section class="card bkr-page"><div class="bk-mod-head"><div class="pl-seg bk-mod-tabs" id="bkModTabs" role="tablist"></div></div><div class="body bkr" id="bkPageHost"></div><div id="psnPageHost" hidden></div></section></div>
@@ -14446,7 +14498,7 @@ async function poll() {
 }
 
 /* ============================== filtering ============================== */
-const APP = { title: "Blasters Deck", version: "3.165.0", released: "2026-12-12" };
+const APP = { title: "Blasters Deck", version: "3.166.0", released: "2026-12-12" };
 const BASE_DIMS = { status: "status_column", desig: "designation_column", client: "client_column", mode: "mode_column" };
 const STANDARD_STATUSES = ["Active", "Manager", "OJT", "Bench", "New", "Projected", "Left", "Moved"];
 const TILE_ORDER = ["Active", "Manager", "OJT", "Bench", "New", "Projected"];
@@ -23680,6 +23732,7 @@ window.bdSearch = (() => {
 /* v3.96.0: "What's new" once per person after each update (remembered in the database); again from More or the bell */
 window.bdWhatsNew = (() => {
   const NOTES = [
+    { v: '3.166.0', d: '2026-12-25', items: [['🗺','A cleaner floor plan','One slim bar with the floor name, 2D/3D, search, ⚙ Filter (status, client, sub client, work from home), Names / Pseudo names, Undo and Export. Zoom sits in the map’s corner, “To seat” lists only people without a desk (Fill open seats and Team leads only are under ⋯), and Desk changes is one row that opens the list.','new'],['✂️','Removed from the floor plan','Employees by desk, Desks by sub client, Expected counts, Counts check, and the Desk list and Counts check menu items.','removed']] },
     { v: '3.165.0', d: '2026-12-25', items: [['📱','iOS look everywhere','Every Settings page now uses iOS grouped lists (big title, grey section headings, white rounded boxes). Settings › Fields shows one tidy row per field, grouped by section; tap a row to change it. The Backup report calendar has thin grey lines instead of the heavy black grid, and the Attendance, Agenda, History, Action center and Floor plan toolbars use iOS buttons and fields.','new']] },
     { v: '3.164.0', d: '2026-12-25', items: [['🗄','Workbook & storage: just the essentials','The page now has three short iOS-style lists: Backup & restore (Download backup · Restore…), Passcodes (backup password and a new restore passcode, each with Change) and Clean up logs (activity log, sign-in & save logs, old nightly backups, answered requests, each with Delete). Restore asks for the restore passcode first, then a file or one of the nightly backups.','new'],['🧹','Removed from Workbook & storage','The file name and version boxes, saves and sign-ins history, the long nightly list and the reminder buttons.','removed']] },
     { v: '3.163.0', d: '2026-12-25', items: [['🛟','Automatic backup every Friday','The full backup now downloads by itself every Friday at 12 pm ET, locked with your backup password, while the super admin has the deck open (or as soon as it is next opened). The daily morning download is turned off. Change it in Backup reminder settings.','new']] },
@@ -25962,7 +26015,7 @@ html body #pageSummary .ovl-rz { position:absolute !important; right:3px !import
   const kidsFrom = (sel, parentOn) => btnsIn(sel).map(b => ({ label: cleanL(b.textContent), on: parentOn && (b.getAttribute('aria-pressed') === 'true' || b.getAttribute('aria-selected') === 'true'), go: () => b.click() }));
   function full(v) {
     if (v === 'floor') { const k = window.__floorSec || 'map', ed = window.PERM && PERM.canFloorEdit(), go = x => () => window.__floorNav && __floorNav(x);
-      return [[{ label: 'Map', on: k === 'map', go: go('map') }, { label: 'Desk list', on: k === 'list', go: go('list') }, { label: 'Counts check', on: k === 'counts', go: go('counts') }, { label: 'Desk changes', on: k === 'moves', go: go('moves') }]]; }
+      return [[{ label: 'Map', on: k === 'map', go: go('map') }, { label: 'Desk changes', on: k === 'moves', go: go('moves') }]]; }   /* v3.166.0: Desk list and Counts check removed */
     if (v === 'planner') {
       const bar = document.querySelector('#plHost .pl-bar'); if (!bar) return null;
       const segs = [...bar.querySelectorAll(':scope > .pl-seg')], viewSeg = segs.find(x => /view/i.test(x.getAttribute('aria-label') || '')), scopeSeg = segs.find(x => /whose/i.test(x.getAttribute('aria-label') || ''));
@@ -27287,13 +27340,19 @@ body.m-ios #ovGlance#ovGlance .ovb-ppl { grid-column:1 / -1 !important; grid-row
     user: () => { try { const u = window.CLOUD && CLOUD.user && CLOUD.user(); return (u && (u.name || u.username)) || 'You'; } catch { return 'You'; } },
     people, filterText, excel, print,
     toast: (t, bad) => toast(t, bad),
+    filterCount: () => (F.status ? 1 : 0) + (F.client !== 'all' ? 1 : 0) + (F.sub !== 'all' ? 1 : 0) + (F.noWfh ? 1 : 0),
+    openFilter: r => { const host = $id('fpBar'), f = $id('fpFrame'); if (!host || !f) return; if (host.classList.contains('open')) { host.classList.remove('open'); return; }
+      const fr = f.getBoundingClientRect(); host.classList.add('open'); host.style.left = Math.max(8, Math.min(window.innerWidth - 330, fr.left + r.left)) + 'px'; host.style.top = (fr.top + r.top + 6) + 'px'; },
     counts: (n, seated) => { counts = { n, seated }; const c = $id('fpCount'); if (c) c.textContent = n + ' people · ' + seated + ' seated · ' + (n - seated) + ' to seat'; },
     height: h => { const f = $id('fpFrame'); if (f && Math.abs((parseInt(f.style.height, 10) || 0) - h) > 2) f.style.height = Math.max(600, h) + 'px'; },
     viewport: () => { const f = $id('fpFrame'), r = f.getBoundingClientRect(), hb = (document.getElementById('pinnedHeader')?.getBoundingClientRect().bottom) || 0, top = Math.max(0, hb - r.top); return { top, h: window.innerHeight - Math.max(hb, r.top) }; },
     scrollTo: y => { const f = $id('fpFrame'), hb = (document.getElementById('pinnedHeader')?.getBoundingClientRect().bottom) || 0; window.scrollTo({ top: window.scrollY + f.getBoundingClientRect().top + (y || 0) - hb - 10, behavior: 'smooth' }); }
   };
   const frameWin = () => { const f = $id('fpFrame'); return f && f.contentWindow; };
-  const refresh = () => { const w = frameWin(); try { w && w.__floorRefresh && w.__floorRefresh(); } catch { } };
+  const refresh = () => { const w = frameWin(); try { w && w.__floorRefresh && w.__floorRefresh(); } catch { } try { w && w.__floorPaintFilter && w.__floorPaintFilter(); } catch { } };
+  document.addEventListener('mousedown', e => { const host = $id('fpBar'); if (host && host.classList.contains('open') && !host.contains(e.target)) host.classList.remove('open'); });
+  document.addEventListener('keydown', e => { const host = $id('fpBar'); if (e.key === 'Escape' && host && host.classList.contains('open')) host.classList.remove('open'); });
+  window.addEventListener('scroll', () => { const host = $id('fpBar'); if (host) host.classList.remove('open'); }, { passive: true });
   function bar() {
     const host = $id('fpBar'); if (!host) return;
     const sts = statuses(), on = s => stOn(s), clients = [...new Set(allRows().map(r => g(r, 'client_column') || 'Not set'))].sort();
@@ -27306,7 +27365,7 @@ body.m-ios #ovGlance#ovGlance .ovb-ppl { grid-column:1 / -1 !important; grid-row
     const sel = (lab, val, opts, set) => h('label', { class: 'fp-sel' }, h('b', {}, lab + ': '), h('select', { onchange: e => { set(e.target.value); bar(); refresh(); } }, h('option', { value: 'all' }, 'All'), ...opts.map(o => h('option', { value: o, selected: o === val }, o))));
     const hasMode = (() => { try { return !!(state.schema && state.schema.mode_column && state.idx[state.schema.mode_column] != null); } catch { return false; } })();
     const wfh = hasMode ? h('label', { class: 'fp-sel fp-ck', title: 'Leave out people whose work mode is Home / Remote' }, h('input', { type: 'checkbox', checked: F.noWfh, onchange: e => { F.noWfh = e.target.checked; bar(); refresh(); } }), ' Exclude work from home') : null;
-    host.replaceChildren(h('span', { class: 'fp-cap' }, 'People from the deck'), stMenu, sel('Client', F.client, clients, v => { F.client = v; }), sel('Sub client', F.sub, subs, v => { F.sub = v; }), ...(wfh ? [wfh] : []), h('span', { class: 'grow' }),
+    host.replaceChildren(h('span', { class: 'fp-cap' }, 'Who to show'), stMenu, sel('Client', F.client, clients, v => { F.client = v; }), sel('Sub client', F.sub, subs, v => { F.sub = v; }), ...(wfh ? [wfh] : []), h('span', { class: 'grow' }),
       h('span', { class: 'fp-count', id: 'fpCount' }, counts.n + ' people · ' + counts.seated + ' seated · ' + (counts.n - counts.seated) + ' to seat'),
       h('span', { class: 'fp-role' }, PERM.canFloorEdit() ? 'Can edit' : 'View only'));
   }
