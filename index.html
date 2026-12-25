@@ -4166,6 +4166,8 @@ html[data-look="ios"][data-look] body .bkcal-wrap .bkcal th.out, html[data-look=
 :root[data-theme="dark"][data-look="ios"] body .bkcal-wrap .bkcal, :root[data-theme="dark"][data-look="ios"] body .bkcal-wrap { background:#1c1c1e; color:#f2f2f7; }
 :root[data-theme="dark"][data-look="ios"] body .bkcal-wrap .bkcal tr.dh th, :root[data-theme="dark"][data-look="ios"] body .bkcal-wrap .bkcal .mon { background:#2c2c2e !important; color:#d1d1d6; }
 
+/* v3.167.0: Fill in bulk opens from Settings › Import & bulk edit, not as an Action center tab */
+#pageActions .atab[data-atab="fill"] { display:none !important; }
 /* v3.166.0: the floor plan's "who to show" filters live in a small pop-up opened from ⚙ Filter */
 html body #pageFloor #fpBar.fp-bar { display:none !important; }
 html body #pageFloor #fpBar.fp-bar.open { display:flex !important; position:fixed; z-index:6000; width:310px; flex-direction:column; align-items:stretch; gap:10px; padding:14px; background:var(--surface,#fff); border-radius:14px; box-shadow:0 14px 40px rgba(0,0,0,.18); border:0; }
@@ -4275,7 +4277,7 @@ html body #pageFloor #fpBar.fp-bar.open { display:flex !important; position:fixe
       </aside>
     </div>
 
-    <div id="pageReports" hidden><div id="reportSticky"><div class="report-controls"><label for="reportGroup">Explore</label><select class="input" id="reportGroup"><option value="team" selected>Team composition</option><option value="growth">Tenure & growth</option><option value="location">Location & travel</option><option value="attendance">Attendance</option><option value="activities" id="optActivities" hidden>Activities</option><option value="backups" id="optBackups" hidden>Backups</option><option value="custom">📊 Custom dashboards</option></select><button class="btn mini rep-toggle" id="repTables" type="button" aria-pressed="false" title="Show every chart on this page as a table, or back">Show all as tables</button></div></div>      <section class="charts" id="charts" aria-label="Charts">
+    <div id="pageReports" hidden><div id="reportSticky"><div class="report-controls"><label for="reportGroup">Explore</label><select class="input" id="reportGroup"><option value="team" selected>Team composition</option><option value="growth">Tenure & growth</option><option value="location">Location & travel</option><option value="attendance">Attendance</option><option value="activities" id="optActivities" hidden>Activities</option><option value="backups" id="optBackups" hidden>Backups</option><option value="planner" id="optPlanner" hidden>Planner</option><option value="custom">📊 Custom dashboards</option></select><button class="btn mini rep-toggle" id="repTables" type="button" aria-pressed="false" title="Show every chart on this page as a table, or back">Show all as tables</button></div></div>      <section class="charts" id="charts" aria-label="Charts">
         <div class="card chart" id="cardStatus"></div>
         <div class="card chart" id="cardTenure"></div>
         <div class="card chart" id="cardTrend"></div>
@@ -14498,7 +14500,7 @@ async function poll() {
 }
 
 /* ============================== filtering ============================== */
-const APP = { title: "Blasters Deck", version: "3.166.1", released: "2026-12-12" };
+const APP = { title: "Blasters Deck", version: "3.167.0", released: "2026-12-12" };
 const BASE_DIMS = { status: "status_column", desig: "designation_column", client: "client_column", mode: "mode_column" };
 const STANDARD_STATUSES = ["Active", "Manager", "OJT", "Bench", "New", "Projected", "Left", "Moved"];
 const TILE_ORDER = ["Active", "Manager", "OJT", "Bench", "New", "Projected"];
@@ -15605,7 +15607,7 @@ function renderCharts() {
   if ($("#reportGroup").value === "backups" && !okBk) $("#reportGroup").value = "team";
   /* v3.85.0: Planner and Activities reports */
   { const op = $("#optPlanner"), oa = $("#optActivities"); if (op) op.hidden = !(window.PERM && PERM.online() && PERM.canView('planner')); if (oa) oa.hidden = !(window.PERM && PERM.online() && PERM.canView('activities'));
-    const v0 = $("#reportGroup").value; if (["planner"].includes(v0) || (v0 === "activities" && oa && oa.hidden) || !v0) $("#reportGroup").value = "team"; }   /* v3.97.3: those reports live in Planner, Activities and Backups */
+    const v0 = $("#reportGroup").value; if ((v0 === "planner" && op && op.hidden) || (v0 === "activities" && oa && oa.hidden) || !v0) $("#reportGroup").value = "team"; }   /* v3.97.3: those reports live in Planner, Activities and Backups */
   { const ext = $("#extReport"), v1 = $("#reportGroup").value; if (ext) { ext.hidden = v1 !== "planner" && v1 !== "activities";
     if (!ext.hidden) { $("#charts").hidden = true; const cd = $("#customDash"); if (cd) cd.hidden = true; const bw0 = $("#bkReportsWrap"); if (bw0) bw0.hidden = true; const aw = $("#attReportsWrap"); if (aw) aw.hidden = true; const rt0 = $("#repTables"); if (rt0) rt0.hidden = true;
       if (v1 === "planner") window.renderPlannerReport?.(ext); else window.renderActivityReport?.(ext); return; } } }
@@ -16308,7 +16310,10 @@ function syncView() {
   document.body.classList.toggle("v-attendance", state.view === "attendance"); document.body.classList.toggle("v-actions", state.view === "actions");
   $("#pageSummary").hidden = state.view !== "summary"; $("#pageEmployees").hidden = state.view !== "employees";
 }
+function tdActInReports() { return !!(window.PERM && PERM.online() && PERM.canView('reports') && PERM.canView('activities')); }
+window.tdActInReports = tdActInReports;
 function setView(v) {
+  if (v === 'activities' && tdActInReports()) { window.__actRepTab = 'list'; const g = document.getElementById('reportGroup'); if (g) g.value = 'activities'; v = 'reports'; if (state.view === 'reports') { renderAll(); return; } }   /* v3.167.0 */
 
   if (employeePending) { toast("Wait for the employee changes to save before switching pages.",true); return; }
   if (window.PERM && !PERM.canView(v)) { const f = PERM.firstView(); if (f === v || f === state.view) return; v = f; }
@@ -18898,7 +18903,7 @@ window.saveTeamSetting = saveTeamSetting;   /* v3.52.0: used by the revenue esti
 /* ---------- rights on screen ---------- */
 window.applyAccess = () => {
   if (el('app').hidden) return;
-  for (const t of document.querySelectorAll('.tab[data-view]')) t.hidden = !PERM.canView(t.dataset.view);
+  for (const t of document.querySelectorAll('.tab[data-view]')) t.hidden = !PERM.canView(t.dataset.view) || (t.dataset.view === 'activities' && tdActInReports());   /* v3.167.0: Activities lives in Reports › Activities */
   const show = (sel, on) => document.querySelectorAll(sel).forEach(x => { x.hidden = !on; });
   show('#btnAdd', PERM.can('emp.add'));
   show('#btnFill', PERM.can('emp.bulk'));
@@ -19436,7 +19441,7 @@ function drawBulkTools(pane) {
 const drawPrefsTools = pane => { const a = h('div'), b = h('div'); fill(pane, a, b); drawPrefs(a); if (PERM.can('tools.distance')) drawTools(b); };
 const MODULES = [
   { id: 'people', group: 'Team', name: 'People & access', show: () => PERM.online() && PERM.isOwner(), draw: drawPeople },
-  { id: 'signins', group: 'Team', name: 'Sign-in log', show: () => PERM.online() && PERM.can('set.workbook') && !PERM.isOwner(), draw: drawSignins },   /* the super admin finds it in People & access */
+  { id: 'signins', group: 'Team', name: 'Access log', show: () => PERM.online() && PERM.can('set.workbook') && !PERM.isOwner(), draw: drawSignins },   /* the super admin finds it in People & access */
   { id: 'fields', group: 'Data', name: 'Fields', show: () => PERM.isSuper() || PERM.can('set.fields'), draw: tabbed('fields', [...[['emp', 'Employee fields'], ['att', 'Attendance fields'], ['priv', '🔒 Private details']].map(([k, n]) => ({ id: k === 'emp' ? 'choices' : k, name: n, show: () => k !== 'priv' || (PERM.isSuper() && PERM.online()), draw: pane => { drawChoices.tab = k; drawChoices.flat = true; return drawChoices(pane); } })),  { id: 'mandatory', name: 'Mandatory fields', draw: drawFields }, { id: 'newdef', name: 'New employee defaults', draw: drawNewDefaults }, { id: 'backups', name: 'Leave backups', draw: drawBackupSettings }]) },   /* v3.82.1: Leave backups moved here */
   { id: 'data', group: 'Data', name: 'Workbook & storage', show: () => PERM.isSuper(), draw: drawWbStorage },   /* v3.87.1: one page, no tabs */
   { id: 'bulk', group: 'Data', name: 'Import & bulk edit', show: () => PERM.can('emp.bulk') || PERM.can('emp.add') || PERM.can('emp.edit') || PERM.can('emp.fields'), draw: drawBulkTools },   /* v3.157.0: the tools that were under More on the People page */
@@ -19525,12 +19530,19 @@ async function drawPeople(pane, selectId) {
   const pending = (requests || []).filter(r => r.status === 'pending');
   const reload = id => drawPeople(pane, id);
   const body = h('div', { class: 'ppl-body' });
+  if (PPL.tab === 'signins' || PPL.tab === 'privlog') { PPL.logKind = PPL.tab === 'privlog' ? 'priv' : 'signins'; PPL.tab = 'log'; }   /* v3.167.0: one Access log */
   const tabBtn = (id, label, n, hot) => h('button', { type: 'button', class: 'ppl-tab', role: 'tab', 'aria-selected': String(PPL.tab === id), onclick: () => { PPL.tab = id; drawPeople(pane, selectId); } }, label, n != null ? h('span', { class: 'ppl-tab-n' + (hot ? ' hot' : '') }, String(n)) : null);
   const tabs = h('div', { class: 'ppl-tabs', role: 'tablist', 'aria-label': 'People & access' },
-    tabBtn('people', 'People', users.length), tabBtn('roles', 'Roles', tdRoles().length), tabBtn('passcodes', 'Passcodes', pending.length || null, pending.length > 0), tabBtn('signins', 'Sign-in log'), PERM.isOwner() ? tabBtn('privlog', 'Private details log') : null);
+    tabBtn('people', 'People', users.length), tabBtn('roles', 'Roles', tdRoles().length), tabBtn('passcodes', 'Passcodes', pending.length || null, pending.length > 0), tabBtn('log', 'Access log'), false ? tabBtn('privlog', 'Private details log') : null);
   /* v3.62.0: header like the reference: what this is, People | Roles | Passcodes, + Add user */
   const addBtn = h('button', { class: 'btn primary', type: 'button', onclick: () => { if (PPL.tab !== 'people') { PPL.tab = 'people'; drawPeople(pane).then(() => drawPeopleTable.add && drawPeopleTable.add()); } else drawPeopleTable.add && drawPeopleTable.add(); } }, '+ Add user');
-  fill(pane, h('div', { class: 'ua-head' }, h('p', { class: 'set-hint' }, 'Add people, set their passcodes and choose what they can open.'), h('span', { class: 'grow' }), tabs, addBtn), body);
+  fill(pane, PPL.tab === 'log' ? h('div', { class: 'ua-head' }, tabs) : h('div', { class: 'ua-head' }, h('p', { class: 'set-hint' }, 'Add people, set their passcodes and choose what they can open.'), h('span', { class: 'grow' }), tabs, addBtn), body);
+  if (PPL.tab === 'log') {   /* v3.167.0: Sign-ins and Private details in one Access log */
+    const own = PERM.isOwner(); if (!own) PPL.logKind = 'signins'; const k = PPL.logKind === 'priv' && own ? 'priv' : 'signins';
+    const host = h('div');
+    const seg = h('div', { class: 'pl-seg acl-seg', role: 'tablist', 'aria-label': 'Access log', style: 'margin:0 0 14px' }, ...[['signins', 'Sign-ins'], ...(own ? [['priv', 'Private details']] : [])].map(([v, l]) => h('button', { type: 'button', role: 'tab', 'aria-pressed': String(k === v), 'aria-selected': String(k === v), onclick: () => { PPL.logKind = v; drawPeople(pane, selectId); } }, l)));
+    body.append(h('p', { class: 'set-hint', style: 'margin:0 0 10px' }, k === 'priv' ? 'Who opened whose phone, WhatsApp or date of birth, and every readable download. Admin sign-ins are shown once a day per person. Only you can see this.' : 'Every sign-in attempt: who, when, from where, and why it failed.'), own ? seg : '', host);
+    if (k === 'priv') await drawPrivLog(host); else await drawSignins(host); return; }
 
   if (PPL.tab === 'groups') PPL.tab = 'roles';
   if (PPL.tab === 'roles') { drawRoleCards(body, users, () => reload(selectId), groups); return; }
@@ -21299,14 +21311,15 @@ async function drawPrivLog(pane, days = 7) {
   const seg = h('div', { class: 'pl-seg', role: 'group' }, ...[[7, '7 days'], [30, '30 days'], [90, '90 days'], [365, 'A year']].map(([d, l]) => h('button', { type: 'button', 'aria-pressed': String(d === days), onclick: () => drawPrivLog(pane, d) }, l)));
   const tb = h('tbody'), count = h('small', { class: 'set-hint' });
   const rowsNow = () => { const t = q.value.trim().toLowerCase(); return all.filter(x => (!who.value || x.user === who.value) && (!kind.value || x.kind === kind.value) && (!t || (x.emp && (String(x.emp).toLowerCase().includes(t) || String(nameOf(x.emp)).toLowerCase().includes(t))))); };
-  const what = x => { const k = KIND[x.kind] || ['•', x.kind, 'b1']; return h('span', { class: 'plog-b ' + k[2] }, k[0] + ' ' + k[1] + (x.kind === 'view' && (x.fields || []).length ? ' ' + x.fields.map(lbl).join(', ') : '')); };
+  const what = x => { const k = KIND[x.kind] || ['•', x.kind, 'b1']; return h('span', { class: 'plog-b ' + k[2] }, k[0] + ' ' + (x.kind === 'all' ? 'Signed in' + (x._n > 1 ? ' ' + x._n + ' times' : '') + ' · sees all private details' : k[1]) + (x.kind === 'view' && (x.fields || []).length ? ' ' + x.fields.map(lbl).join(', ') : '')); };
   const whose = x => x.kind === 'all' ? h('span', { class: 'muted' }, (x.note || '?') + ' people') : x.kind === 'export' ? h('span', { class: 'muted' }, 'Everyone') : (x.emp ? h('span', {}, h('b', {}, nameOf(x.emp)), h('small', { class: 'muted' }, ' · ' + x.emp)) : '—');
-  const draw = () => { const r = rowsNow(); count.textContent = r.length + ' of ' + all.length + ' entries'; tb.replaceChildren(...r.slice(0, 1500).map(x => h('tr', {}, h('td', {}, when(x.at)), h('td', {}, h('b', {}, x.user || '?')), h('td', {}, what(x)), h('td', {}, whose(x))))); };
+  const dayKey = t => { try { return new Date(t).toLocaleDateString('en-CA', { timeZone: 'America/New_York' }); } catch { return String(t).slice(0, 10); } };
+  const fold = r => { const seen = new Map(), out = []; for (const x of r) { if (x.kind !== 'all') { out.push(x); continue; } const key = x.user + '|' + dayKey(x.at); const o = seen.get(key); if (o) { o._n++; continue; } const c = { ...x, _n: 1 }; seen.set(key, c); out.push(c); } return out; };   /* v3.167.0 */
+  const draw = () => { const r = fold(rowsNow()); count.textContent = r.length + ' lines'; tb.replaceChildren(...r.slice(0, 1500).map(x => h('tr', {}, h('td', {}, when(x.at)), h('td', {}, h('b', {}, x.user || '?')), h('td', {}, what(x)), h('td', {}, whose(x))))); };
   [who, kind].forEach(e => e.addEventListener('change', draw)); q.addEventListener('input', draw);
   const csv = () => { const r = rowsNow(), qq = v => '"' + String(v ?? '').replace(/"/g, '""') + '"'; const txt = '﻿' + ['When,Who,What,Fields,Whose,Emp ID'].concat(r.map(x => [new Date(x.at).toLocaleString(), x.user, (KIND[x.kind] || [, x.kind])[1], (x.fields || []).map(lbl).join(' / '), x.kind === 'all' ? (x.note || '') + ' people' : x.emp ? nameOf(x.emp) : '', x.emp || ''].map(qq).join(','))).join('\r\n');
     const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([txt], { type: 'text/csv' })); a.download = 'Private details log.csv'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); };
-  fill(pane, h('p', { class: 'set-hint' }, 'Who opened whose private details (phone, WhatsApp, date of birth…) and what they did with them. Admins get one line each time they sign in, because they can see everyone’s details. Only you can see this log; it keeps one year.'),
-    h('div', { class: 'set-card' }, h('div', { class: 'set-actions flat plog-tools' }, seg, who, kind, q, h('button', { class: 'btn mini', type: 'button', onclick: csv }, '⬇ Download'), count),
+  fill(pane, h('div', { class: 'set-card' }, h('div', { class: 'set-actions flat plog-tools' }, seg, who, kind, q, h('button', { class: 'btn mini', type: 'button', onclick: csv }, '⬇ Download'), count),
       all.length ? h('div', { class: 'login-wrap' }, h('table', { class: 'login-table plog' }, h('thead', {}, h('tr', {}, ...['When', 'Who', 'What', 'Whose'].map(t => h('th', {}, t)))), tb)) : h('p', { class: 'wb-empty' }, 'Nothing in this period yet.')));
   draw();
 }
@@ -22006,7 +22019,7 @@ function renderPlanner() {
     ...Object.entries(QF).map(([k, q]) => h('button', { type: 'button', class: 'pl-sv' + (q.list.length && q.tone ? ' ' + q.tone : '') + (PL.quick === k ? ' on' : ''), 'aria-pressed': String(PL.quick === k), onclick: () => { PL.quick = PL.quick === k ? '' : k; renderPlanner(); } },
       h('b', {}, String(q.list.length)), h('span', {}, q.label))),
     h('div', { class: 'pl-sv good' }, h('b', {}, String(doneWk)), h('span', {}, 'done this week')));
-  const bar = h('div', { class: 'pl-bar' }, seg(scopes, PL.scope, v => { PL.scope = v; }, 'Whose tasks'), search, whoSel, h('span', { class: 'grow' }), seg([['board', 'Board'], ['list', 'List'], ['report', 'Report']], PL.view, v => { PL.view = v; }, 'View'));
+  const bar = h('div', { class: 'pl-bar' }, seg(scopes, PL.scope, v => { PL.scope = v; }, 'Whose tasks'), search, whoSel, h('span', { class: 'grow' }), seg([['board', 'Board'], ['list', 'List']], PL.view === 'report' ? 'board' : PL.view, v => { PL.view = v; }, 'View'));   /* v3.167.0: the Report lives in Reports › Planner */
   const cardOf = t => {
     const ds = dueState(t), nn = (t.notes || []).filter(n => n.kind === 'note').length;
     const c = h('div', { 'data-tid': String(t.id), class: 'pl-card pri-' + t.priority + (ds ? ' due-' + ds : ''), draggable: canUpdT(t) ? 'true' : null, tabindex: '0', role: 'button', 'aria-label': t.title, onclick: () => openTask(t), onkeydown: e => { if (e.key === 'Enter') openTask(t); } },
@@ -22030,6 +22043,7 @@ function renderPlanner() {
   if (PL.quick && QF[PL.quick]) { const ids = new Set(QF[PL.quick].list.map(t => t.id)); list.splice(0, list.length, ...PL.tasks.filter(t => ids.has(t.id) && hit(t))); }
   const quickNote = PL.quick ? h('div', { class: 'pl-quick' }, 'Showing: ' + QF[PL.quick].label, h('button', { class: 'linkbtn', type: 'button', onclick: () => { PL.quick = ''; renderPlanner(); } }, 'Show all')) : null;
   let main;
+  if (PL.view === 'report') PL.view = 'board';
   if (PL.view === 'report') { main = h('div', { class: 'pl-report' }); renderPlannerReport(main); host.replaceChildren(head, bar, main); return; }
   if (!list.length) main = h('div', { class: 'pb-start' }, h('b', {}, PL.tasks.length ? 'No tasks here' : 'No tasks yet'), h('p', {}, PL.scope === 'mine' ? 'Tasks given to you, and tasks you give to others, show up here. Make one with “+ New task”.' : 'Nothing matches.'));
   else if (PL.view === 'list') {
@@ -22534,7 +22548,7 @@ function renderActivityReport(host) {
       never.length ? h('div', { class: 'act-never' }, ...never.slice(0, 300).map(e => h('span', { class: 'pl-chip', title: e.emp + ' · ' + e.client }, e.name))) : h('p', { class: 'pb-muted' }, 'Everyone has taken part in this period. 🎉')));
 }
 function renderActivities() {
-  const host = $q('#actHost'); if (!host) return;
+  const host = window.__actHostEl || $q('#actHost'); if (!host) return;
   if (!online()) { host.replaceChildren(h('div', { class: 'pb-start' }, h('b', {}, 'Activities work online'), h('p', {}, 'Sign in to the online dashboard to record and see floor activities.'))); return; }
   if (!AC.loaded) { host.replaceChildren(h('p', { class: 'pb-muted', style: 'padding:20px' }, 'Loading activities…')); acLoad(true).then(renderActivities); return; }
   if (AC.err) { host.replaceChildren(h('div', { class: 'pb-start' }, h('b', {}, AC.err === 'nosql' ? 'Activities are not set up yet' : 'Could not load activities'), h('p', {}, AC.err === 'nosql' ? (window.PERM && PERM.isOwner() ? 'Run activities.sql once in Supabase → SQL Editor, then press Refresh.' : 'Ask the super admin to run activities.sql once in Supabase.') : AC.err), h('button', { class: 'btn', type: 'button', onclick: () => { AC.loaded = false; renderActivities(); } }, 'Refresh'))); return; }
@@ -22593,9 +22607,12 @@ function renderActivityReports(host) {
   if (!host) return;
   if (!online()) { host.replaceChildren(h('div', { class: 'pb-start' }, h('b', {}, 'Activities work online'), h('p', {}, 'Sign in to the online dashboard to see this report.'))); return; }
   if (!AC.loaded) { host.replaceChildren(h('p', { class: 'pb-muted', style: 'padding:16px' }, 'Loading…')); acLoad(true).then(() => renderActivityReports(host)); return; }
-  const tab = window.__actRepTab === 'people' ? 'people' : 'overview', re = () => renderActivityReports(host);
+  const tab = window.__actRepTab === 'people' ? 'people' : window.__actRepTab === 'overview' ? 'overview' : 'list', re = () => renderActivityReports(host);
+  if (tab === 'list') {   /* v3.167.0: the Activities list lives here now */
+    const el = window.__actHostEl || (window.__actHostEl = document.getElementById('actHost')); if (!el) return;
+    host.replaceChildren(el); renderActivities(); return; }
   const cats = [...new Set(AC.items.map(x => x.category))].sort(), clients = [...new Set(empList().map(e => e.client).filter(Boolean))].sort();
-  const seg = h('div', { class: 'pl-seg acr-seg', role: 'tablist' }, ...[['overview', 'Overview'], ['people', 'People']].map(([v, l]) => h('button', { type: 'button', role: 'tab', 'aria-pressed': String(tab === v), 'aria-selected': String(tab === v), onclick: () => { window.__actRepTab = v; re(); } }, l)));
+  const seg = h('div', { class: 'pl-seg acr-seg', role: 'tablist' }, ...[['list', 'List'], ['overview', 'Overview'], ['people', 'People']].map(([v, l]) => h('button', { type: 'button', role: 'tab', 'aria-pressed': String(tab === v), 'aria-selected': String(tab === v), onclick: () => { window.__actRepTab = v; re(); } }, l)));
   const bar = h('div', { class: 'pl-bar act-bar acr-bar' }, seg, h('span', { class: 'grow' }),
     h('select', { class: 'input', 'aria-label': 'Period', onchange: e => { AC.period = e.target.value; re(); } }, ...PERIODS.map(([v, l]) => h('option', { value: v, selected: v === AC.period }, l))),
     h('select', { class: 'input', 'aria-label': 'Type', onchange: e => { AC.cat = e.target.value; re(); } }, h('option', { value: '' }, 'All types'), ...cats.map(c => h('option', { value: c, selected: c === AC.cat }, c))),
@@ -23623,9 +23640,9 @@ window.bdSearch = (() => {
     SET('people', 'people', '➕', 'Add a user', 'People & access', 'new user account create login invite', 'Add');
     SET('people', 'roles', '🛡', 'Roles & rights', 'People & access › Roles', 'roles permissions rights access admin key rights pages groups', 'Roles');
     SET('people', 'passcodes', '🔑', 'Passcode reset requests', 'People & access › Passcodes', 'reset password forgot passcode requests', 'Reset requests');
-    SET('people', 'signins', '🧾', 'Sign-in log', 'People & access › Sign-ins', 'login history failed sign-ins ip attempts lockout sign-in rules', 'Sign-in');
-    SET('people', 'privlog', '🔒', 'Private details log', 'People & access › Private details log', 'who saw phone whatsapp dob private access log', 'Private details log');
-    SET('signins', null, '🧾', 'Sign-in log', 'Sign-in log', 'login history failed sign-ins ip attempts');
+    SET('people', 'signins', '🧾', 'Access log · Sign-ins', 'People & access › Access log', 'login history failed sign-ins ip attempts lockout sign-in rules access log', 'Sign-ins');
+    SET('people', 'privlog', '🔒', 'Access log · Private details', 'People & access › Access log', 'who saw phone whatsapp dob private access log', 'Private details');
+    SET('signins', null, '🧾', 'Access log', 'Access log', 'login history failed sign-ins ip attempts');
     SET('fields', 'choices', '🧩', 'Employee fields & drop-downs', 'Fields › Employee fields', 'columns choices dropdown list values options status designation client sub client');
     SET('fields', 'att', '🗓', 'Attendance fields', 'Fields › Attendance fields', 'attendance columns leave types codes tracker fields');
     SET('fields', 'priv', '🔒', 'Private details fields', 'Fields › Private details', 'phone whatsapp dob encrypted private fields who can see number requests approve', 'Private details');
@@ -23732,6 +23749,12 @@ window.bdSearch = (() => {
 /* v3.96.0: "What's new" once per person after each update (remembered in the database); again from More or the bell */
 window.bdWhatsNew = (() => {
   const NOTES = [
+    { v: '3.167.0', d: '2026-12-25', items: [
+      ['🧾','One Access log','People & access › Sign-in log and Private details log are now one Access log with a Sign-ins | Private details switch. Admin sign-ins show once a day per person (e.g. “Signed in 3 times”), so real views and downloads stand out. The Add user button no longer shows on the log.','new'],
+      ['⭐','Activities moved into Reports','Reports › Activities now has List, Overview and People. The separate Activities page is gone from the menu (it stays for anyone who can open Activities but not Reports).','new'],
+      ['📋','Planner report moved into Reports','Reports › Planner shows the planner report. Planner keeps My tasks, Created by me, Team and All tasks.','new'],
+      ['📈','Trends sits with the other reports','Trends is now in the Reports list instead of on its own line.','new'],
+      ['🧹','No repeated pages','Action center no longer shows a second time under Settings, and Fill in bulk opens only from Settings › Import & bulk edit.','removed']] },
     { v: '3.166.1', d: '2026-12-25', items: [['🗺','Floor plan is now Floor map','The page is called Floor map in the menu, page title, access settings and exports. A floor you never renamed shows as Floor map.','new'],['🎭','Pseudo names work on the floor plan','Pseudo names now shows each person\'s pseudo name on the desks, in the To seat list, in desk tooltips and in the desk editor. Before, the floor plan could not read the Pseudo Name column, so it kept showing real names.','fix']] },
     { v: '3.166.0', d: '2026-12-25', items: [['🗺','A cleaner floor plan','One slim bar with the floor name, 2D/3D, search, ⚙ Filter (status, client, sub client, work from home), Names / Pseudo names, Undo and Export. Zoom sits in the map’s corner, “To seat” lists only people without a desk (Fill open seats and Team leads only are under ⋯), and Desk changes is one row that opens the list.','new'],['✂️','Removed from the floor plan','Employees by desk, Desks by sub client, Expected counts, Counts check, and the Desk list and Counts check menu items.','removed']] },
     { v: '3.165.0', d: '2026-12-25', items: [['📱','iOS look everywhere','Every Settings page now uses iOS grouped lists (big title, grey section headings, white rounded boxes). Settings › Fields shows one tidy row per field, grouped by section; tap a row to change it. The Backup report calendar has thin grey lines instead of the heavy black grid, and the Attendance, Agenda, History, Action center and Floor plan toolbars use iOS buttons and fields.','new']] },
@@ -26034,8 +26057,8 @@ html body #pageSummary .ovl-rz { position:absolute !important; right:3px !import
       if (seat) { const k = host && !host.hidden ? kidsFrom('#psnPageHost .psn-tabs > button', !!seat.on) : []; if (host) host.classList.add('tt-moved-seg'); seat.kids = k.length > 1 ? k : [{ label: 'Seat roster' }, { label: 'History' }]; } }
     if (v === 'reports' && window.ATT && ATT.narMode) { const it = gs.flat().find(i => /^attendance$/i.test(String(i.label).trim())); if (it) { const m = ATT.narMode(), go = k => () => { ATT.narMode(k); if (!it.on && it.go) it.go(); };
       it.kids = [{ label: 'Team', on: !!it.on && m === 'team', go: go('team') }, { label: 'Person', on: !!it.on && m === 'person', go: go('person') }]; } }
-    if (v === 'reports') { const it = gs.flat().find(i => /^activities$/i.test(String(i.label).trim())); if (it) { const m = window.__actRepTab === 'people' ? 'people' : 'overview', go = k => () => { window.__actRepTab = k; if (!it.on && it.go) it.go(); else { const ex = document.getElementById('extReport'); if (ex && window.renderActivityReport) renderActivityReport(ex); } };
-      it.kids = [{ label: 'Overview', on: !!it.on && m === 'overview', go: go('overview') }, { label: 'People', on: !!it.on && m === 'people', go: go('people') }]; } }   /* v3.157.0 */
+    if (v === 'reports') { const it = gs.flat().find(i => /^activities$/i.test(String(i.label).trim())); if (it) { const m = window.__actRepTab === 'people' ? 'people' : window.__actRepTab === 'overview' ? 'overview' : 'list', go = k => () => { window.__actRepTab = k; if (!it.on && it.go) it.go(); else { const ex = document.getElementById('extReport'); if (ex && window.renderActivityReport) renderActivityReport(ex); } };
+      it.kids = [{ label: 'List', on: !!it.on && m === 'list', go: go('list') }, { label: 'Overview', on: !!it.on && m === 'overview', go: go('overview') }, { label: 'People', on: !!it.on && m === 'people', go: go('people') }]; } }   /* v3.157.0, v3.167.0: List */
     if (v === 'reports') { const it = gs.flat().find(i => /^backups$/i.test(String(i.label).trim())); if (it) {   /* v3.159.0: Reports › Backups › Seat grid / History / Revenue */
       const bs = [...document.querySelectorAll('#bkReportsHost .bkr-views > button')], on = !!it.on;
       const want = l => () => { window.__bkRepWant = l; if (!it.on && it.go) { it.go(); setTimeout(() => { const b = [...document.querySelectorAll('#bkReportsHost .bkr-views > button')].find(x => x.textContent.trim() === l); if (b && b.getAttribute('aria-selected') !== 'true') b.click(); }, 150); } else { const b = [...document.querySelectorAll('#bkReportsHost .bkr-views > button')].find(x => x.textContent.trim() === l); if (b) b.click(); } };
@@ -26045,7 +26068,7 @@ html body #pageSummary .ovl-rz { position:absolute !important; right:3px !import
   /* v3.124.2: Settings: its sections (the left list) and each section's own tabs */
   const SETK = {   /* module id -> its tab names (filled in from the page on each visit) */
     fields: () => [{ label: 'Employee fields' }, { label: 'Attendance fields' }, ...(window.PERM && PERM.isSuper() && PERM.online() ? [{ label: '🔒 Private details' }] : []), { label: 'Mandatory fields' }, { label: 'New employee defaults' }, { label: 'Leave backups' }],
-    people: () => [{ label: 'People' }, { label: 'Roles' }, { label: 'Passcodes' }, { label: 'Sign-in log' }, ...(window.PERM && PERM.isOwner() ? [{ label: 'Private details log' }] : [])] };
+    people: () => [{ label: 'People' }, { label: 'Roles' }, { label: 'Passcodes' }, { label: 'Access log' }] };
   const kidsOf = id => { const k = SETK[id]; return typeof k === 'function' ? k() : k; };
   const setHost = () => document.getElementById('pageSettings');
   const setTabsEl = () => { const p = setHost() && setHost().querySelector('.set-main > .set-pane'); if (!p) return null; return p.querySelector(':scope > .pl-seg.set-subtabs') || p.querySelector('.ppl-tabs[aria-label="People & access"]'); };
@@ -26060,7 +26083,7 @@ html body #pageSummary .ovl-rz { position:absolute !important; right:3px !import
     const out = [M.map(m => ({ label: m.name, id: m.id, on: here && m.name === curName, kids: (kidsOf(m.id) && kidsOf(m.id).length > 1) ? kidsOf(m.id).map(k => ({ ...k, on: here && m.name === curName && !!k.on })) : null }))];
     /* v3.130.0: Action center, under Settings */
     const acTab = document.querySelector('.sidebar nav.tabs .tab[data-view="actions"]');
-    if (acTab && !acTab.hidden) { const acHere = typeof state !== 'undefined' && state.view === 'actions'; const ks = window.tdSections ? (tdSections('actions') || []).flat() : [];
+    if (false && acTab && !acTab.hidden) { const acHere = typeof state !== 'undefined' && state.view === 'actions'; const ks = window.tdSections ? (tdSections('actions') || []).flat() : [];
       const n = (acTab.querySelector('.tabn') && !acTab.querySelector('.tabn').hidden) ? acTab.querySelector('.tabn').textContent.trim() : '';
       out.push([{ label: 'Action center', on: acHere, badge: n, kids: ks.length > 1 ? ks.map(k => ({ label: String(k.label).trim(), on: acHere && !!k.on, badge: k.badge || '' })) : null }]); }
     return out;
@@ -26071,7 +26094,7 @@ html body #pageSummary .ovl-rz { position:absolute !important; right:3px !import
     let n = 0; const step = () => { const t = setTabsEl(), b = t ? [...t.querySelectorAll('button')].find(x => norm(x.textContent) === norm(kid)) : null; if (!b) { if (++n < 40) setTimeout(step, 80); return; } if (!(b.getAttribute('aria-pressed') === 'true' || b.classList.contains('on'))) b.click(); };
     setTimeout(step, 60);
   }
-  const DEF = { planner: [[{ label: 'My tasks' }, { label: 'Created by me' }, { label: 'Team' }, { label: 'All tasks' }, { label: 'Report' }]], attendance: [[{ label: 'Attendance' }, { label: 'Agenda' }, { label: 'History & upcoming' }]], backups: [[{ label: 'Seat roster', kids: [{ label: 'Seat roster' }, { label: 'History' }] }, { label: 'Backup report' }]] };
+  const DEF = { planner: [[{ label: 'My tasks' }, { label: 'Created by me' }, { label: 'Team' }, { label: 'All tasks' }]], attendance: [[{ label: 'Attendance' }, { label: 'Agenda' }, { label: 'History & upcoming' }]], backups: [[{ label: 'Seat roster', kids: [{ label: 'Seat roster' }, { label: 'History' }] }, { label: 'Backup report' }]] };
   const cache = {};
   const norm = t => String(t || '').replace(/\s+/g, ' ').replace(/\d+$/, '').trim().toLowerCase();
   const plain = gs => (gs || []).map(g => g.map(i => ({ label: String(i.label || '').trim(), on: !!i.on, badge: i.badge || '', kids: i.kids ? i.kids.map(k => ({ label: String(k.label || '').trim(), on: !!k.on })) : null })));
@@ -26080,7 +26103,7 @@ html body #pageSummary .ovl-rz { position:absolute !important; right:3px !import
   const items = v => { const gs = items0(v); if (v !== 'reports' || !(window.trAllowed && trAllowed())) return gs;
     const tOn = document.getElementById('pageReports')?.classList.contains('show-trends');
     const base = (gs || [[]]).map(g => g.map(i => ({ ...i, on: tOn ? false : i.on })));
-    return [...base, [{ label: '📈 Trends', on: !!tOn }]]; };
+    const last = base.length - 1; if (last < 0) return [[{ label: '📈 Trends', on: !!tOn }]]; return base.map((g, i) => i === last ? [...g, { label: '📈 Trends', on: !!tOn }] : g); };   /* v3.167.0: Trends sits in the Reports list */
   function showTrends(on) { const pg = document.getElementById('pageReports'); if (!pg) return;
     let host = document.getElementById('repTrendsHost'); if (!host) { host = document.createElement('div'); host.id = 'repTrendsHost'; pg.prepend(host); }
     pg.classList.toggle('show-trends', !!on); if (on && window.trShowIn) trShowIn(host); }
