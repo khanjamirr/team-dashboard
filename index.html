@@ -4079,6 +4079,42 @@ details.emp-sec.ep-flash { box-shadow:0 0 0 3px rgba(0,122,255,.25) !important; 
 
 /* v3.160.0 */
 .psh-remb { appearance:none; border:0; font-family:inherit; cursor:pointer; } .psh-remb:hover { filter:brightness(.95); text-decoration:underline; } .psh-remb i { font-style:normal; opacity:.7; }
+
+/* v3.164.0: Workbook & storage, iOS grouped lists */
+.ios-page { max-width:760px; }
+.ios-sec { margin:0 0 26px; }
+.ios-h { font-size:12.5px; font-weight:600; letter-spacing:.04em; text-transform:uppercase; color:var(--muted,#6d6d72); margin:0 0 7px 16px; } .ios-h.sm { margin:16px 0 7px 4px; }
+.ios-hrow { display:flex; align-items:flex-end; justify-content:space-between; gap:10px; } .ios-hrow .ios-h { margin-bottom:8px; } .ios-hr { font-size:12.5px; color:var(--muted,#6d6d72); margin:0 4px 6px 0; display:flex; align-items:center; gap:6px; }
+.ios-group { background:var(--surface,#fff); border-radius:12px; overflow:hidden; }
+.ios-row { all:unset; box-sizing:border-box; width:100%; display:flex; align-items:center; gap:12px; padding:11px 16px; min-height:52px; position:relative; color:var(--ink,#111); font-size:15px; }
+.ios-row + .ios-row::before { content:""; position:absolute; top:0; left:58px; right:0; height:.5px; background:rgba(60,60,67,.22); }
+.ios-row.tap { cursor:pointer; } .ios-row.tap:hover { background:rgba(0,0,0,.03); } .ios-row.tap:active { background:rgba(0,0,0,.07); } .ios-row:focus-visible { outline:2px solid #007aff; outline-offset:-2px; }
+.ios-ic { flex:none; width:30px; height:30px; border-radius:7px; background:var(--c,#8e8e93); color:#fff; display:grid; place-items:center; font-size:15px; font-weight:700; }
+.ios-tx { flex:1; min-width:0; } .ios-tx b { display:block; font-size:15px; font-weight:500; } .ios-tx small { display:block; font-size:12.5px; color:var(--muted,#8a8a8e); margin-top:1px; line-height:1.35; }
+.ios-chev { color:#c4c4c7; font-size:20px; font-weight:400; font-style:normal; line-height:1; }
+.ios-val { font-size:13.5px; color:var(--muted,#8a8a8e); text-align:right; max-width:46%; display:flex; align-items:center; gap:2px; } .ios-val.warn { color:#c46a00; font-weight:500; }
+.ios-page, .ios-page .ios-foot, .ios-page .ios-h { text-align:left; }
+html body .ios-page select.ios-sel, html body .ios-page select.ios-sel:focus { appearance:none; -webkit-appearance:none; width:auto; min-width:0; height:auto; border:0 !important; background:rgba(118,118,128,.12) !important; border-radius:8px; padding:5px 10px; font:inherit; font-size:13px; color:#007aff !important; font-weight:600; box-shadow:none !important; cursor:pointer; }
+html body .ios-page select.ios-sel.sm { font-size:12px; padding:4px 8px; }
+.ios-row + .ios-row::before { background:rgba(60,60,67,.14) !important; height:1px !important; transform:scaleY(.5); transform-origin:top; }
+.ios-foot { font-size:12.5px; color:var(--muted,#6d6d72); margin:7px 16px 0; line-height:1.45; }
+.ios-sel { appearance:none; -webkit-appearance:none; border:0; background:rgba(118,118,128,.12); border-radius:8px; padding:5px 10px; font:inherit; font-size:13px; color:#007aff; font-weight:600; cursor:pointer; } .ios-sel.sm { font-size:12px; padding:4px 8px; }
+.ios-acts { display:flex; align-items:center; gap:8px; flex:none; }
+.ios-del { all:unset; cursor:pointer; flex:none; font-size:14px; font-weight:600; color:#ff3b30; padding:6px 10px; border-radius:8px; white-space:nowrap; } .ios-del:hover { background:rgba(255,59,48,.08); } .ios-del.sure { background:#ff3b30; color:#fff; } .ios-del:disabled { opacity:.6; cursor:default; }
+.ios-veil { position:fixed; inset:0; z-index:9000; background:rgba(0,0,0,.32); display:grid; place-items:center; padding:20px; animation:iosIn .15s ease; }
+.ios-card { width:min(400px,100%); max-height:88vh; overflow:auto; background:var(--surface,#fff); border-radius:16px; padding:22px 20px 16px; box-shadow:0 20px 60px rgba(0,0,0,.25); text-align:center; }
+.ios-cic { display:inline-grid; place-items:center; width:48px; height:48px; border-radius:50%; background:#eef2ff; font-size:22px; margin-bottom:8px; }
+.ios-card h3 { margin:0 0 4px; font-size:17px; font-weight:600; } .ios-csub { margin:0 0 14px; font-size:13px; color:var(--muted,#8a8a8e); }
+.ios-card .ios-group { background:rgba(118,118,128,.08); text-align:left; } .ios-card .ios-h { text-align:left; } .ios-scroll { max-height:240px; overflow:auto; }
+.ios-form { display:flex; flex-direction:column; gap:8px; text-align:left; }
+.ios-in { box-sizing:border-box; width:100%; border:0; background:rgba(118,118,128,.12); border-radius:10px; padding:11px 12px; font:inherit; font-size:15px; color:var(--ink,#111); } .ios-in:focus { outline:2px solid #007aff; }
+.ios-pw { display:flex; gap:6px; } .ios-eye { all:unset; cursor:pointer; color:#007aff; font-size:14px; font-weight:600; padding:0 8px; }
+.ios-chk { display:flex; align-items:center; gap:8px; font-size:13.5px; margin-top:10px; text-align:left; cursor:pointer; }
+.ios-err { color:#ff3b30; font-size:13px; min-height:18px; margin:10px 0 0; text-align:left; } .ios-err:empty { min-height:0; margin:0; }
+.ios-cbtns { display:flex; gap:10px; margin-top:16px; } .ios-btn { all:unset; flex:1; text-align:center; cursor:pointer; padding:11px; border-radius:12px; font-size:15px; font-weight:600; background:rgba(118,118,128,.12); color:#007aff; } .ios-btn.pri { background:#007aff; color:#fff; } .ios-btn:disabled { opacity:.6; cursor:default; }
+@keyframes iosIn { from { opacity:0; } to { opacity:1; } }
+:root[data-theme="dark"] .ios-group, :root[data-theme="dark"] .ios-card { background:#1c1c1e; } :root[data-theme="dark"] .ios-row + .ios-row::before { background:rgba(84,84,88,.6); }
+@media (max-width:560px) { .ios-val { display:none; } .ios-acts .ios-sel.sm { display:none; } }
 </style></head>
 
 
@@ -14354,7 +14390,7 @@ async function poll() {
 }
 
 /* ============================== filtering ============================== */
-const APP = { title: "Blasters Deck", version: "3.163.0", released: "2026-12-12" };
+const APP = { title: "Blasters Deck", version: "3.164.0", released: "2026-12-12" };
 const BASE_DIMS = { status: "status_column", desig: "designation_column", client: "client_column", mode: "mode_column" };
 const STANDARD_STATUSES = ["Active", "Manager", "OJT", "Bench", "New", "Projected", "Left", "Moved"];
 const TILE_ORDER = ["Active", "Manager", "OJT", "Bench", "New", "Projected"];
@@ -20917,14 +20953,139 @@ function fbAskRestore(x, done) {
 window.fbAskRestore = fbAskRestore;
 /* v3.87.1: Workbook and Storage on one page */
 async function drawWbStorage(pane) {
-  const a = h('div', { class: 'wbs-a' }), b = h('div', { class: 'wbs-b' });
-  pane.replaceChildren(a, b);
-  const jobs = [];
-  if (PERM.isOwner()) jobs.push(drawWorkbook(a));   /* v3.95.0: backups are for the super admin only */
-  else if (PERM.isSuper()) fill(a, h('div', { class: 'set-card' }, h('h4', {}, 'Workbook & backups'), h('p', { class: 'set-hint' }, 'Downloading and restoring backups is for the super admin only.')));
-  else a.remove();
-  if (PERM.isSuper()) jobs.push(drawStorage(b)); else b.remove();
-  await Promise.all(jobs);
+  /* v3.164.0: just the essentials, iOS style: Backup & restore · Passcodes · Clean up logs (super admin only) */
+  if (!PERM.online()) { const a = h('div', { class: 'wbs-a' }), b = h('div', { class: 'wbs-b' }); pane.replaceChildren(a, b); await Promise.all([drawWorkbook(a), PERM.isSuper() ? drawStorage(b) : null]); return; }
+  if (!PERM.isOwner()) { fill(pane, h('div', { class: 'ios-group' }, h('div', { class: 'ios-row' }, h('span', { class: 'ios-ic', style: '--c:#8e8e93' }, '🔒'), h('div', { class: 'ios-tx' }, h('b', {}, 'Super admin only'), h('small', {}, 'Backups, restores, passcodes and clean-up are for the super admin.'))))); return; }
+  fill(pane, h('p', { class: 'set-hint' }, 'Loading…'));
+  let prefs = {}; try { prefs = await window.bdPrefs(null) || {}; } catch { }
+  const fmtD = t => new Date(t).toLocaleDateString('en-US', { timeZone: 'America/New_York', weekday: 'short', month: 'short', day: 'numeric' });
+  const fmtT = t => new Date(t).toLocaleString('en-US', { timeZone: 'America/New_York', weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) + ' ET';
+  const nxt = window.bdBackupNextDue ? bdBackupNextDue() : null;
+  const sec = (title, foot, ...rows) => h('section', { class: 'ios-sec' }, h('h3', { class: 'ios-h' }, title), h('div', { class: 'ios-group' }, ...rows), foot ? h('p', { class: 'ios-foot' }, foot) : null);
+  const row = (ic, c, t, sub, right, on) => h(on ? 'button' : 'div', { class: 'ios-row' + (on ? ' tap' : ''), type: on ? 'button' : null, onclick: on || null }, h('span', { class: 'ios-ic', style: '--c:' + c, 'aria-hidden': 'true' }, ic), h('div', { class: 'ios-tx' }, h('b', {}, t), sub ? h('small', {}, sub) : null), right || (on ? h('span', { class: 'ios-chev', 'aria-hidden': 'true' }, '›') : null));
+
+  /* 1) Backup & restore */
+  const dl = row('⬇', '#007aff', 'Download backup', 'One locked Excel file with everything, sign-in details included', null, () => { if (window.bdQuickBackup) bdQuickBackup('the backup'); });
+  const rs = row('↺', '#34c759', 'Restore…', 'Asks for the restore passcode, then a file or a nightly backup', null, () => startRestore());
+  const s1 = sec('Backup & restore', (prefs.last_backup_dl ? 'Last backup ' + fmtD(prefs.last_backup_dl) : 'No backup downloaded yet') + (nxt ? ' · next one downloads by itself ' + fmtT(nxt) : '') + '. Keep the file somewhere safe, off this computer.', dl, rs);
+
+  /* 2) Passcodes */
+  const who = (at, by) => at ? 'Changed ' + fmtD(at) + (by ? ' by ' + by : '') : '';
+  const bpSub = prefs.backup_pw ? (who(prefs.backup_pw_at, prefs.backup_pw_by) || 'Set') : 'Not set yet: set one so the Friday backup can lock itself';
+  const rpSub = prefs.restore_pw ? who(prefs.restore_pw.at, prefs.restore_pw.by) : 'Still the starting passcode — change it';
+  const pb = row('🔒', '#5856d6', 'Backup password', 'Locks every downloaded backup. Excel asks for it to open the file.', h('span', { class: 'ios-val' + (prefs.backup_pw ? '' : ' warn') }, bpSub, h('i', { class: 'ios-chev' }, ' ›')), () => changePass('backup'));
+  const pr = row('🔑', '#ff9500', 'Restore passcode', 'Must be typed before a backup can be restored.', h('span', { class: 'ios-val' + (prefs.restore_pw ? '' : ' warn') }, rpSub, h('i', { class: 'ios-chev' }, ' ›')), () => changePass('restore'));
+  const s2 = sec('Passcodes', 'Kept on your account only, never in the dashboard file. The current one is needed to change either. The restore passcode is saved scrambled. Changing the backup password doesn’t change files already downloaded: they still open with the password they were locked with.', pb, pr);
+
+  /* 3) Clean up logs */
+  const s3 = h('section', { class: 'ios-sec' }, h('h3', { class: 'ios-h' }, 'Clean up logs'), h('div', { class: 'ios-group' }, h('div', { class: 'ios-row' }, h('span', { class: 'ios-tx' }, h('small', {}, 'Loading…')))));
+  pane.replaceChildren(h('div', { class: 'ios-page' }, s1, s2, s3));
+  drawClean(s3);
+
+  async function drawClean(host) {
+    let info = null, srv = null; try { info = await BE.storageInfo(); } catch { } try { srv = await CLOUD.admin.storage(); } catch { }
+    const age = h('select', { class: 'ios-sel', 'aria-label': 'Which entries to delete' }, ...AGE_OPTS.map(([v, t]) => h('option', { value: String(v), selected: v === 30 }, t)));
+    const ageTxt = () => age.value === '0' ? 'everything' : age.options[age.selectedIndex].text;
+    const del = (label, fn) => { const b = h('button', { type: 'button', class: 'ios-del' }, 'Delete'); let armed = 0;
+      b.onclick = async () => { if (!armed) { armed = setTimeout(() => { armed = 0; b.textContent = 'Delete'; b.classList.remove('sure'); }, 4000); b.textContent = 'Delete ' + ageTxt() + '?'; b.classList.add('sure'); return; }
+        clearTimeout(armed); armed = 0; b.disabled = true; b.textContent = 'Deleting…'; try { await fn(+age.value); } catch (e) { toast(e.message || String(e), true); } drawClean(host); };
+      return b; };
+    const rows = [];
+    { const keep = h('select', { class: 'ios-sel sm', 'aria-label': 'Keep new activity for', title: 'How long new activity is kept' }, ...KEEP_OPTS.map(([v, t]) => h('option', { value: String(v), selected: String(v) === String((window.TD_SETTINGS || {}).activity_keep_days ?? 0) }, 'Keep: ' + t)));
+      keep.onchange = async () => { const v = keep.value === 'forever' ? 'forever' : +keep.value; try { await window.saveTeamSetting('activity_keep_days', v); toast(v === 0 ? 'New activity is no longer recorded.' : 'Activity is kept for ' + KEEP_OPTS.find(o => String(o[0]) === String(v))[1].toLowerCase() + '.'); } catch (e) { toast(e.message, true); } };
+      rows.push(row('📝', '#007aff', 'Activity log', info ? (info.actEntries ? info.actEntries.toLocaleString() + ' entries' + (info.actOldest ? ' · oldest ' + new Date(info.actOldest).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : '') : 'Empty') : '', h('span', { class: 'ios-acts' }, keep, del('Activity log', async d => { if (window.ATT && ATT.dirty()) throw new Error('Save your attendance changes first.'); const r = await BE.purgeActivity(d); toast(r.removed ? 'Deleted ' + r.removed.toLocaleString() + ' activity entries.' : 'Nothing that old to delete.'); })))); }
+    const KN = { logs: ['🔐', '#5856d6', 'Sign-in & save logs', ''], backups: ['🗂', '#34c759', 'Old nightly backups', ' · the last 7 days always stay'], requests: ['✉️', '#ff9500', 'Answered requests', ' · pending ones are never deleted'] };
+    for (const k of ['logs', 'backups', 'requests']) { const t = ((srv && srv.tables) || []).filter(x => x.kind === k); if (!t.length) continue;
+      const n = t.reduce((a, x) => a + (+x.rows || 0), 0), by = t.reduce((a, x) => a + (+x.bytes || 0), 0);
+      rows.push(row(KN[k][0], KN[k][1], KN[k][2], n.toLocaleString() + ' rows · ' + mb(by) + KN[k][3], del(KN[k][2], async d => { const r = await CLOUD.admin.cleanup(d, [k]), m = (r.tables || []).reduce((a, x) => a + (+x.deleted || 0), 0); toast(m ? 'Deleted ' + m.toLocaleString() + ' old record' + (m === 1 ? '' : 's') + '.' : 'Nothing that old to delete.'); }))); }
+    const used = srv ? (+srv.db_bytes || 0) + (+srv.files_bytes || 0) : 0;
+    host.replaceChildren(h('div', { class: 'ios-hrow' }, h('h3', { class: 'ios-h' }, 'Clean up logs'), h('span', { class: 'ios-hr' }, 'Delete entries ', age)),
+      h('div', { class: 'ios-group' }, ...rows),
+      h('p', { class: 'ios-foot' }, (srv ? 'Database: ' + mb(used) + ' of 500 MB used. ' : '') + 'Employees, attendance, users and settings are never touched. Each Delete asks once more.'));
+  }
+
+  /* passcodes: the restore passcode is saved as a salted one-way code (PBKDF2) on the super admin's account */
+  async function scramble(pass, salt) { salt = salt || btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8Array(16)))); const k = await crypto.subtle.importKey('raw', new TextEncoder().encode(pass), 'PBKDF2', false, ['deriveBits']);
+    const bits = await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: Uint8Array.from(atob(salt), c => c.charCodeAt(0)), iterations: 150000 }, k, 256); return { salt, hash: btoa(String.fromCharCode(...new Uint8Array(bits))) }; }
+  const START = CLOUD.admin.DEFAULT_CODE || 'Ims$$123#';
+  async function restoreOk(v) { const r = prefs.restore_pw; if (!r || !r.hash) return v === START; const x = await scramble(v, r.salt); return x.hash === r.hash; }
+  function changePass(kind) {
+    const other = kind === 'backup' ? 'restore passcode' : 'backup password', label = kind === 'backup' ? 'backup password' : 'restore passcode';
+    const needCur = kind === 'backup' ? !!prefs.backup_pw : true;
+    const inp = ph => h('input', { class: 'ios-in', type: 'password', autocomplete: 'new-password', placeholder: ph });
+    const cur = inp(kind === 'restore' && !prefs.restore_pw ? 'The starting passcode' : 'Current ' + label), n1 = inp('New ' + label + ' (8+ characters)'), n2 = inp('New ' + label + ' again');
+    const both = h('input', { type: 'checkbox' }), show = h('input', { type: 'checkbox', onchange: () => [cur, n1, n2].forEach(x => { x.type = show.checked ? 'text' : 'password'; }) });
+    const err = h('p', { class: 'ios-err', role: 'alert' });
+    const go = h('button', { type: 'button', class: 'ios-btn pri' }, 'Change'), no = h('button', { type: 'button', class: 'ios-btn' }, 'Cancel');
+    const d = iosCard(kind === 'backup' ? '🔒' : '🔑', 'Change the ' + label, kind === 'backup' ? 'Every new backup file will be locked with it.' : 'It will be needed before any restore.',
+      h('div', { class: 'ios-form' }, needCur ? cur : null, n1, n2), h('label', { class: 'ios-chk' }, both, ' Use it as the ' + other + ' too'), h('label', { class: 'ios-chk' }, show, ' Show passcodes'), err, [no, go]);
+    no.onclick = () => d.close();
+    const submit = async () => { err.textContent = '';
+      if (n1.value.length < 8) { err.textContent = 'The new one needs at least 8 characters.'; n1.focus(); return; }
+      if (n1.value !== n2.value) { err.textContent = 'The two new ones don’t match.'; n2.focus(); return; }
+      go.disabled = true; go.textContent = 'Checking…';
+      try {
+        const okCur = !needCur ? true : kind === 'backup' ? cur.value === prefs.backup_pw : await restoreOk(cur.value);
+        if (!okCur) { await new Promise(r => setTimeout(r, 600)); throw new Error('The current ' + label + ' isn’t right.'); }
+        if (needCur && cur.value === n1.value) throw new Error('The new one must be different from the current one.');
+        const me = BE.userName(), at = new Date().toISOString(), patch = {};
+        if (kind === 'backup' || both.checked) Object.assign(patch, { backup_pw: n1.value, backup_pw_at: at, backup_pw_by: me });
+        if (kind === 'restore' || both.checked) patch.restore_pw = { ...(await scramble(n1.value)), at, by: me };
+        prefs = await window.bdPrefs(patch) || prefs;
+        try { logActivity('backup-passcode-changed', '', '', { note: 'Backup passcode changed: ' + [patch.backup_pw ? 'backup password' : '', patch.restore_pw ? 'restore passcode' : ''].filter(Boolean).join(' and ') }); } catch { }
+        d.close(); toast((both.checked ? 'Both passcodes' : 'The ' + label) + ' changed.'); drawWbStorage(pane);
+      } catch (e) { err.textContent = e.message || String(e); go.disabled = false; go.textContent = 'Change'; } };
+    go.onclick = submit; [cur, n1, n2].forEach(x => x.addEventListener('keydown', e => { if (e.key === 'Enter') submit(); }));
+    setTimeout(() => (needCur ? cur : n1).focus(), 60);
+  }
+  /* restore: the passcode first (5 wrong tries lock it for 30 s), then a file or a nightly backup */
+  function startRestore() {
+    if (window.ATT && ATT.dirty()) { toast('Save your attendance changes first.', true); return; }
+    const until = window.__tdRsLock || 0; if (until > Date.now()) { toast('Too many wrong tries. Wait ' + Math.ceil((until - Date.now()) / 1000) + ' s.', true); return; }
+    const inp = h('input', { class: 'ios-in', type: 'password', autocomplete: 'off', placeholder: 'Restore passcode' }), eye = h('button', { type: 'button', class: 'ios-eye', onclick: () => { inp.type = inp.type === 'password' ? 'text' : 'password'; eye.textContent = inp.type === 'password' ? 'Show' : 'Hide'; } }, 'Show');
+    const err = h('p', { class: 'ios-err', role: 'alert' }), go = h('button', { type: 'button', class: 'ios-btn pri' }, 'Continue'), no = h('button', { type: 'button', class: 'ios-btn' }, 'Cancel');
+    const d = iosCard('🔑', 'Restore a backup', 'Type the restore passcode to continue.', h('div', { class: 'ios-pw' }, inp, eye), err, [no, go]);
+    no.onclick = () => d.close();
+    const submit = async () => { go.disabled = true; go.textContent = 'Checking…';
+      const ok = await restoreOk(inp.value);
+      if (!ok) { await new Promise(r => setTimeout(r, 600)); window.__tdRsBad = (window.__tdRsBad || 0) + 1;
+        if (window.__tdRsBad >= 5) { window.__tdRsBad = 0; window.__tdRsLock = Date.now() + 30000; d.close(); toast('Too many wrong tries. Restore is locked for 30 seconds.', true); return; }
+        err.textContent = 'That passcode isn’t right.'; go.disabled = false; go.textContent = 'Continue'; inp.select(); return; }
+      window.__tdRsBad = 0; d.close(); pickSource(); };
+    go.onclick = submit; inp.addEventListener('keydown', e => { if (e.key === 'Enter') submit(); }); setTimeout(() => inp.focus(), 60);
+  }
+  async function pickSource() {
+    const list = h('div', { class: 'ios-group ios-scroll' }, h('div', { class: 'ios-row' }, h('div', { class: 'ios-tx' }, h('small', {}, 'Loading the nightly backups…'))));
+    const no = h('button', { type: 'button', class: 'ios-btn' }, 'Cancel');
+    const fileRow = h('button', { type: 'button', class: 'ios-row tap' }, h('span', { class: 'ios-ic', style: '--c:#007aff' }, '📄'), h('div', { class: 'ios-tx' }, h('b', {}, 'A file on this computer'), h('small', {}, 'A backup you downloaded (.xlsx). A locked file asks for its password.')), h('span', { class: 'ios-chev' }, '›'));
+    const d = iosCard('↺', 'What should be restored?', 'Nothing changes until you confirm on the next step.', h('div', { class: 'ios-group' }, fileRow), h('h4', { class: 'ios-h sm' }, 'Or a nightly backup'), list, [no]);
+    no.onclick = () => d.close();
+    fileRow.onclick = async () => { d.close(); try { const f = await pickXlsx(); if (!f) return; const u8 = await FULLBK.open(f); if (!u8) return; await applyBytes(u8, f.name); } catch (e) { toast('Could not restore: ' + (e.message || e), true); } };
+    let items = []; try { items = ((await CLOUD._rpc('td_auto_backups_list', { p_token: CLOUD.token() })) || {}).items || []; } catch { }
+    list.replaceChildren(...(items.length ? items.slice(0, 30).map(it => { const b = h('button', { type: 'button', class: 'ios-row tap' }, h('div', { class: 'ios-tx' }, h('b', {}, fmtT(it.at)), h('small', {}, (it.kind === 'manual' ? 'Made by ' + (it.by || 'you') : 'Nightly') + (it.counts ? ' · ' + it.counts.users + ' users' : ''))), h('span', { class: 'ios-chev' }, '›'));
+      b.onclick = async () => { d.close(); try { const bk = await CLOUD._rpc('td_auto_backup_get', { p_token: CLOUD.token(), p_id: it.id }), wb = (bk.workbooks || [])[0]; if (!wb) throw new Error('That backup has no workbook.');
+        let u8 = await CLOUD.admin.unsealData(wb.data); u8 = await fbAddEverything(u8, { ex: bk.data, hashes: true }); await applyBytes(u8, String(wb.name || 'Blasters Deck.xlsx')); } catch (e) { toast('Could not restore: ' + (e.message || e), true); } };
+      return b; }) : [h('div', { class: 'ios-row' }, h('div', { class: 'ios-tx' }, h('small', {}, 'No nightly backups on the server.')))]));
+  }
+  async function applyBytes(u8, name) {
+    const extra = await FULLBK.read(u8); if (extra) u8 = await FULLBK.strip(u8);
+    await CLOUD.admin.replace(new File([u8], name, { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }));
+    try { logActivity('backup-restored', '', '', { note: 'Backup restored from ' + name }); } catch { }
+    if (!extra) { toast('Workbook restored. Today’s backup keeps the previous version.'); drawWbStorage(pane); return; }
+    fbAskRestore(extra, () => drawWbStorage(pane));
+  }
+}
+window.drawWbStorage = drawWbStorage;
+/* v3.164.0: a centred iOS card for passcodes and choices: icon, title, one line, content, buttons. Enter submits (in the inputs), Escape cancels. */
+function iosCard(icon, title, sub, ...rest) {
+  const btns = Array.isArray(rest[rest.length - 1]) ? rest.pop() : [];
+  const veil = h('div', { class: 'ios-veil', role: 'dialog', 'aria-modal': 'true', 'aria-label': title });
+  const card = h('div', { class: 'ios-card' }, h('span', { class: 'ios-cic', 'aria-hidden': 'true' }, icon), h('h3', {}, title), sub ? h('p', { class: 'ios-csub' }, sub) : null, ...rest.filter(Boolean), btns.length ? h('div', { class: 'ios-cbtns' }, ...btns) : null);
+  veil.append(card); document.body.append(veil); document.body.classList.add('td-modal');
+  const close = () => { veil.remove(); document.removeEventListener('keydown', esc, true); if (!document.querySelector('.ios-veil')) document.body.classList.remove('td-modal'); };
+  const esc = e => { if (e.key === 'Escape') { e.stopPropagation(); close(); } };
+  document.addEventListener('keydown', esc, true); veil.addEventListener('mousedown', e => { if (e.target === veil) close(); });
+  return { close, el: card };
 }
 /* ----- Workbook & backups ----- */
 async function drawWorkbook(pane) {
@@ -23082,6 +23243,8 @@ window.TDCARD = (() => {
       try { prefs = await rpc({ backup_pw: v }); } catch (e) { toast('Could not save: ' + e.message, true); ok.disabled = false; return; } d.close(); then(v); };
     setTimeout(() => inp.focus(), 50);
   }
+  window.bdQuickBackup = label => quickDl(label || 'the backup');   /* v3.164.0: Download backup on Workbook & storage */
+  window.bdPrefs = async (patch) => { prefs = await rpc(patch == null ? null : patch); return prefs; };
   const quickDl = (label, p) => { const pw = fixedPw(p || prefs); const run = v => downloadWorkbook(state.file || 'Blasters Deck.xlsx', () => CLOUD.admin.download(), label, { quick: true, password: v }); if (pw) run(pw); else askPw(run); };
   async function check() {
     if (shown || busy || typeof CLOUD === 'undefined' || !CLOUD.token || !CLOUD.token() || !window.PERM || !PERM.online() || !PERM.isOwner() || typeof state === 'undefined' || !state.schema) return;
@@ -23431,6 +23594,7 @@ window.bdSearch = (() => {
 /* v3.96.0: "What's new" once per person after each update (remembered in the database); again from More or the bell */
 window.bdWhatsNew = (() => {
   const NOTES = [
+    { v: '3.164.0', d: '2026-12-25', items: [['🗄','Workbook & storage: just the essentials','The page now has three short iOS-style lists: Backup & restore (Download backup · Restore…), Passcodes (backup password and a new restore passcode, each with Change) and Clean up logs (activity log, sign-in & save logs, old nightly backups, answered requests, each with Delete). Restore asks for the restore passcode first, then a file or one of the nightly backups.','new'],['🧹','Removed from Workbook & storage','The file name and version boxes, saves and sign-ins history, the long nightly list and the reminder buttons.','removed']] },
     { v: '3.163.0', d: '2026-12-25', items: [['🛟','Automatic backup every Friday','The full backup now downloads by itself every Friday at 12 pm ET, locked with your backup password, while the super admin has the deck open (or as soon as it is next opened). The daily morning download is turned off. Change it in Backup reminder settings.','new']] },
     { v: '3.162.0', d: '2026-12-24', items: [['🚪','Left Date passed → Status Left','In People, anyone whose Left Date has arrived gets Status = Left automatically at 5 pm Eastern on that day, saved to the database and written in the change log. People already marked Moved, Absconded or Terminated are left as they are.','new']] },
     { v: '3.161.0', d: '2026-12-24', items: [['📈','Cover rate moved to Reports','The cover rate (how many leave days were covered by a backup, with the last cycles) is now Reports › Backups › Cover rate. The Backup report calendar shows just the calendar.','new'],['🧩','A simpler backup box','First pick Full day or Half day. For a full day: Yes, covered · No backup · Team cover. For a half day: one row for the morning and one for the afternoon, each with Worked · Covered · Team cover · No backup. “Who covered?” only shows when someone did cover.','new']] },
