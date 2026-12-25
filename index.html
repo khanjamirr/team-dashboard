@@ -14354,7 +14354,7 @@ async function poll() {
 }
 
 /* ============================== filtering ============================== */
-const APP = { title: "Blasters Deck", version: "3.162.1", released: "2026-12-12" };
+const APP = { title: "Blasters Deck", version: "3.163.0", released: "2026-12-12" };
 const BASE_DIMS = { status: "status_column", desig: "designation_column", client: "client_column", mode: "mode_column" };
 const STANDARD_STATUSES = ["Active", "Manager", "OJT", "Bench", "New", "Projected", "Left", "Moved"];
 const TILE_ORDER = ["Active", "Manager", "OJT", "Bench", "New", "Projected"];
@@ -23018,7 +23018,7 @@ window.TDCARD = (() => {
   let shown = false, busy = false, prefs = null;
   const DOWS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
   const EVERY = [[1, 'Every day'], [3, 'Every 3 days'], [7, 'Every week'], [14, 'Every 2 weeks'], [30, 'Every month']];
-  const cfgOf = p => ({ every: +(p && p.backup_every) || 7, dow: p && p.backup_dow !== undefined && p.backup_dow !== null && p.backup_dow !== '' ? +p.backup_dow : 1, at: (p && /^\d\d:\d\d$/.test(p.backup_at || '') ? p.backup_at : '10:00') });
+  const cfgOf = p => ({ every: +(p && p.backup_every) || 7, dow: p && p.backup_dow !== undefined && p.backup_dow !== null && p.backup_dow !== '' ? +p.backup_dow : 5, at: (p && /^\d\d:\d\d$/.test(p.backup_at || '') ? p.backup_at : '12:00') });   /* v3.163.0: every Friday at 12 pm ET by default */
   /* the next moment the reminder is due: N days after the last download, then the chosen weekday (for weekly and longer), at the chosen time, Eastern */
   const nextDue = (p) => {
     const c = cfgOf(p), last = p && p.last_backup_dl ? Date.parse(p.last_backup_dl) : null;
@@ -23026,6 +23026,9 @@ window.TDCARD = (() => {
     const q = tzParts(Math.max(base, last == null ? Date.now() : base)); let y = q.y, m = q.m, d = q.d;
     const [hh, mm] = c.at.split(':').map(Number);
     if (last == null) return Date.now();
+    if (c.every === 7) {   /* v3.163.0: weekly = the first chosen weekday and time (ET) after the last download, e.g. every Friday 12 pm */
+      const L = tzParts(last); let dd = L.d + ((c.dow - new Date(Date.UTC(L.y, L.m, L.d)).getUTCDay() + 7) % 7), t7 = tzFromWall(L.y, L.m, dd, hh, mm);
+      if (t7 <= last) t7 = tzFromWall(L.y, L.m, dd + 7, hh, mm); return t7; }
     if (c.every >= 7) { const wd = new Date(Date.UTC(y, m, d)).getUTCDay(); d += (c.dow - wd + 7) % 7; }
     let t = tzFromWall(y, m, d, hh, mm); if (t < base - 864e5) t += 7 * 864e5;
     return t;
@@ -23059,11 +23062,11 @@ window.TDCARD = (() => {
       if (pwIn.value && pwIn.value.length < 8) { err.textContent = 'The backup password needs at least 8 characters.'; save.disabled = false; pwIn.focus(); return; }
       try { prefs = await rpc({ backup_every: +every.value, backup_dow: +dow.value, backup_at: at.value || '10:00', backup_snooze: null, auto_dl: { on: adOn.checked, from: adFrom.value || '05:00', to: adTo.value || '12:00' }, ...(pwIn.value.length >= 8 || !pwIn.value ? { backup_pw: pwIn.value || null } : {}) }); d.close(); toast('Backup reminder saved. It pops up here and on your phone.'); shown = false; }
       catch (e) { err.textContent = e.message; save.disabled = false; } } }, 'Save');
-    const d = pdlg('Backup reminder', h('div', {}, h('p', { class: 'set-hint', style: 'margin:0 0 12px' }, 'When should the dashboard remind you to download a backup? The clock starts again each time you download one. Times are US Eastern (ET).'),
+    const d = pdlg('Backup reminder', h('div', {}, h('p', { class: 'set-hint', style: 'margin:0 0 12px' }, 'When should the backup download by itself? With a backup password set, it downloads automatically at that time while you have the deck open (or as soon as you next open it); without one, you get a reminder instead. Times are US Eastern (ET).'),
       h('div', { class: 'bkr-grid' }, h('label', {}, 'How often', every), dowL, h('label', {}, 'At (ET)', at)), nx, adBox, pwBox), [err, h('button', { class: 'btn', type: 'button', onclick: () => d.close() }, 'Cancel'), save]);
   };
   const rpc = prefs => CLOUD._rpc('td_my_prefs', { p_token: CLOUD.token(), p_prefs: prefs });
-  function autoCfg(p) { const a = (p && p.auto_dl) || {}, okT = v => /^\d\d:\d\d$/.test(v || ''); return { on: a.on !== false, from: okT(a.from) ? a.from : '05:00', to: okT(a.to) ? a.to : '12:00' }; }   /* v3.111.0: on unless turned off */
+  function autoCfg(p) { const a = (p && p.auto_dl) || {}, okT = v => /^\d\d:\d\d$/.test(v || ''); return { on: a.on === true, from: okT(a.from) ? a.from : '05:00', to: okT(a.to) ? a.to : '12:00' }; }   /* v3.111.0: on unless turned off */
   const daysAgo = t => Math.floor((Date.now() - Date.parse(t)) / 864e5);
   /* v3.116.0: one fixed password for every daily / reminder backup, kept on the super admin's account (never in this file) */
   const fixedPw = p => p && typeof p.backup_pw === 'string' && p.backup_pw.length >= 8 ? p.backup_pw : '';
@@ -23084,6 +23087,8 @@ window.TDCARD = (() => {
     if (shown || busy || typeof CLOUD === 'undefined' || !CLOUD.token || !CLOUD.token() || !window.PERM || !PERM.online() || !PERM.isOwner() || typeof state === 'undefined' || !state.schema) return;
     if (document.querySelector('.pdlg-veil, #pcDialog, .drawer, .tdc-veil, .a2hs')) return;
     busy = true; let p; try { p = await rpc(null); } catch { busy = false; return; } busy = false; prefs = p;
+    /* v3.163.0: once: switch to an automatic backup every Friday at 12 pm ET (the morning download is turned off; both can be changed in Backup reminder settings) */
+    if (!p.backup_fri_v1) { const ch = { backup_every: 7, backup_dow: 5, backup_at: '12:00', backup_fri_v1: true, auto_dl: { ...autoCfg(p), on: false } }; try { p = prefs = await rpc(ch); } catch { p = prefs = { ...p, ...ch }; } }
     { const a = autoCfg(p), now = new Date(), hm = String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0'),
         day = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0') + '-' + String(now.getDate()).padStart(2, '0');   /* this computer's own clock */
       if (a.on && hm >= a.from && hm < a.to && p.auto_dl_last !== day) {
@@ -23093,6 +23098,9 @@ window.TDCARD = (() => {
     const last = p && p.last_backup_dl, snooze = p && p.backup_snooze;
     if (snooze && Date.parse(snooze) > Date.now()) return;
     if (last && Date.now() < nextDue(p)) return;
+    /* v3.163.0: when it is due and a backup password is set, download it by itself (once per due time, even with several tabs or devices) */
+    { const due = String(last ? nextDue(p) : 'first'); if (fixedPw(p) && p.backup_auto_last !== due) { shown = true; try { p = prefs = await rpc({ backup_auto_last: due }); } catch { shown = false; return; }
+        toast('Downloading this week’s backup (every ' + DOWS[cfgOf(p).dow] + ' at ' + cfgOf(p).at + ' ET)…'); quickDl('this week’s backup', p); setTimeout(() => { shown = false; }, 120000); return; } }
     shown = true;
     const n = last ? daysAgo(last) : null;
     const close = () => { card.classList.remove('in'); setTimeout(() => card.remove(), 300); };
@@ -23423,6 +23431,7 @@ window.bdSearch = (() => {
 /* v3.96.0: "What's new" once per person after each update (remembered in the database); again from More or the bell */
 window.bdWhatsNew = (() => {
   const NOTES = [
+    { v: '3.163.0', d: '2026-12-25', items: [['🛟','Automatic backup every Friday','The full backup now downloads by itself every Friday at 12 pm ET, locked with your backup password, while the super admin has the deck open (or as soon as it is next opened). The daily morning download is turned off. Change it in Backup reminder settings.','new']] },
     { v: '3.162.0', d: '2026-12-24', items: [['🚪','Left Date passed → Status Left','In People, anyone whose Left Date has arrived gets Status = Left automatically at 5 pm Eastern on that day, saved to the database and written in the change log. People already marked Moved, Absconded or Terminated are left as they are.','new']] },
     { v: '3.161.0', d: '2026-12-24', items: [['📈','Cover rate moved to Reports','The cover rate (how many leave days were covered by a backup, with the last cycles) is now Reports › Backups › Cover rate. The Backup report calendar shows just the calendar.','new'],['🧩','A simpler backup box','First pick Full day or Half day. For a full day: Yes, covered · No backup · Team cover. For a half day: one row for the morning and one for the afternoon, each with Worked · Covered · Team cover · No backup. “Who covered?” only shows when someone did cover.','new']] },
     { v: '3.160.1', d: '2026-12-24', items: [['🙈','No real names in the backup reports','With Names = Pseudo (the default), the Calendar, Seat grid and History show only pseudo names. Someone who had no seat on a day is left out of that day, instead of showing their real name. Switch Names to Real to see real names.','fix'],['🔀','Names switch always shown','The Pseudo / Real names switch now always shows at the top of the backup reports.','fix']] },
