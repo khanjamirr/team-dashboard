@@ -4115,6 +4115,56 @@ html body .ios-page select.ios-sel.sm { font-size:12px; padding:4px 8px; }
 @keyframes iosIn { from { opacity:0; } to { opacity:1; } }
 :root[data-theme="dark"] .ios-group, :root[data-theme="dark"] .ios-card { background:#1c1c1e; } :root[data-theme="dark"] .ios-row + .ios-row::before { background:rgba(84,84,88,.6); }
 @media (max-width:560px) { .ios-val { display:none; } .ios-acts .ios-sel.sm { display:none; } }
+
+/* ============ v3.165.0: the iOS look everywhere ============ */
+/* Settings: no big white box; each card is an iOS grouped list (grey heading above, white rounded box) */
+html[data-look="ios"][data-look] body #pageSettings .set-page { background:transparent !important; border:0 !important; box-shadow:none !important; }
+html[data-look="ios"][data-look] body #pageSettings .set-main { background:transparent !important; padding-top:4px; }
+html[data-look="ios"][data-look] body #pageSettings .set-title { font-size:28px !important; font-weight:700 !important; letter-spacing:-.02em; margin:4px 0 16px !important; color:var(--ink) !important; }
+html[data-look="ios"][data-look] body #pageSettings .set-pane { max-width:900px; }
+html[data-look="ios"][data-look] body #pageSettings .set-card.ioz { background:transparent !important; border:0 !important; padding:0 !important; box-shadow:none !important; margin:0 0 26px !important; }
+html[data-look="ios"][data-look] body #pageSettings .set-card.ioz > h4 { font-size:12.5px !important; font-weight:600 !important; letter-spacing:.04em; text-transform:uppercase; color:var(--muted,#6d6d72) !important; margin:0 0 7px 16px !important; }
+html[data-look="ios"][data-look] body #pageSettings .set-card.ioz > .ioz-in { background:var(--surface) !important; border-radius:12px; padding:13px 16px; display:flex; flex-direction:column; gap:10px; }
+html[data-look="ios"][data-look] body #pageSettings .set-card.ioz > .ioz-in > .set-hint { margin:0 !important; font-size:13px; color:var(--muted,#8a8a8e); }
+html[data-look="ios"][data-look] body #pageSettings .set-grid { gap:14px !important; }
+html[data-look="ios"][data-look] body #pageSettings .set-pane > .set-hint, html[data-look="ios"][data-look] body #pageSettings .set-pane > div > .set-hint { font-size:13px; color:var(--muted,#6d6d72); margin:0 16px 14px !important; }
+html[data-look="ios"][data-look] body #pageSettings .set-pane input.input, html[data-look="ios"][data-look] body #pageSettings .set-pane select.input, html[data-look="ios"][data-look] body #pageSettings .set-pane textarea.input { border:0 !important; background:rgba(118,118,128,.12) !important; border-radius:10px !important; box-shadow:none !important; }
+html[data-look="ios"][data-look] body #pageSettings .set-pane .seg-set { background:rgba(118,118,128,.12) !important; border:0 !important; border-radius:9px !important; padding:2px !important; }
+html[data-look="ios"][data-look] body #pageSettings .set-pane .seg-set button { border:0 !important; border-radius:7px !important; background:transparent !important; }
+html[data-look="ios"][data-look] body #pageSettings .set-pane .seg-set button[aria-pressed="true"] { background:var(--surface) !important; box-shadow:0 1px 3px rgba(0,0,0,.14) !important; color:var(--ink) !important; }
+html[data-look="ios"][data-look] body #pageSettings .req-list, html[data-look="ios"][data-look] body #pageSettings .bt-grid { background:var(--surface); border-radius:12px; padding:6px 12px; }
+html[data-look="ios"][data-look] body #pageSettings .bt-grid { padding:10px; }
+html[data-look="ios"][data-look] body #pageSettings .bt-tool { border:0 !important; background:rgba(118,118,128,.07) !important; }
+html[data-look="ios"][data-look] body #pageSettings .nd-list { border:0 !important; }
+/* Settings › Fields: one row per field, grouped by section */
+html body #pageSettings .dd-list:has(> .dd-sec) { background:transparent !important; border:0 !important; padding:0 !important; box-shadow:none !important; border-radius:0 !important; }
+html[data-look="ios"][data-look] body #pageSettings .set-card.ioz > .ioz-in { align-items:flex-start; }
+html[data-look="ios"][data-look] body #pageSettings .set-card.ioz > .ioz-in > :is(table, ul, ol, .login-wrap, .td-hist, .stg-bar, .set-grid, .req-list, textarea, .wb-list, .abk-ok, div:not(.seg-set):not(.set-actions)) { align-self:stretch; }
+.dd-sec { margin:0 0 22px; } .dd-sec[hidden] { display:none; }
+.dd-glist { background:var(--surface,#fff); border-radius:12px; overflow:hidden; }
+.dd-row.dd-ios { display:block !important; padding:0 !important; border:0 !important; margin:0 !important; background:transparent !important; position:relative; }
+.dd-row.dd-ios + .dd-row.dd-ios::before { content:""; position:absolute; top:0; left:16px; right:0; height:1px; background:rgba(60,60,67,.12); }
+.dd-sum { all:unset; box-sizing:border-box; width:100%; display:flex; align-items:center; gap:10px; padding:11px 16px; min-height:52px; cursor:pointer; }
+.dd-sum:hover { background:rgba(0,0,0,.025); } .dd-sum:focus-visible { outline:2px solid #007aff; outline-offset:-2px; }
+.dd-sn { flex:1; min-width:0; } .dd-sn b { display:block; font-size:15px; font-weight:500; color:var(--ink,#111); } .dd-sn small { display:block; font-size:12.5px; color:var(--muted,#8a8a8e); margin-top:1px; }
+.dd-sv { font-size:14px; color:var(--muted,#8a8a8e); white-space:nowrap; }
+.dd-sum .ios-chev { transition:transform .15s; } .dd-sum[aria-expanded="true"] .ios-chev { transform:rotate(90deg); }
+.dd-body { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:12px 16px; padding:4px 16px 16px; background:rgba(118,118,128,.04); } .dd-body[hidden] { display:none; }
+.dd-body .dd-l, .dd-body .dd-r { display:flex; flex-direction:column; gap:8px; min-width:0; }
+@media (max-width:700px) { .dd-body { grid-template-columns:minmax(0,1fr); } .dd-sv { display:none; } }
+:root[data-theme="dark"] .dd-glist { background:#1c1c1e; }
+/* Backup report calendar: thin grey lines, rounded box */
+html[data-look="ios"][data-look] body .bkcal-wrap { background:var(--surface,#fff); border-radius:12px; border:0; }
+html[data-look="ios"][data-look] body .bkcal-wrap .bkcal { border-collapse:separate; border-spacing:0; }
+html[data-look="ios"][data-look] body .bkcal-wrap .bkcal td, html[data-look="ios"][data-look] body .bkcal-wrap .bkcal th, html[data-look="ios"][data-look] body .bkcal-wrap .bkcal .mon, html[data-look="ios"][data-look] body .bkcal-wrap .bkcal tr.dh th { border:0 !important; border-bottom:1px solid #eeeef2 !important; }
+html[data-look="ios"][data-look] body .bkcal-wrap .bkcal td.s { border-right:1px solid #e5e5ea !important; }
+html[data-look="ios"][data-look] body .bkcal-wrap .bkcal tr.dh th { background:#f7f7fa !important; color:#6d6d72; font-weight:600; border-right:1px solid #e5e5ea !important; border-top:1px solid #e5e5ea !important; }
+html[data-look="ios"][data-look] body .bkcal-wrap .bkcal .mon { background:#f7f7fa !important; color:#3a3a3c; border-right:1px solid #e5e5ea !important; }
+html[data-look="ios"][data-look] body .bkcal-wrap .bkcal td.n { font-weight:500; }
+html[data-look="ios"][data-look] body .bkcal-wrap .bkcal td.s.unset { color:#c46a00; font-style:normal; }
+html[data-look="ios"][data-look] body .bkcal-wrap .bkcal th.out, html[data-look="ios"][data-look] body .bkcal-wrap .bkcal td.out { background:#fafafc !important; }
+:root[data-theme="dark"][data-look="ios"] body .bkcal-wrap .bkcal, :root[data-theme="dark"][data-look="ios"] body .bkcal-wrap { background:#1c1c1e; color:#f2f2f7; }
+:root[data-theme="dark"][data-look="ios"] body .bkcal-wrap .bkcal tr.dh th, :root[data-theme="dark"][data-look="ios"] body .bkcal-wrap .bkcal .mon { background:#2c2c2e !important; color:#d1d1d6; }
 </style></head>
 
 
@@ -4395,6 +4445,12 @@ body.ro .d[draggable]{cursor:default}
 .ctb .st{font-size:11.5px;font-weight:800;border-radius:6px;padding:2px 7px;white-space:nowrap}
 .ctb tr.nm td{background:var(--bg);font-size:12.5px;color:var(--mute);padding:4px 8px 10px 22px}
 #leg button.cx{box-shadow:inset 3px 0 0 #b45309}#leg button.cm{box-shadow:inset 3px 0 0 #b42318}
+
+/* v3.165.0: iOS buttons in the top bar */
+.bar > button:not(.pri), .bar .xm > button:not(.pri), .bar > label{border:0 !important;background:rgba(118,118,128,.12) !important;color:#007aff;border-radius:10px !important;min-height:36px;font-weight:600}
+.bar button.pri{background:#007aff !important;border-color:#007aff !important;border-radius:10px !important;min-height:36px}
+.bar input[type=search],.bar input[type=text]{border:0 !important;background:rgba(118,118,128,.12) !important;border-radius:10px !important;min-height:36px}
+.bar .seg button[aria-pressed=true]{color:#000}
 </style>
 
 
@@ -12978,7 +13034,7 @@ const BKR137_CSS = `
 .bkr-cycn select { border:0 !important; height:32px !important; background:transparent; font-weight:600; padding:0 6px; box-shadow:none !important; }
 .bkr-ar { appearance:none; border:0; background:transparent; width:30px; height:32px; font-size:17px; color:var(--ink-2,#475569); cursor:pointer; } .bkr-ar:hover { background:var(--surface-2,#f3f4f7); color:#3c3489; }
 .bkr-tb .att-toggle button { height:30px; }
-.bkr-exp { position:relative; } .bkr-expb { height:36px; }
+.bkr-exp { position:relative; } .bkr-expb { height:36px; } .bkr-expb svg { width:15px !important; height:15px !important; flex:none; vertical-align:-2px; }   /* v3.165.0: the icon was huge on phones */
 .bkr-menu { position:absolute; right:0; top:calc(100% + 6px); z-index:30; min-width:270px; background:var(--surface,#fff); border:1px solid #e3e5ec; border-radius:12px; box-shadow:0 12px 32px rgba(16,24,40,.16); padding:6px; display:grid; gap:2px; }
 .bkr-menu[hidden] { display:none; }
 .bkr-menu button { appearance:none; border:0; background:transparent; text-align:left; font:inherit; padding:9px 10px; border-radius:8px; cursor:pointer; color:var(--ink,#111827); }
@@ -14390,7 +14446,7 @@ async function poll() {
 }
 
 /* ============================== filtering ============================== */
-const APP = { title: "Blasters Deck", version: "3.164.0", released: "2026-12-12" };
+const APP = { title: "Blasters Deck", version: "3.165.0", released: "2026-12-12" };
 const BASE_DIMS = { status: "status_column", desig: "designation_column", client: "client_column", mode: "mode_column" };
 const STANDARD_STATUSES = ["Active", "Manager", "OJT", "Bench", "New", "Projected", "Left", "Moved"];
 const TILE_ORDER = ["Active", "Manager", "OJT", "Bench", "New", "Projected"];
@@ -19366,7 +19422,20 @@ window.drawSettingsPage = () => {
       ...mods.filter(m => m.id !== 'prefs').flatMap((m, i, arr) => [i === 0 ? h('p', { class: 'set-gap', 'aria-hidden': 'true' }) : null,   /* v3.82.1: no group headings */ h('button', { class: 'set-nav-item', type: 'button', 'aria-current': m === mod ? 'page' : null, onclick: () => { current = m.id; drawSettingsPage(); } }, m.name)])),
     h('section', { class: 'set-main', 'aria-labelledby': 'setModTitle' }, h('h3', { class: 'set-title', id: 'setModTitle' }, mod.name), pane)));
   Promise.resolve().then(() => mod.draw(pane)).catch(e => fill(pane, h('p', { class: 'err' }, e.message || String(e))));
+  tdIosize(pane);
 };
+/* v3.165.0: iOS look for every Settings page: each card becomes a grouped list (grey heading above, white rounded box below).
+   Runs again whenever a page redraws itself. The elements are moved, never copied, so their buttons keep working. */
+function tdIosize(pane) {
+  const ios = () => document.documentElement.getAttribute('data-look') === 'ios';
+  const go = () => { if (!ios()) return; pane.querySelectorAll('.set-card:not(.ioz)').forEach(card => {
+      if (card.closest('.ios-page')) return; card.classList.add('ioz');
+      const h4 = card.querySelector(':scope > h4'), inner = document.createElement('div'); inner.className = 'ioz-in';
+      [...card.childNodes].forEach(n => { if (n !== h4) inner.append(n); }); card.append(inner); if (h4) card.prepend(h4); }); };
+  go(); const mo = new MutationObserver(() => { if (!pane.isConnected) { mo.disconnect(); return; } mo.disconnect(); go(); mo.observe(pane, { childList: true, subtree: true }); });
+  mo.observe(pane, { childList: true, subtree: true });
+}
+window.tdIosize = tdIosize;
 const onSettings = () => typeof state !== 'undefined' && state.view === 'settings';
 
 /* ----- People & access (admin, online) ----- */
@@ -20675,14 +20744,31 @@ async function drawChoices(pane) {
     const GL = window.TD_GROUPS || ['Personal', 'Contact', 'Address & commute', 'Job', 'Joining', 'Exit', 'Equipment', 'Notes'], GN = [...GL, ...(!GL.includes(c.group) ? [c.group] : [])];   /* v3.142.5: CFG lives inside the data module, so the section names come from window.TD_GROUPS */
     const grp = h('select', { class: 'input dd-grp', 'aria-label': 'Section for ' + c.label, title: 'Section in the employee profile', disabled: !sup || null }, ...GN.map(x => h('option', { value: x }, 'Section: ' + x)));
     grp.value = c.group; grp.addEventListener('change', () => { if (grp.value === c.group) delete grpDraft[c.name]; else grpDraft[c.name] = grp.value; markDirty(); });
-    return h('div', { class: 'dd-row', 'data-name': (c.label + ' ' + c.name).toLowerCase() },
-      h('div', { class: 'dd-l' }, nm, grp, h('small', {}, (c.name !== (labels[c.name] || c.label) ? 'Excel column: ' + c.name + ' · ' : '') + typeTxt + ' · ' + used.length + ' different value' + (used.length === 1 ? '' : 's') + (isKey ? ' · identifies each employee' : '')), nameBox),
+    /* v3.165.0: one tidy row per field (name, type, drop-down kind); tap it to open the settings underneath */
+    const MS = { auto: 'Automatic', list: 'Fixed choices', free: 'Free text' };
+    const sumSub = h('small', {}), sumVal = h('span', { class: 'dd-sv' });
+    const paintSum = () => { const m = isDate ? 'Date' : isKey ? 'Always typed in' : MS[mode.value] || 'Automatic'; sumVal.textContent = m;
+      const nch = mode.value === 'list' ? ta.value.split('\n').map(x => x.trim()).filter(Boolean).length : 0;
+      sumSub.textContent = typeTxt.split(' · ')[0] + (mode.value === 'list' && !isDate && !isKey ? ' · ' + nch + ' choice' + (nch === 1 ? '' : 's') : '') + ' · ' + used.length + ' value' + (used.length === 1 ? '' : 's') + ' used' + (c.name !== (labels[c.name] || c.label) ? ' · Excel: ' + c.name : ''); };
+    mode.addEventListener('change', paintSum); ta.addEventListener('input', paintSum); paintSum();
+    const sumName = h('b', {}, labels[c.name] || c.label); nm.addEventListener('input', () => { sumName.textContent = nm.value.trim() || c.label; });
+    const body0 = h('div', { class: 'dd-body' });
+    const sum = h('button', { type: 'button', class: 'dd-sum', 'aria-expanded': 'false', onclick: () => { const open = sum.getAttribute('aria-expanded') !== 'true'; sum.setAttribute('aria-expanded', String(open)); body0.hidden = !open; } },
+      h('span', { class: 'dd-sn' }, sumName, sumSub), sumVal, h('i', { class: 'ios-chev', 'aria-hidden': 'true' }, '›'));
+    body0.hidden = true;
+    const rowEl = h('div', { class: 'dd-row dd-ios', 'data-name': (c.label + ' ' + c.name).toLowerCase(), 'data-grp': c.group || 'Other' }, sum, body0);
+    body0.append(h('div', { class: 'dd-l' }, nm, grp, h('small', {}, (c.name !== (labels[c.name] || c.label) ? 'Excel column: ' + c.name + ' · ' : '') + typeTxt + ' · ' + used.length + ' different value' + (used.length === 1 ? '' : 's') + (isKey ? ' · identifies each employee' : '')), nameBox),
       h('div', { class: 'dd-r' }, isDate ? h('span', { class: 'sm muted' }, 'Dates always use a calendar') : isKey ? h('span', { class: 'sm muted' }, 'Always typed in') : mode, box));
+    return rowEl;
   };
   const rows = cols.map(row);
-  const draw = () => { const t = q.value.trim().toLowerCase(); rows.forEach(r => { r.hidden = !!t && !r.dataset.name.includes(t); }); };
+  /* grouped by the profile section, like an iOS settings list */
+  const GORD = window.TD_GROUPS || ['Personal', 'Contact', 'Address & commute', 'Job', 'Joining', 'Exit', 'Equipment', 'Notes'];
+  const gnames = [...new Set(rows.map(r => r.dataset.grp))].sort((a, b) => (GORD.indexOf(a) + 1 || 99) - (GORD.indexOf(b) + 1 || 99));
+  const secs = gnames.map(g => h('section', { class: 'dd-sec' }, h('h3', { class: 'ios-h' }, g), h('div', { class: 'ios-group dd-glist' }, ...rows.filter(r => r.dataset.grp === g))));
+  const draw = () => { const t = q.value.trim().toLowerCase(); rows.forEach(r => { r.hidden = !!t && !r.dataset.name.includes(t); }); secs.forEach(sc => { sc.hidden = ![...sc.querySelectorAll('.dd-row')].some(r => !r.hidden); }); };
   q.addEventListener('input', draw);
-  fill(list, ...rows);
+  fill(list, ...secs);
   const save = h('button', { class: 'btn primary', type: 'button', disabled: true, onclick: async () => {
     err.textContent = ''; save.disabled = true; save.textContent = 'Saving…';
     try {
@@ -23594,6 +23680,7 @@ window.bdSearch = (() => {
 /* v3.96.0: "What's new" once per person after each update (remembered in the database); again from More or the bell */
 window.bdWhatsNew = (() => {
   const NOTES = [
+    { v: '3.165.0', d: '2026-12-25', items: [['📱','iOS look everywhere','Every Settings page now uses iOS grouped lists (big title, grey section headings, white rounded boxes). Settings › Fields shows one tidy row per field, grouped by section; tap a row to change it. The Backup report calendar has thin grey lines instead of the heavy black grid, and the Attendance, Agenda, History, Action center and Floor plan toolbars use iOS buttons and fields.','new']] },
     { v: '3.164.0', d: '2026-12-25', items: [['🗄','Workbook & storage: just the essentials','The page now has three short iOS-style lists: Backup & restore (Download backup · Restore…), Passcodes (backup password and a new restore passcode, each with Change) and Clean up logs (activity log, sign-in & save logs, old nightly backups, answered requests, each with Delete). Restore asks for the restore passcode first, then a file or one of the nightly backups.','new'],['🧹','Removed from Workbook & storage','The file name and version boxes, saves and sign-ins history, the long nightly list and the reminder buttons.','removed']] },
     { v: '3.163.0', d: '2026-12-25', items: [['🛟','Automatic backup every Friday','The full backup now downloads by itself every Friday at 12 pm ET, locked with your backup password, while the super admin has the deck open (or as soon as it is next opened). The daily morning download is turned off. Change it in Backup reminder settings.','new']] },
     { v: '3.162.0', d: '2026-12-24', items: [['🚪','Left Date passed → Status Left','In People, anyone whose Left Date has arrived gets Status = Left automatically at 5 pm Eastern on that day, saved to the database and written in the change log. People already marked Moved, Absconded or Terminated are left as they are.','new']] },
@@ -26559,9 +26646,23 @@ document.addEventListener('toggle', e => { const d = e.target; if (!(d instanceo
 <script>
 /* v3.143.0: the look (iOS style or Classic) is kept on your account (td_my_prefs.look), not in the browser */
 (() => {
+  /* v3.165.0: the pages drawn in their own box (Attendance, Agenda, History, Action center, pop-ups) get the iOS buttons and toolbars too */
+  const SH_CSS = `.toolbar select,.toolbar input[type=search],.toolbar input[type=text],.toolbar input[type=date],.toolbar input[type=month],.bar select,.bar input[type=search]{border:0 !important;background:rgba(118,118,128,.12) !important;border-radius:9px !important;min-height:32px;padding:0 10px;box-shadow:none !important;font-size:13px}
+.btn{border-radius:10px !important;box-shadow:none !important}
+.btn:not(.primary):not(.danger):not(.ghost):not(.link){background:rgba(118,118,128,.12) !important;border-color:transparent !important;color:#007aff !important}
+.btn.primary{background:#007aff !important;border-color:#007aff !important;color:#fff !important}
+.btn.danger{background:rgba(255,59,48,.12) !important;border-color:transparent !important;color:#ff3b30 !important}
+.card,.panel{border:0 !important;border-radius:14px !important;box-shadow:none !important}
+.seg,.segmented{background:rgba(118,118,128,.12) !important;border:0 !important;border-radius:9px !important;padding:2px !important}
+.seg button,.segmented button{border:0 !important;border-radius:7px !important;background:transparent !important}
+.seg button[aria-pressed=true],.segmented button[aria-pressed=true],.seg button.on{background:#fff !important;box-shadow:0 1px 3px rgba(0,0,0,.14) !important;color:#000 !important}`;
+  const shadowIos = () => { const on = document.documentElement.getAttribute('data-look') === 'ios';
+    for (const r of (window.__tdShadows || [])) { try { let st = r.getElementById ? r.getElementById('ios165') : null;
+      if (on && !st) { st = document.createElement('style'); st.id = 'ios165'; st.textContent = SH_CSS; r.append(st); } else if (!on && st) st.remove(); } catch { } } };
+  window.tdShadowIos = shadowIos; setInterval(shadowIos, 1500); setTimeout(shadowIos, 300);
   window.tdSetLook = (v, save) => {
     const ios = v !== 'classic';
-    if (ios) document.documentElement.setAttribute('data-look', 'ios'); else document.documentElement.removeAttribute('data-look');
+    if (ios) document.documentElement.setAttribute('data-look', 'ios'); else document.documentElement.removeAttribute('data-look'); shadowIos();
     try { if (typeof renderGlance === 'function') renderGlance(); } catch { }
     if (save) { try { if (typeof CLOUD !== 'undefined' && CLOUD.token && CLOUD.token()) CLOUD._rpc('td_my_prefs', { p_token: CLOUD.token(), p_prefs: { look: ios ? 'ios' : 'classic' } }).catch(() => toast('Couldn’t save your look. Try again.', true)); } catch { } toast(ios ? 'iOS style is on.' : 'Classic look is on.'); }
   };
